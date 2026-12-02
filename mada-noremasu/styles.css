@@ -3,6 +3,7 @@
   --screen-height:calc(var(--playable-height,100svh) + var(--viewport-top,0px));
   --content-top:max(var(--viewport-top,0px),env(safe-area-inset-top,0px))
 }
+:root,.result,.result-content{touch-action:manipulation}
 body{margin:0;min-height:var(--screen-height);display:grid;place-items:center}
 button{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit}
 button:disabled{cursor:default;opacity:.53}
