@@ -46,7 +46,7 @@
   <link rel="canonical" href="https://games.escape-safari.com/mada-noremasu/">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./tokens.css">
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=f624e4263c71">
 </head>
 <body>
 <main class="screen" data-state="ready">
@@ -105,6 +105,7 @@
           <p id="population-label">4便で運んだ人数</p>
           <strong id="final-passengers"></strong>
           <div class="result-progress">
+            <p id="comparison" hidden></p>
             <progress id="transport-progress" aria-label="4便の輸送目標への進捗" value="0"></progress>
             <span id="result-target"></span>
           </div>
@@ -127,7 +128,6 @@
       <p id="next-comparison" hidden></p>
       <details id="final-breakdown" hidden>
         <summary>便ごとの人数と上位記録</summary>
-        <p id="comparison" hidden></p>
         <p id="record-note" hidden></p>
         <ol id="trip-scores" aria-label="便ごとの輸送人数"></ol>
         <ol id="leaders" class="leaders" aria-label="このブラウザの上位記録" hidden></ol>

@@ -254,7 +254,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   --result-left:5.4%;
   --result-right:3.3%;
   /* Keep the actions inside the safe area even when the host overlays its toolbar. */
-  --result-y:clamp(0px,calc((var(--playable-height,100svh) - env(safe-area-inset-top,0px) - 56px) / 104),1cqw);
+  --result-y:clamp(0px,calc((var(--playable-height,100svh) - env(safe-area-inset-top,0px) - 56px) / 111),1cqw);
   container-type:inline-size;
   display:block;
   position:absolute;
@@ -269,7 +269,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   overscroll-behavior:contain
 }
 .screen[data-state=finished] .result-content{
-  height:calc(103.65 * var(--result-y));
+  height:calc(110.3 * var(--result-y));
   padding:0;
   overflow:visible
 }
@@ -319,6 +319,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   display:grid;
   gap:calc(.9 * var(--result-y));
   line-height:1.15
+}
+#comparison{
+  margin:0;
+  font-size:min(4.5cqw,calc(5.35 * var(--result-y)));
+  font-weight:700
 }
 #result-target{
   font-size:min(3.75cqw,calc(4.45 * var(--result-y)));
@@ -382,7 +387,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   font-weight:750
 }
 .screen[data-state=finished] #final-breakdown{
-  margin:calc(max(177.68cqw,var(--playable-height,100svh)) - 118 * var(--result-y)) 0 0;
+  margin:calc(max(177.68cqw,var(--playable-height,100svh)) - 124.5 * var(--result-y)) 0 0;
   padding:5px var(--result-right) calc(max(16px,env(safe-area-inset-bottom,0px)) + 30dvh) var(--result-left);
   background:#081923
 }
