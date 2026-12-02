@@ -29,6 +29,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .strain b{font-size:11px;color:var(--strain-color,#88dbc1)}
 .strain[data-level="warn"]{--strain-color:#ffd576}
 .strain[data-level="danger"]{--strain-color:#ff8b73}
+.strain.roof-relief meter{animation:roof-pressure-release .56s ease-out}
+@keyframes roof-pressure-release{
+  0%{box-shadow:0 0 0 2px #d0ffe8,0 0 14px 3px #88dbc1}
+  100%{box-shadow:0 0 0 5px #d0ffe800,0 0 14px 3px #88dbc100}
+}
+@media(prefers-reduced-motion:reduce){.strain.roof-relief meter{animation:none}}
 #push-target{position:absolute;z-index:2;transform:translate(-50%,-100%);pointer-events:none;background:#133239ec;color:#fff1c3;border:1px solid #f3d17b;border-radius:5px;padding:3px 8px;font-size:11px;font-weight:850;white-space:nowrap}
 #push-target::after{content:"";position:absolute;top:100%;left:calc(50% - 4px);border:4px solid transparent;border-top-color:#f3d17b;border-bottom-width:0}
 .actions{position:absolute;z-index:3;inset:auto 4% 3%;display:grid;gap:5px;pointer-events:none}
