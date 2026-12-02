@@ -1,13 +1,18 @@
-*{box-sizing:border-box}body{margin:0;min-height:calc(var(--playable-height,100svh) + var(--viewport-top,0px));padding-top:var(--viewport-top,0px);display:grid;place-items:center}
+*{box-sizing:border-box}
+:root{
+  --screen-height:calc(var(--playable-height,100svh) + var(--viewport-top,0px));
+  --content-top:max(var(--viewport-top,0px),env(safe-area-inset-top,0px))
+}
+body{margin:0;min-height:var(--screen-height);display:grid;place-items:center}
 button{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit}
 button:disabled{cursor:default;opacity:.53}
 button:focus-visible{outline:3px solid #fff0a7;outline-offset:3px}[hidden]{display:none!important}
-.screen{width:min(100%,32rem);height:min(var(--playable-height,100svh),58rem);padding-top:env(safe-area-inset-top,0px);display:grid;grid-template-rows:minmax(0,1fr) auto;background:#132f33;overflow:hidden;position:relative;isolation:isolate}
+.screen{width:min(100%,32rem);height:min(var(--screen-height),58rem);display:grid;grid-template-rows:minmax(0,1fr) auto;background:#132f33;overflow:hidden;position:relative;isolation:isolate}
 .station{position:relative;overflow:hidden;background:#11323f}
 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .station::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#11232eba,transparent 39%,transparent 58%,#0c1b2577)}
 .hud{
-  position:absolute;z-index:2;inset:3% 4% auto;display:grid;
+  position:absolute;z-index:2;inset:calc(var(--content-top) + 3%) 4% auto;display:grid;
   grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start;column-gap:12px;
   padding:8px 11px;pointer-events:none;background:#0b1921f5;
   border-block:2px solid #dfba77;border-bottom-width:1px;border-bottom-color:#9cbab365;
@@ -79,7 +84,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .train-upgrade:disabled strong{color:#b6a577}
 #status{margin:6px 0 0;min-height:1.4em;font-size:10px;color:#d4dfd2}
 .result{
-  position:absolute;z-index:4;inset:auto 0 0;max-height:calc(100% - 8px);overflow:hidden;
+  position:absolute;z-index:4;inset:auto 0 0;max-height:calc(100% - var(--content-top) - 8px);overflow:hidden;
   display:flex;flex-direction:column;background:#12232bf7;border-top:2px solid #d5ac72
 }
 .result-content{min-height:0;overflow:auto;padding:13px 16px 0}
@@ -242,7 +247,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 }
 .vvh-short .actions{bottom:max(8px,env(safe-area-inset-bottom,0px))}
 .vvh-short .actions :is(#push,#roof-push,#announce){min-height:55px}
-.vvh-tiny .hud{top:6px;padding-block:5px;gap:7px}
+.vvh-tiny .hud{top:calc(var(--content-top) + 6px);padding-block:5px;gap:7px}
 .vvh-tiny .strain{margin-top:4px}
 .vvh-tiny .hud #countdown{font-size:27px}
 .vvh-tiny #onboard{font-size:24px}
@@ -254,18 +259,19 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .vvh-tiny .result-content{padding-top:10px}
 .vvh-tiny .result-actions{padding-top:6px}
 
-/* The result poster uses the same composition as the portrait artwork. */
-.screen[data-state=finished]:has(.result:not([hidden])){
-  height:min(calc(100dvh - var(--viewport-top,0px)),58rem)
-}
+/* The result artwork fills the station, including the area behind the top inset. */
 .screen[data-state=finished] .station{container-type:inline-size}
 .screen[data-state=finished] .result{
   --result-cream:#fff6dc;
   --result-amber:#ffac0b;
   --result-left:5.4%;
   --result-right:3.3%;
-  /* Keep the actions inside the safe area even when the host overlays its toolbar. */
-  --result-y:clamp(0px,calc((var(--playable-height,100svh) - env(safe-area-inset-top,0px) - 56px) / 111),1cqw);
+  /* Scale the poster's layout to fit the replay button, its minimum hit area and the line below it. */
+  --result-room:calc(min(var(--screen-height),58rem) - var(--content-top));
+  --result-y:clamp(0px,min(
+    calc((var(--result-room) - 42px) / 124.4),
+    calc((var(--result-room) - 86px) / 110.3)
+  ),1cqw);
   container-type:inline-size;
   display:block;
   position:absolute;
@@ -280,7 +286,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   overscroll-behavior:contain
 }
 .screen[data-state=finished] .result-content{
+  position:relative;
   height:calc(110.3 * var(--result-y));
+  margin-top:var(--content-top);
   padding:0;
   overflow:visible
 }
@@ -392,13 +400,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 }
 .screen[data-state=finished] #post-result:hover{color:#fff;background:none}
 .screen[data-state=finished] #next-comparison{
-  margin:2.6cqw var(--result-right) 0 var(--result-left);
+  margin:6px var(--result-right) 0 var(--result-left);
   color:var(--result-cream);
   font-size:clamp(12px,3.4cqw,17px);
   font-weight:750
 }
 .screen[data-state=finished] #final-breakdown{
-  margin:calc(max(177.68cqw,var(--playable-height,100svh)) - 124.5 * var(--result-y)) 0 0;
-  padding:5px var(--result-right) calc(max(16px,env(safe-area-inset-bottom,0px)) + var(--viewport-bottom,0px)) var(--result-left);
-  background:#081923
+  margin:12px 0 0;
+  padding:5px var(--result-right) max(16px,env(safe-area-inset-bottom,0px)) var(--result-left);
+  background:#081923e6
 }
