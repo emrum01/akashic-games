@@ -13,7 +13,7 @@
   <meta property="og:image" content="https://games.escape-safari.com/live-mixer/assets/stage.webp">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="./tokens.css">
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=5394875f9ec2">
 </head>
 <body>
 <main class="screen" data-state="ready">
@@ -34,6 +34,7 @@
             </div>
             <div class="stage-controls">
               <div id="phase" aria-label="終演まで"><strong>00:32</strong></div>
+              <button id="mute" type="button" aria-label="ゲーム音" aria-pressed="false">音 OFF</button>
               <span id="mix-hint" aria-hidden="true"></span>
             </div>
           </div>
@@ -55,8 +56,9 @@
         <div class="milestone-rays"></div><strong></strong><span>突破</span>
       </div>
       <p id="listen" class="sr-only" role="status">客席へ送る音</p>
-      <section id="interlude" class="interlude">
+      <section id="interlude" class="interlude" role="dialog" aria-labelledby="game-title">
         <h1 id="game-title">サビまでに音を合わせろ</h1>
+        <p id="audio-guide"><strong>音あり推奨</strong>　「音 OFF」を押すと音が出ます。端末の通知はオフに。</p>
         <p id="brief">リクエストの多い音を上げると客が増える。何が飛んできて、客席が何を言い出すか見届けよう。</p>
         <section id="result" aria-labelledby="result-title" hidden>
           <h2 id="result-title">終演時の観客</h2>
@@ -75,7 +77,6 @@
         </div>
         <div class="interlude-actions">
           <button id="play" type="button">開演する</button>
-          <button id="mute" type="button" aria-label="消音" aria-pressed="false">消音</button>
         </div>
       </section>
     </div>
@@ -132,6 +133,6 @@
     emitGameTelemetry(gameId, type, step === undefined ? undefined : { stage: "show", step });
   });
 </script>
-<script src="./app.js"></script>
+<script src="./app.js?v=c3c5367b8cc9"></script>
 </body>
 </html>

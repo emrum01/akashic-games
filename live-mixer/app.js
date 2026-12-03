@@ -353,6 +353,8 @@ function makeRoom(audio) {
   return room;
 }
 
+const MASTER_VOLUME = 0.78;
+
 async function startMusic(levels, curves, setlist, leadIn = 0) {
   if (!sound) {
     sound = new (window.AudioContext || window.webkitAudioContext)();
@@ -364,7 +366,7 @@ async function startMusic(levels, curves, setlist, leadIn = 0) {
   const buffers = makeSong(sound, setlist);
   const compressor = sound.createDynamicsCompressor();
   const master = sound.createGain();
-  master.gain.value = 0.78;
+  master.gain.value = soundEnabled ? MASTER_VOLUME : 0;
   compressor.threshold.value = -8;
   compressor.ratio.value = 3;
   compressor.connect(master).connect(sound.destination);
@@ -1920,8 +1922,7 @@ const voltageMeter = document.querySelector(".voltage");
 const voltageValue = document.querySelector("#voltage-value");
 const clock = document.querySelector("#phase strong");
 const interlude = document.querySelector("#interlude");
-const stageControls = document.querySelector(".stage-controls");
-const interludeActions = document.querySelector(".interlude-actions");
+const audioGuide = document.querySelector("#audio-guide");
 const brief = document.querySelector("#brief");
 const gameTitle = document.querySelector("#game-title");
 const result = document.querySelector("#result");
@@ -2194,7 +2195,7 @@ const VENUE_REMARKS = [
 let run,
   raf = 0,
   starting = false,
-  muted = false,
+  soundEnabled = false,
   scorePulse,
   gainPulse,
   milestonePulse;
@@ -3268,7 +3269,9 @@ function presentResult(people, peak) {
   }
   shareResult.hidden = !shareUrl;
   result.hidden = false;
+  interlude.setAttribute("aria-labelledby", "result-title");
   gameTitle.hidden = true;
+  audioGuide.hidden = true;
   brief.hidden = true;
 }
 
@@ -3276,7 +3279,9 @@ function hideResult(message) {
   shareResult.hidden = true;
   result.hidden = true;
   resultPeak.hidden = true;
+  interlude.setAttribute("aria-labelledby", "game-title");
   gameTitle.hidden = false;
+  audioGuide.hidden = false;
   brief.hidden = false;
   setLabel(brief, message);
 }
@@ -3310,7 +3315,6 @@ function finish(interrupted = false) {
     } catch {}
   }
   displayBest(newRecord);
-  interludeActions.append(muteButton);
   interlude.hidden = false;
   setLabel(playButton, "もう一度");
   setLabel(listening, "客席へ送る音");
@@ -3330,7 +3334,6 @@ async function play() {
     const curves = showPlan(setlist);
     const opening = reducedMotion.matches ? 0 : OPENING_SECONDS;
     const start = await startMusic(channelGains(), curves, setlist, opening);
-    audioRun.master.gain.value = muted ? 0 : 0.78;
     run = {
       start,
       curves,
@@ -3392,7 +3395,6 @@ async function play() {
     delete stage.dataset.story;
     delete stage.dataset.section;
     stage.dataset.venue = "room";
-    stageControls.append(muteButton);
     interlude.hidden = true;
     if (screen.dataset.state === "finished") {
       reportShowEvent("reset");
@@ -3569,10 +3571,10 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 muteButton.addEventListener("click", () => {
-  muted = !muted;
-  muteButton.setAttribute("aria-pressed", String(muted));
-  setLabel(muteButton, muted ? "消音中" : "消音");
-  audioRun?.master.gain.setTargetAtTime(muted ? 0 : 0.78, sound.currentTime, 0.04);
+  soundEnabled = !soundEnabled;
+  muteButton.setAttribute("aria-pressed", String(soundEnabled));
+  setLabel(muteButton, soundEnabled ? "音 ON" : "音 OFF");
+  audioRun?.master.gain.setTargetAtTime(soundEnabled ? MASTER_VOLUME : 0, sound.currentTime, 0.04);
 });
 playButton.addEventListener("click", play);
 for (const art of [STAGE_PHOTO, ASSETS]) {
