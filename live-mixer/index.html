@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>サビまでに音を合わせろ</title>
+  <link rel="icon" href="data:,">
+  <link rel="canonical" href="https://games.escape-safari.com/live-mixer/">
+  <meta name="description" content="ライブの音量を調整して、客席を沸かせるブラウザゲーム。">
+  <meta property="og:title" content="サビまでに音を合わせろ">
+  <meta property="og:description" content="ライブの音量を調整して、客席を沸かせるブラウザゲーム。">
+  <meta property="og:url" content="https://games.escape-safari.com/live-mixer/">
+  <meta property="og:image" content="https://games.escape-safari.com/live-mixer/assets/stage.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="./tokens.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<main class="screen" data-state="ready">
+  <div class="playfield">
+    <div class="stage">
+      <canvas id="crowd" aria-hidden="true"></canvas>
+      <div class="stagetop">
+        <div class="info">
+          <div class="cue-stack">
+            <div class="cue">
+              <strong id="cue-name">どの音を前に？</strong>
+              <span id="cue-time">準備</span>
+              <span class="beat-lamps" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            </div>
+            <div class="show-progress" aria-label="曲の進行">
+              <div class="show-progress-label"><b>演奏区間</b><span id="scene-count">1 / 6</span></div>
+              <div class="show-sections" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+            <div class="stage-controls">
+              <div id="phase" aria-label="終演まで"><strong>00:32</strong></div>
+              <span id="mix-hint" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="fanbox">
+            <span class="fan-title">ノっている客</span>
+            <strong id="fans"><span id="fan-number">0</span><span id="fan-unit">人</span></strong>
+            <div class="fan-detail"><span id="streak">連続 0.0秒</span><span id="score-gain"></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="voltage" role="meter" aria-labelledby="voltage-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="14">
+        <span id="voltage-label">ボルテージ</span>
+        <b id="voltage-value" aria-hidden="true">14%</b>
+        <div class="voltage-rail"><div class="vfill"></div><i class="voltage-tip" aria-hidden="true"></i></div>
+      </div>
+      <div class="comment-feed" aria-label="客席のコメント"></div>
+      <canvas id="flights" aria-hidden="true"></canvas>
+      <div class="milestone" aria-hidden="true" hidden>
+        <div class="milestone-rays"></div><strong></strong><span>突破</span>
+      </div>
+      <p id="listen" class="sr-only" role="status">客席へ送る音</p>
+      <section id="interlude" class="interlude">
+        <h1 id="game-title">サビまでに音を合わせろ</h1>
+        <p id="brief">リクエストの多い音を上げると客が増える。何が飛んできて、客席が何を言い出すか見届けよう。</p>
+        <section id="result" aria-labelledby="result-title" hidden>
+          <h2 id="result-title">終演時の観客</h2>
+          <div class="result-ribbon">
+            <strong id="result-total"><span id="result-digits"></span><span id="result-unit"></span></strong>
+          </div>
+          <div class="result-copy">
+            <p id="result-headline"></p>
+            <p id="result-aftermath" hidden></p>
+          </div>
+        </section>
+        <div class="result-meta">
+          <p id="result-peak" hidden></p>
+          <p id="best-fans" hidden></p>
+          <a id="share-result" target="_blank" rel="noopener noreferrer" hidden>Xで共有</a>
+        </div>
+        <div class="interlude-actions">
+          <button id="play" type="button">開演する</button>
+          <button id="mute" type="button" aria-label="消音" aria-pressed="false">消音</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="mixer" aria-label="客席へ送るミックス">
+      <div class="output">
+        <span>PA出力</span>
+        <div class="output-track" aria-hidden="true"><i></i></div>
+        <b id="output-state">―</b>
+      </div>
+      <div class="channels">
+        <div class="channel" data-channel="0">
+          <span class="instrument" id="part-0">ギター</span>
+          <div class="strip">
+            <div class="fader" role="slider" tabindex="0" aria-labelledby="part-0"
+              aria-orientation="vertical" aria-valuemin="0" aria-valuemax="6" aria-valuenow="3" aria-valuetext="0 dB" aria-disabled="true">
+              <div class="fader-rail" aria-hidden="true"><i class="fader-knob"></i></div>
+            </div>
+            <div class="audiolevel" aria-hidden="true"><i></i><b></b></div>
+          </div>
+        </div>
+        <div class="channel" data-channel="1">
+          <span class="instrument" id="part-1">ベース</span>
+          <div class="strip">
+            <div class="fader" role="slider" tabindex="0" aria-labelledby="part-1"
+              aria-orientation="vertical" aria-valuemin="0" aria-valuemax="6" aria-valuenow="3" aria-valuetext="0 dB" aria-disabled="true">
+              <div class="fader-rail" aria-hidden="true"><i class="fader-knob"></i></div>
+            </div>
+            <div class="audiolevel" aria-hidden="true"><i></i><b></b></div>
+          </div>
+        </div>
+        <div class="channel" data-channel="2">
+          <span class="instrument" id="part-2">ドラム</span>
+          <div class="strip">
+            <div class="fader" role="slider" tabindex="0" aria-labelledby="part-2"
+              aria-orientation="vertical" aria-valuemin="0" aria-valuemax="6" aria-valuenow="3" aria-valuetext="0 dB" aria-disabled="true">
+              <div class="fader-rail" aria-hidden="true"><i class="fader-knob"></i></div>
+            </div>
+            <div class="audiolevel" aria-hidden="true"><i></i><b></b></div>
+          </div>
+        </div>
+      </div>
+      <small class="meter-key">白線＝直前の音量</small>
+    </section>
+  </div>
+</main>
+<script src="../shared/completion-record.js"></script>
+<script type="module">
+  import { initializeGameTelemetry, emitGameTelemetry } from "../shared/game-telemetry-client.js";
+
+  const gameId = "live-mixer";
+  initializeGameTelemetry(gameId);
+  document.addEventListener("live-mixer-progress", ({ detail: { type, step } }) => {
+    emitGameTelemetry(gameId, type, step === undefined ? undefined : { stage: "show", step });
+  });
+</script>
+<script src="./app.js"></script>
+</body>
+</html>
