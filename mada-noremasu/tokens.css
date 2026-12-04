@@ -1,1 +1,7 @@
-:root{color-scheme:dark;font-family:system-ui,"Hiragino Sans",sans-serif;background:#071719;color:#edf7e9;--gold:#ffd177}
+:root {
+  color-scheme: dark;
+  font-family: system-ui, "Hiragino Sans", sans-serif;
+  background: #071719;
+  color: #edf7e9;
+  --gold: #ffd177;
+}

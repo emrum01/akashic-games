@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="ja">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <script>(() => {
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script>
+      (() => {
   const root = document.documentElement;
   const visual = window.visualViewport;
   const touch = matchMedia("(pointer: coarse)");
@@ -41,105 +42,140 @@
   window.addEventListener("resize", update);
   window.addEventListener("pageshow", update);
 })();
-</script>
-  <title>満員電車に人を押し込むゲーム</title>
-  <meta name="description" content="発車までに、ドア前に来た乗客を車内へ。4便でどこまで押し込めるかを競うブラウザゲーム。">
-  <link rel="canonical" href="https://games.escape-safari.com/mada-noremasu/">
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./tokens.css">
-  <link rel="stylesheet" href="./styles.css?v=080a6e42e6c3">
-</head>
-<body>
-<main class="screen" data-state="ready">
-  <div class="station">
-    <canvas id="comic" aria-hidden="true"></canvas>
-    <div id="passenger-lines" aria-label="乗客のぼやき"></div>
-    <div id="push-target" aria-hidden="true" hidden>
-      <strong id="gate-label"></strong>
-      <small id="gate-detail" hidden></small>
-    </div>
-    <header class="hud" aria-label="運行状況">
-      <div class="departure-readout">
-        <div class="departure-label"><strong id="trip-index">1 / 4便</strong><span>発車まで</span></div>
-        <strong id="countdown" role="timer" aria-live="off">15<small>秒</small></strong>
-        <div class="strain" id="strain" data-level="safe">
-          <span>きしみ</span>
-          <b id="strain-label">平常</b>
-          <meter id="strain-meter" aria-label="車体のきしみ" min="0" max="100" value="0"></meter>
-          <small id="strain-hint" hidden></small>
+
+    </script>
+    <title>満員電車に人を押し込むゲーム</title>
+    <meta
+      name="description"
+      content="発車までに、ドア前に来た乗客を車内へ。4便でどこまで押し込めるかを競うブラウザゲーム。"
+    />
+    <link rel="canonical" href="https://games.escape-safari.com/mada-noremasu/" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./tokens.css" />
+    <link rel="stylesheet" href="./styles.css?v=f41df405a937" />
+  </head>
+  <body>
+    <main class="screen" data-state="ready">
+      <div class="station">
+        <canvas id="comic" aria-hidden="true"></canvas>
+        <div id="passenger-lines" aria-label="乗客のぼやき"></div>
+        <div id="push-target" aria-hidden="true" hidden>
+          <strong id="gate-label"></strong>
+          <small id="gate-detail" hidden></small>
         </div>
-      </div>
-      <div class="boarding-readout">
-        <span>乗車人数</span>
-        <strong id="onboard"></strong>
-        <div class="occupancy-readout"><span>乗車率</span><b id="occupancy">100%</b></div>
-        <small id="cargo-plan" hidden></small>
-        <small id="upper-plan" hidden></small>
-      </div>
-    </header>
-    <div id="impact" aria-hidden="true" hidden></div>
-    <div id="boarding-burst" aria-hidden="true" hidden>
-      <span id="boarding-threshold"></span>
-      <strong id="boarding-number"></strong>
-    </div>
-    <div id="boarding-gain" aria-hidden="true" hidden></div>
-    <div id="announcement-caption" hidden>車内放送　中ほどまでお詰めください</div>
-    <div id="clear-effect" aria-hidden="true" hidden>
-      <canvas></canvas>
-      <strong>目標達成！</strong>
-    </div>
-    <div class="actions" id="actions" hidden>
-      <button id="push" type="button"><span>ドアから押す</span><small id="push-detail">枠にいる人を押す</small></button>
-      <button id="announce" type="button" hidden><span>奥にお詰めください</span><small>車内放送</small></button>
-      <button id="roof-push" type="button" hidden><span>上から乗せる</span><small id="roof-detail">離すと乗車確定</small></button>
-    </div>
-    <section class="result" id="sheet">
-      <div class="result-content">
-        <h1 id="heading" class="game-name" tabindex="-1">満員電車に人を<wbr>押し込むゲーム</h1>
-        <p id="start-condition" class="clear-condition"><strong>クリア条件</strong><span data-clear-target></span></p>
-        <p id="note">時間になると自動で発車。最初の3便は各15秒、最終便は19秒。</p>
-        <dl id="trip-summary" hidden>
-          <div><dt>この便で押し込めた人数</dt><dd id="trip-pushed"></dd></div>
-          <div><dt>ここまでに運んだ人数</dt><dd id="trip-total"></dd></div>
-        </dl>
-        <div id="population-result" hidden>
-          <p id="population-label">4便で運んだ人数</p>
-          <strong id="final-passengers"></strong>
-          <div class="result-progress">
-            <p id="comparison" hidden></p>
-            <progress id="transport-progress" aria-label="4便の輸送目標への進捗" value="0"></progress>
-            <span id="result-target"></span>
-          </div>
-        </div>
-        <section id="upgrades" aria-labelledby="shop-heading" hidden>
-          <div class="shop-heading">
-            <div>
-              <h2 id="shop-heading">次の便の強化</h2>
-              <p id="shop-tool">装備中　駅員</p>
+        <header class="hud" aria-label="運行状況">
+          <div class="departure-readout">
+            <div class="departure-label">
+              <strong id="trip-index">1 / 4便</strong><span>発車まで</span>
             </div>
-            <strong id="cash">30 コイン</strong>
+            <strong id="countdown" role="timer" aria-live="off">15<small>秒</small></strong>
+            <div class="strain" id="strain" data-level="safe">
+              <span>きしみ</span>
+              <b id="strain-label">平常</b>
+              <meter
+                id="strain-meter"
+                aria-label="車体のきしみ"
+                min="0"
+                max="100"
+                value="0"
+              ></meter>
+              <small id="strain-hint" hidden></small>
+            </div>
           </div>
-          <div id="train-upgrades" class="vehicles"></div>
+          <div class="boarding-readout">
+            <span>乗車人数</span>
+            <strong id="onboard"></strong>
+            <div class="occupancy-readout"><span>乗車率</span><b id="occupancy">100%</b></div>
+            <small id="cargo-plan" hidden></small>
+            <small id="upper-plan" hidden></small>
+          </div>
+          <button id="sound-toggle" type="button" aria-label="ゲームの音" aria-pressed="false">
+            <span class="sound-icon" aria-hidden="true"></span>
+          </button>
+        </header>
+        <div id="impact" aria-hidden="true" hidden></div>
+        <div id="boarding-burst" aria-hidden="true" hidden>
+          <span id="boarding-threshold"></span>
+          <strong id="boarding-number"></strong>
+        </div>
+        <div id="boarding-gain" aria-hidden="true" hidden></div>
+        <div id="announcement-caption" hidden>車内放送　中ほどまでお詰めください</div>
+        <div id="clear-effect" aria-hidden="true" hidden>
+          <canvas></canvas>
+          <strong>目標達成！</strong>
+        </div>
+        <div class="actions" id="actions" hidden>
+          <button id="push" type="button">
+            <span>ドアから押す</span><small id="push-detail">枠にいる人を押す</small>
+          </button>
+          <button id="announce" type="button" hidden>
+            <span>奥にお詰めください</span><small>車内放送</small>
+          </button>
+          <button id="roof-push" type="button" hidden>
+            <span>上から乗せる</span><small id="roof-detail">離すと乗車確定</small>
+          </button>
+        </div>
+        <section class="result" id="sheet">
+          <div class="result-content">
+            <h1 id="heading" class="game-name" tabindex="-1">
+              満員電車に人を<wbr />押し込むゲーム
+            </h1>
+            <p id="start-condition" class="clear-condition">
+              <strong>クリア条件</strong><span data-clear-target></span>
+            </p>
+            <p id="note">時間になると自動で発車。最初の3便は各15秒、最終便は19秒。</p>
+            <dl id="trip-summary" hidden>
+              <div>
+                <dt>この便で押し込めた人数</dt>
+                <dd id="trip-pushed"></dd>
+              </div>
+              <div>
+                <dt>ここまでに運んだ人数</dt>
+                <dd id="trip-total"></dd>
+              </div>
+            </dl>
+            <div id="population-result" hidden>
+              <p id="population-label">4便で運んだ人数</p>
+              <strong id="final-passengers"></strong>
+              <div class="result-progress">
+                <p id="comparison" hidden></p>
+                <progress
+                  id="transport-progress"
+                  aria-label="4便の輸送目標への進捗"
+                  value="0"
+                ></progress>
+                <span id="result-target"></span>
+              </div>
+            </div>
+            <section id="upgrades" aria-labelledby="shop-heading" hidden>
+              <div class="shop-heading">
+                <div>
+                  <h2 id="shop-heading">次の便の強化</h2>
+                  <p id="shop-tool">装備中　駅員</p>
+                </div>
+                <strong id="cash">30 コイン</strong>
+              </div>
+              <div id="train-upgrades" class="vehicles"></div>
+            </section>
+          </div>
+          <div class="result-actions">
+            <a id="post-result" target="_blank" rel="noopener noreferrer" hidden>Xにポスト</a>
+            <button id="start" type="button">4連戦を始める</button>
+          </div>
+          <p id="next-comparison" hidden></p>
+          <details id="final-breakdown" hidden>
+            <summary>便ごとの人数と上位記録</summary>
+            <p id="record-note" hidden></p>
+            <ol id="trip-scores" aria-label="便ごとの輸送人数"></ol>
+            <ol id="leaders" class="leaders" aria-label="このブラウザの上位記録" hidden></ol>
+          </details>
         </section>
       </div>
-      <div class="result-actions">
-        <a id="post-result" target="_blank" rel="noopener noreferrer" hidden>Xにポスト</a>
-        <button id="start" type="button">4連戦を始める</button>
-      </div>
-      <p id="next-comparison" hidden></p>
-      <details id="final-breakdown" hidden>
-        <summary>便ごとの人数と上位記録</summary>
-        <p id="record-note" hidden></p>
-        <ol id="trip-scores" aria-label="便ごとの輸送人数"></ol>
-        <ol id="leaders" class="leaders" aria-label="このブラウザの上位記録" hidden></ol>
-      </details>
-    </section>
-  </div>
-  <section class="deck" aria-label="現在の装備">
-    <strong id="current-tool">装備　駅員</strong>
-    <p id="status" role="status"></p>
-  </section>
-</main>
-<script src="./app.js?v=74cc3a99fbb8"></script>
-</body>
+      <section class="deck" aria-label="現在の装備">
+        <strong id="current-tool">装備　駅員</strong>
+        <p id="status" role="status"></p>
+      </section>
+    </main>
+    <script src="./app.js?v=cfc52638e481"></script>
+  </body>
 </html>
