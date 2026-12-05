@@ -2292,7 +2292,7 @@ function elapsedTime() {
 function displayFader(index) {
   const fader = faders[index];
   const value = faderDb(positions[index]);
-  fader.style.setProperty("--fader", String(positions[index] / MAX_FADER));
+  fader.style.setProperty("--puzzle-fader", String(positions[index] / MAX_FADER));
   fader.setAttribute("aria-valuenow", String(positions[index]));
   fader.setAttribute("aria-valuetext", (value > 0 ? "+" : "") + value + " dB");
 }
@@ -2323,7 +2323,7 @@ function updateShowProgress(cue) {
       section.dataset.step = index < cue.index ? "done" : index === cue.index ? "now" : "next";
     }
   }
-  sections[cue.index].style.setProperty("--scene-fill", String(cap(cue.offset / CUE_BEATS, 0, 1)));
+  sections[cue.index].style.setProperty("--puzzle-scene-progress", String(cap(cue.offset / CUE_BEATS, 0, 1)));
 }
 
 function paintCrowd(time, reacting = 0, lead = 0, opening = 0) {
@@ -2527,9 +2527,9 @@ function updateMeters(time) {
   }
   const past = meterMemory[0];
   for (const [index, meter] of meters.entries()) {
-    meter.style.setProperty("--level", meterLevels[index].toFixed(3));
-    meter.style.setProperty("--history", Math.min(0.98, past.levels[index]).toFixed(3));
-    meter.style.setProperty("--memory", time >= 0.85 ? ".86" : "0");
+    meter.style.setProperty("--puzzle-level", meterLevels[index].toFixed(3));
+    meter.style.setProperty("--puzzle-history", Math.min(0.98, past.levels[index]).toFixed(3));
+    meter.toggleAttribute("data-history", time >= 0.85);
   }
 }
 
@@ -2596,7 +2596,7 @@ function showComment(
   if (incident) {
     comment.dataset.incident = incident;
   }
-  comment.style.setProperty("--lane", lane * spacing + 1 + "px");
+  comment.style.setProperty("--puzzle-lane", lane * spacing + 1 + "px");
   comment.toggleAttribute("data-hot", crowd && hot);
   const report = Boolean(incident) || kind === "story";
   const duration = request
@@ -2632,7 +2632,8 @@ function showComment(
   let size = comment.offsetWidth;
   if (report && size > width - 16) {
     const fontSize = parseFloat(getComputedStyle(comment).fontSize);
-    comment.style.fontSize = Math.max(11, (fontSize * (width - 16)) / size) + "px";
+    comment.style.setProperty("--puzzle-comment-size", Math.max(11, (fontSize * (width - 16)) / size) + "px");
+    comment.setAttribute("data-fit", "");
     size = comment.offsetWidth;
   }
   const end = "translateX(" + (-size - 5) + "px)";
@@ -2696,7 +2697,7 @@ function updateEnergy(time, cue, mix, change) {
   const level = energy.level;
   const tier = level >= 0.8 ? 3 : level >= 0.55 ? 2 : level >= 0.32 ? 1 : 0;
   stage.dataset.voltage = String(tier);
-  airMeter.style.setProperty("--charge", level.toFixed(3));
+  airMeter.style.setProperty("--puzzle-charge", level.toFixed(3));
   const percent = String(Math.round(level * 100));
   setLabel(voltageValue, percent + "%");
   if (voltageMeter.getAttribute("aria-valuenow") !== percent) {
@@ -3081,7 +3082,7 @@ function updateScore(room, change, time) {
       (number.match(/[.,]/g)?.length ?? 0) * 0.24 +
       (number.match(/[e+]/g)?.length ?? 0) * 0.47 +
       (unit.length + 1) * 0.46;
-    fans.style.setProperty("--score-size", Math.min(20, 72 / inkWidth).toFixed(2) + "cqw");
+    fans.style.setProperty("--puzzle-score-size", Math.min(20, 72 / inkWidth).toFixed(2) + "cqw");
     fans.title = room.crowd.toLocaleString("ja-JP") + "人";
     if (change) {
       fanbox.dataset.trend = change === "up" || change === "minority" ? "up" : "down";
@@ -3206,7 +3207,7 @@ function update(time, fromInput = false) {
   updateShowProgress(cue);
   const state = mix.overload > 0 ? "over" : mix.load > PA_LIMIT * 0.88 ? "near" : "clear";
   output.dataset.state = state;
-  output.style.setProperty("--output", String(cap((mix.load / PA_LIMIT) * 0.86, 0, 1)));
+  output.style.setProperty("--puzzle-output", String(cap((mix.load / PA_LIMIT) * 0.86, 0, 1)));
   setLabel(outputState, state === "over" ? "飽和" : state === "near" ? "上限近い" : "余裕あり");
   stage.dataset.cue = cue.preparing ? "prep" : "live";
   stage.dataset.hit = cue.preparing
@@ -3309,7 +3310,11 @@ function presentResult(people, peak) {
   }
   const publicUrl = "https://games.escape-safari.com/live-mixer/";
   const shareUrl = globalThis.AkashicCompletion?.createShareIntent(
-    "「サビまでに音を合わせろ」で " + countPeople(people, true) + "人の客席を沸かせた！",
+    [
+      "「サビまでに音を合わせろ」で " + countPeople(people, true) + "人の客席を沸かせた！",
+      line.replace("|", ""),
+      aftermath,
+    ].filter(Boolean).join("\n"),
     publicUrl,
     "",
     false
@@ -3495,7 +3500,7 @@ function seekFader(clientY) {
   }
   const ratio = cap(anchorRatio - (clientY - anchorY) / travel, 0, 1);
   setPosition(index, Math.round(ratio * MAX_FADER));
-  faders[index].style.setProperty("--fader", String(ratio));
+  faders[index].style.setProperty("--puzzle-fader", String(ratio));
 }
 
 for (const [index, fader] of faders.entries()) {
@@ -3653,9 +3658,8 @@ for (const art of [STAGE_PHOTO, ASSETS]) {
 reducedMotion.addEventListener("change", () => requestAnimationFrame(paintReady));
 requestAnimationFrame(paintReady);
 displayBest();
-interlude.style.setProperty("--result-photo", 'url("' + STAGE_PHOTO.src + '")');
 
 const stageHud = document.querySelector(".stagetop");
 new ResizeObserver(() => {
-  stage.style.setProperty("--hud-bottom", stageHud.offsetTop + stageHud.offsetHeight + 3 + "px");
+  stage.style.setProperty("--puzzle-hud-bottom", stageHud.offsetTop + stageHud.offsetHeight + 3 + "px");
 }).observe(stageHud);
