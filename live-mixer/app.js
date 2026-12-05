@@ -58,6 +58,7 @@ const VERSE_BEATS = 16;
 const SONG_BEATS = 72;
 const SONG_SECONDS = SONG_BEATS * BEAT_SECONDS;
 const TRACK_NAMES = ["ギター", "ベース", "ドラム"];
+const STEM_FILES = ["redline-guitar.mp3", "redline-bass.mp3", "redline-drums.mp3"];
 const TAU = Math.PI * 2;
 
 const forms = [
@@ -333,6 +334,7 @@ function makeAudience(audio) {
 
 let sound;
 let soundOutput;
+let recordedStems;
 let audienceBuffer;
 let booBuffer;
 let roomBuffer;
@@ -367,6 +369,21 @@ function setPlaybackSession(enabled) {
   }
 }
 
+async function loadRecordedStems() {
+  const signal = AbortSignal.timeout?.(10000);
+  return Promise.all(STEM_FILES.map(async (file) => {
+    const response = await fetch("./assets/" + file, { signal });
+    if (!response.ok) {
+      throw Error("Could not load Live Mixer stem");
+    }
+    const buffer = await sound.decodeAudioData(await response.arrayBuffer());
+    if (buffer.duration < SONG_SECONDS) {
+      throw Error("Live Mixer stem ends before the show");
+    }
+    return buffer;
+  }));
+}
+
 async function startMusic(levels, curves, setlist, leadIn = 0) {
   setPlaybackSession(soundEnabled);
   if (!sound) {
@@ -379,7 +396,13 @@ async function startMusic(levels, curves, setlist, leadIn = 0) {
   if (sound.state !== "running") {
     throw Error("Audio is suspended");
   }
-  const buffers = makeSong(sound, setlist);
+  let buffers;
+  try {
+    recordedStems ??= await loadRecordedStems();
+    buffers = recordedStems;
+  } catch {
+    buffers = makeSong(sound, setlist);
+  }
   const compressor = sound.createDynamicsCompressor();
   const master = sound.createGain();
   compressor.threshold.value = -8;
@@ -3354,6 +3377,10 @@ async function play() {
   }
   starting = true;
   playButton.disabled = true;
+  const playLabel = playButton.textContent;
+  if (!recordedStems) {
+    setLabel(playButton, "音源を読み込み中…");
+  }
   try {
     positions.fill(NEUTRAL);
     positions.forEach((_, index) => displayFader(index));
@@ -3361,6 +3388,10 @@ async function play() {
     const curves = showPlan(setlist);
     const opening = reducedMotion.matches ? 0 : OPENING_SECONDS;
     const start = await startMusic(channelGains(), curves, setlist, opening);
+    if (document.hidden) {
+      endMusic();
+      return;
+    }
     run = {
       start,
       curves,
@@ -3438,6 +3469,7 @@ async function play() {
   } finally {
     starting = false;
     playButton.disabled = false;
+    setLabel(playButton, playLabel);
   }
 }
 
