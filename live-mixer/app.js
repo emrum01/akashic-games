@@ -332,6 +332,7 @@ function makeAudience(audio) {
 }
 
 let sound;
+let soundOutput;
 let audienceBuffer;
 let booBuffer;
 let roomBuffer;
@@ -355,9 +356,24 @@ function makeRoom(audio) {
 
 const MASTER_VOLUME = 0.78;
 
+function setPlaybackSession(enabled) {
+  try {
+    const session = navigator.audioSession;
+    if (session) {
+      session.type = enabled ? "playback" : "auto";
+    }
+  } catch {
+    // Audio still works on browsers that do not accept a session override.
+  }
+}
+
 async function startMusic(levels, curves, setlist, leadIn = 0) {
+  setPlaybackSession(soundEnabled);
   if (!sound) {
     sound = new (window.AudioContext || window.webkitAudioContext)();
+    soundOutput = sound.createGain();
+    soundOutput.gain.value = soundEnabled ? MASTER_VOLUME : 0;
+    soundOutput.connect(sound.destination);
   }
   await sound.resume();
   if (sound.state !== "running") {
@@ -366,10 +382,9 @@ async function startMusic(levels, curves, setlist, leadIn = 0) {
   const buffers = makeSong(sound, setlist);
   const compressor = sound.createDynamicsCompressor();
   const master = sound.createGain();
-  master.gain.value = soundEnabled ? MASTER_VOLUME : 0;
   compressor.threshold.value = -8;
   compressor.ratio.value = 3;
-  compressor.connect(master).connect(sound.destination);
+  compressor.connect(master).connect(soundOutput);
   const mixBus = sound.createGain();
   const clean = sound.createGain();
   const compressed = sound.createGain();
@@ -620,6 +635,9 @@ function endMusic() {
     }
     compressor.disconnect();
     master.disconnect();
+    if (!audioRun && !starting) {
+      setPlaybackSession(false);
+    }
   }, 210);
   audioRun = undefined;
 }
@@ -1937,6 +1955,7 @@ const bestLabel = document.querySelector("#best-fans");
 const playButton = document.querySelector("#play");
 const muteButton = document.querySelector("#mute");
 const bestKey = "akashic-live-spotlight-audience-v1";
+const soundKey = "akashic-live-mixer-sound-v1";
 
 const rowWidth = CROWD_SIZE / 4;
 const figures = Array.from({ length: CROWD_SIZE }, (_, index) => {
@@ -2195,7 +2214,7 @@ const VENUE_REMARKS = [
 let run,
   raf = 0,
   starting = false,
-  soundEnabled = false,
+  soundEnabled = loadSoundPreference(),
   scorePulse,
   gainPulse,
   milestonePulse;
@@ -2204,6 +2223,14 @@ const positions = TRACK_NAMES.map(() => NEUTRAL);
 const channelGains = () =>
   positions.map((position, index) => NOMINAL_GAIN[index] * faderRatio(position));
 let personalBest = loadBest();
+
+function loadSoundPreference() {
+  try {
+    return localStorage.getItem(soundKey) === "on";
+  } catch {
+    return false;
+  }
+}
 
 function setLabel(element, text) {
   if (element.textContent !== text) {
@@ -3404,6 +3431,7 @@ async function play() {
     raf = requestAnimationFrame(frame);
   } catch {
     endMusic();
+    setPlaybackSession(false);
     screen.dataset.state = "ready";
     hideResult("音を開始できませんでした。もう一度押してください。");
     requestAnimationFrame(paintReady);
@@ -3570,11 +3598,21 @@ document.addEventListener("visibilitychange", () => {
     finish(true);
   }
 });
+muteButton.setAttribute("aria-pressed", String(soundEnabled));
 muteButton.addEventListener("click", () => {
   soundEnabled = !soundEnabled;
   muteButton.setAttribute("aria-pressed", String(soundEnabled));
-  setLabel(muteButton, soundEnabled ? "音 ON" : "音 OFF");
-  audioRun?.master.gain.setTargetAtTime(soundEnabled ? MASTER_VOLUME : 0, sound.currentTime, 0.04);
+  if (audioRun || starting) {
+    setPlaybackSession(soundEnabled);
+  }
+  if (soundOutput) {
+    soundOutput.gain.setValueAtTime(soundEnabled ? MASTER_VOLUME : 0, sound.currentTime);
+  }
+  try {
+    localStorage.setItem(soundKey, soundEnabled ? "on" : "off");
+  } catch {
+    // The current setting remains usable without storage.
+  }
 });
 playButton.addEventListener("click", play);
 for (const art of [STAGE_PHOTO, ASSETS]) {

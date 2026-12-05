@@ -59,7 +59,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events
   pointer-events: none;
   text-shadow: 0 1px 5px #000;
 }
-.info { display: grid; grid-template-columns: 32% minmax(0, 1fr); gap: 8px; align-items: start; }
+.info { display: grid; grid-template-columns: 32% 44px minmax(0, 1fr); gap: 8px; align-items: start; }
 .cue {
   border: 1px solid #65d7ed;
   background: #090b10ee;
@@ -69,7 +69,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events
   white-space: nowrap;
 }
 .cue {
-  min-height: 29px;
+  min-height: 44px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -204,15 +204,11 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events
 #score-gain[data-trend="down"] { background: #ffa28e; }
 .stage-controls {
   display: grid;
-  grid-template-areas: "clock mute" "hint hint";
-  grid-template-columns: auto auto;
-  justify-content: start;
-  align-items: start;
-  gap: 4px 6px;
+  justify-items: start;
+  gap: 4px;
   margin-top: 5px;
 }
 #mix-hint {
-  grid-area: hint;
   max-width: 30cqw;
   padding: 2px 5px;
   border-radius: 3px;
@@ -225,7 +221,6 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events
 #mix-hint:empty { visibility: hidden; }
 #mix-hint[data-state="ready"] { background: #102c32f4; color: #a6fff8; }
 #phase {
-  grid-area: clock;
   padding: 3px 5px;
   border-radius: 4px;
   background: #08090bc9;
@@ -235,18 +230,19 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events
   font-variant-numeric: tabular-nums;
 }
 #mute {
-  grid-area: mute;
-  min-width: 52px;
+  display: grid;
+  place-items: center;
   min-height: 44px;
-  white-space: nowrap;
+  padding: 0;
   background: #080a0fdd;
   border: 1px solid #736764;
   border-radius: 5px;
-  font-size: 11px;
-  font-weight: 850;
   pointer-events: auto;
 }
 #mute[aria-pressed="true"] { border-color: #f8c184; color: #ffe0ae; }
+#mute svg { pointer-events: none; }
+#mute[aria-pressed="false"] .speaker-waves,
+#mute[aria-pressed="true"] .speaker-cross { display: none; }
 .voltage {
   position: absolute;
   z-index: 3;
@@ -424,6 +420,8 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events
 #play { min-height: 40px; border: 1px solid #fff1c1; border-radius: 4px; background: #ffd079; color: #1e110c; font-weight: 900; }
 #best-fans { color: #ffe5a4; }
 .screen:not([data-state="playing"]) .stagetop { visibility: hidden; z-index: 4; }
+.screen[data-state="ready"] .cue { visibility: visible; }
+.screen[data-state="ready"] .cue span { display: none; }
 #mute { visibility: visible; }
 
 .screen[data-state="finished"] .mixer { display: none; }
@@ -747,7 +745,6 @@ html[data-fader-gesture] { overscroll-behavior-y: none; }
     font-size: clamp(11px, calc(2.5dvh - 1px), 14px);
     -webkit-text-stroke-width: 2px;
   }
-  .stage-controls { grid-template-areas: "clock mute"; }
   .stage-controls #mix-hint { display: none; }
 }
 @media (max-height: 455px) {
@@ -770,14 +767,10 @@ html[data-fader-gesture] { overscroll-behavior-y: none; }
   .voltage-rail { height: clamp(36px, 13dvh, 70px); }
   .fanbox { margin-top: 6px; }
   #fans { font-size: min(var(--score-size, 20cqw), 12.4dvh); }
-  .stage-controls { align-items: center; }
   .show-progress { margin-top: 3px; padding-block: 3px; }
   .show-progress-label { margin-bottom: 3px; }
   .milestone { top: 74%; }
   .milestone strong { font-size: clamp(30px, 9vw, 58px); }
-}
-@media (max-height: 365px) {
-  .cue strong { display: none; }
 }
 @media (max-width: 365px) {
   .cue { align-content: center; padding: 3px 5px; }
