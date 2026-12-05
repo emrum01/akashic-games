@@ -3586,6 +3586,11 @@ for (const [index, fader] of faders.entries()) {
     setPosition(index, value);
   });
 }
+document.querySelector(".channels").addEventListener("contextmenu", (event) => {
+  if (event.pointerType === "touch" || faderDrag?.type === "touch") {
+    event.preventDefault();
+  }
+});
 const mixer = document.querySelector(".mixer");
 mixer.addEventListener(
   "touchmove",
