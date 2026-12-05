@@ -58,7 +58,11 @@ const VERSE_BEATS = 16;
 const SONG_BEATS = 72;
 const SONG_SECONDS = SONG_BEATS * BEAT_SECONDS;
 const TRACK_NAMES = ["ギター", "ベース", "ドラム"];
-const STEM_FILES = ["redline-guitar.mp3", "redline-bass.mp3", "redline-drums.mp3"];
+const STEM_FILES = [
+  "redline-guitar.mp3",
+  "redline-bass.mp3?v=c2dbf56bce17",
+  "redline-drums.mp3",
+];
 const TAU = Math.PI * 2;
 
 const forms = [

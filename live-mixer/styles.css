@@ -432,7 +432,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events
 .screen:not([data-state="playing"]) .stagetop { visibility: hidden; z-index: 4; }
 .screen[data-state="ready"] .cue { visibility: visible; }
 .screen[data-state="ready"] .cue span { display: none; }
-#mute { visibility: visible; }
+.screen:not([data-state="finished"]) #mute { visibility: visible; }
 
 .screen[data-state="finished"] .mixer { display: none; }
 .screen[data-state="opening"] .mixer { opacity: .6; }
