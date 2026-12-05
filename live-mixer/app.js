@@ -60,7 +60,7 @@ const SONG_SECONDS = SONG_BEATS * BEAT_SECONDS;
 const TRACK_NAMES = ["ギター", "ベース", "ドラム"];
 const STEM_FILES = [
   "redline-guitar.mp3",
-  "redline-bass.mp3?v=c2dbf56bce17",
+  "redline-bass.mp3?v=05f14b1e1509",
   "redline-drums.mp3",
 ];
 const TAU = Math.PI * 2;
