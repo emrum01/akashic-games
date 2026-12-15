@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>景品タワー</title>
+<meta name="description" content="超回転のクレーンで景品をまとめ取り。6種類から選ばれる3面に挑む、スマホで遊べる3Dクレーンゲーム。">
+<link rel="canonical" href="https://games.escape-safari.com/crane-story/">
+<meta property="og:title" content="景品タワー">
+<meta property="og:description" content="超回転のクレーンで景品をまとめ取り。6種類から選ばれる3面に挑む、スマホで遊べる3Dクレーンゲーム。">
+<meta property="og:url" content="https://games.escape-safari.com/crane-story/">
+<meta property="og:type" content="website">
+<style>
+* {box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root {--ink:#23142a; --cream:#fff1d9; --red:#cd0c2b; --yellow:#ffda28; --font-display:DotGothic16,monospace; --font-body:Arimo,sans-serif}
+body {background:var(--ink)}
+@font-face {font-family:DotGothic16; src:url("./fonts/dotgothic16-japanese-400-normal.woff2") format("woff2"); font-display:swap}
+@font-face {font-family:DotGothic16; src:url("./fonts/dotgothic16-latin-400-normal.woff2") format("woff2"); unicode-range:U+0000-00FF; font-display:swap}
+@font-face {font-family:Arimo; src:url("./fonts/arimo-latin-400-normal.woff2") format("woff2"); font-display:swap}
+@font-face {font-family:Arimo; src:url("./fonts/arimo-latin-700-normal.woff2") format("woff2"); font-weight:700; font-display:swap}
+[hidden] { display:none!important }
+button {font:inherit;cursor:pointer; touch-action:manipulation}
+button:focus-visible,#share-x:focus-visible {outline:4px solid #008aa1;outline-offset:-5px}
+button:disabled {cursor:default}
+/* The canvas spans the viewport. Only the inset-safe control layer has a
+   maximum width. Its 390 by 760 space matches the Godot panel exactly. */
+#room {
+  --edge:max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+  position:fixed;inset:0;height:100dvh;box-sizing:border-box;
+  padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px);
+  display:grid;place-items:center;grid-template:100% / 100%;container-type:size;
+  background:linear-gradient(var(--cream) 50%,#b60c24 50%);
+}
+#cabinet {
+  position:relative;width:100%;height:min(100cqh,calc((100cqw - 2 * var(--edge)) * 760 / 390));
+  display:grid;place-items:center;container-type:size;isolation:isolate;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:var(--font-display);
+}
+#canvas {display:block;position:absolute;inset:0;width:100%;height:100%;outline:none;pointer-events:none}
+#view-surface {position:absolute;inset:10% var(--edge) 28.8%;cursor:grab;touch-action:none}
+#panel {position:relative;width:min(100%,calc(100cqh * 390 / 760));height:100%;container-type:inline-size;pointer-events:none}
+#panel :is(button,#lever-surface,#result,#wait,#confirm,.ticket) {pointer-events:auto}
+#cabinet::before,#cabinet::after {content:"";pointer-events:none;position:absolute;inset-inline:0;z-index:0}
+#cabinet::before {top:0;height:10%;box-sizing:border-box;background:var(--cream);border-bottom:calc(100cqh * 3.9 / 760) solid var(--ink);z-index:1}
+#cabinet::after {bottom:22.7%;height:6.1%;background:#271a26}
+#panel {z-index:1}
+#view-surface:active {cursor:grabbing}
+.play-head {position:absolute;top:0;width:100%;height:10%;display:grid;grid-template-columns:23% 1fr 17%;padding:1.75cqw 2cqw;align-items:stretch;gap:max(8.5px,2.8cqw); background:var(--cream);border-bottom:1cqw solid var(--ink)}
+.play-head button,.ticket button {border:0;border-radius:3cqw;background:var(--ink);color:var(--cream);font-size:4.4cqw;font-weight:700;letter-spacing:-.05em}
+.play-head button span {font:700 6cqw/1 sans-serif;vertical-align:-.25cqw}
+#machine-name {display:grid;place-items:center;white-space:nowrap;font-size:5.25cqw;letter-spacing:-.055em;align-content:center;gap:.4cqw}
+#menu {background:var(--red)}
+#menu:active,#audio:active,.ticket button:active {transform:translateY(2px)}
+.readout {position:absolute;top:max(11.25%,calc(10% + 10.5px));left:3cqw;right:3cqw;pointer-events:none;display:flex;align-items:center;justify-content:space-between;gap:2.8cqw;font-family:var(--font-body);font-size:3.9cqw;font-weight:700}
+.readout span {background:var(--ink);color:white;line-height:1.2;border-radius:6cqw;padding:1.8cqw 3cqw;white-space:nowrap}
+#special {background:var(--yellow);color:#382312;transform:rotate(-2deg)}
+#score {background:#c9001a}
+#voice {position:absolute;bottom:22.7%;height:6.1%;display:grid;place-items:center;width:100%;font:bold 4.2cqw/1.2 var(--font-body);color:white;background:#271a26;letter-spacing:.015em;pointer-events:none}
+#feedback {position:absolute;top:25%;left:50%;transform:translateX(-50%) rotate(-4deg);border:.6cqw solid var(--ink);border-radius:20cqw;background:var(--yellow);box-shadow:0 .9cqw var(--ink);padding:1.7cqw 4cqw;font-weight:700;white-space:nowrap;font-size:5.3cqw;pointer-events:none}
+#lever-surface {position:absolute;left:calc(37 / 390 * 100%);top:calc(629 / 760 * 100%);width:calc(62 / 390 * 100%);aspect-ratio:1;border-radius:50%;touch-action:none;cursor:grab}
+#lever-surface:active {cursor:grabbing}
+#motor-surface,#drop {position:absolute;top:80.3%;height:12.2%;font-size:5.5cqw;font-weight:bold;border:.75cqw solid var(--ink);border-radius:4cqw;box-shadow:0 1.3cqw 0 var(--ink);color:var(--ink);touch-action:none;display:flex;align-items:center;justify-content:center}
+#motor-surface {left:32.4%;width:34%;background:var(--cream);flex-direction:column;line-height:1.15;gap:1.3cqw}
+#motor-surface strong {letter-spacing:.05em}
+#spin-label {font-size:3.45cqw}
+#motor-surface i {width:77%;height:1.7cqw;background:#c4ada3;border-radius:20px;overflow:hidden}
+#power {display:block;height:100%;transform-origin:left;transform:scaleX(0);background:#e30019}
+#motor-surface.charged {background:#a4fadc}
+#drop.cargo {font-size:4.55cqw;line-height:1.08;white-space:pre-line;overflow-wrap:anywhere;padding-inline:1.1cqw;background:#ffde70;color:#351b27;border-radius:4cqw;outline:2px solid #a62954;outline-offset:2px}
+#drop {left:69.5%;width:27.1%;background:var(--yellow);border-radius:100%}
+#drop:active:enabled,#motor-surface.pressed:enabled {box-shadow:0 .35cqw 0 var(--ink);transform:translateY(.94cqw)}
+#motor-surface:disabled,#drop:disabled {background:#d7b9a8;color:#57404a}
+.controls-foot {pointer-events:none;position:absolute;bottom:1.1%;width:100%;padding:0 5cqw;display:flex;justify-content:space-between;font-weight:700;font-size:3.4cqw;color:white}
+#result,#wait,#confirm {position:absolute;inset:0;background:#1608239c;display:grid;place-items:center;z-index:4}
+#wait {background:#ac0a16;box-shadow:0 0 0 100vmax #ac0a16}
+.ticket {display:grid;justify-items:center;gap:3cqw;width:87%;padding:7cqw 5cqw 5cqw;background:var(--cream);border:.7cqw solid var(--ink);border-radius:5.5cqw;box-shadow:0 1.5cqw var(--ink);text-align:center;font-size:4.6cqw}
+.ticket h2 {line-height:1.18;font-size:7cqw}
+#result-score {font-size:9.7cqw;color:#bd1020}
+#comment,#explanation {font-family:var(--font-body);font-size:4.3cqw;line-height:1.55}
+#record {font:700 4cqw/1.5 var(--font-body)}
+.ticket button {min-height:max(44px,14cqw);width:100%;padding:1.8cqw 3.8cqw}
+#share-x {display:grid;place-items:center;min-height:44px;width:100%;padding:1.5cqw 3cqw;border:.5cqw solid var(--ink);border-radius:3cqw;color:var(--ink);background:var(--cream);font-size:4.3cqw;font-weight:700;text-decoration:none;touch-action:manipulation}
+#share-x:active {background:#ffdf6e}
+#next,#retry,#back {background:var(--red);color:white}
+#progress {width:90%;height:4cqw;accent-color:var(--red)}
+#memory-only {position:absolute;bottom:16%;left:50%;transform:translateX(-50%);padding:4px 8px;z-index:8;font:600 3.4cqw/1.2 var(--font-body);background:#fff7be;white-space:nowrap;pointer-events:none}
+#round {font:700 3.2cqw/1.15 var(--font-body);color:#ad152f;letter-spacing:.1em}
+#title {line-height:1.26}
+#menu {font-size:4cqw;white-space:nowrap}
+#menu:disabled {color:#f5d5cc;background:#8a5260}
+.readout {gap:max(9px,3cqw);display:grid;grid-template-columns:21% 1fr 31%;text-align:center}
+.readout span {font-size:3.95cqw;padding:1.7cqw 1.05cqw;box-shadow:0 .65cqw #30172840}
+#special {font-weight:700;transform:rotate(-1.3deg)}
+#score {font-size:4.05cqw;letter-spacing:.015em}
+#voice {font-size:4.04cqw;letter-spacing:0;text-align:center;padding-inline:1.4cqw;text-wrap:balance}
+#feedback {top:19%;font-family:var(--font-body);font-size:5cqw}
+.ticket h2 {font-weight:700;line-height:1.24}
+#result-title {font:700 4.3cqw/1.2 var(--font-body);border-block:1px dashed #9b6353;padding:1.5cqw 4cqw;width:90%;letter-spacing:.03em}
+#record {color:var(--ink);font-size:5.6cqw}
+#comment {font-size:4.4cqw}
+#confirm p {font:500 4.05cqw/1.4 var(--font-body)}
+#room[data-stage="2"] #special {background:#abffe8;color:#00405f}
+#room[data-stage="3"] #special {background:#fff8d8;color:#6b163e}
+#room[data-stage="3"] #special.saved {background:#75f5ce;color:#064c4d}
+#room[data-stage="2"] #voice.warn {background:#ffdd31;color:#34192f}
+@media (prefers-reduced-motion:reduce){
+  #feedback,#special {rotate:0deg}
+}
+
+#panel:has(#wait:not([hidden])) {background:#ac0a16}
+#cabinet:has(#wait:not([hidden])) {background:#ac0a16}
+#cabinet:has(#wait:not([hidden])) #canvas {visibility:hidden}
+#cabinet:has(#voice.warn)::after {background:#ffdd31}
+#result,#confirm {box-shadow:0 0 0 100vmax #1608239c}
+#result.missed #again {background:var(--red)}
+#result.missed #result-score {font-size:8.1cqw}
+#result.missed #comment {max-width:17em}
+#hands {font-variant-numeric:tabular-nums}
+@media (max-height:585px) and (orientation:landscape){
+  #panel {container-type:inline-size}
+  .ticket {width:100%;gap:2cqw;padding-block:3cqw}
+  .ticket button {min-height:36px}
+}
+
+#room[data-theme="roll"] #special { background:#ffdfa8; color:#461d2c }
+#room[data-theme="shrimp"] #special { background:#ffce80; color:#58292b }
+#room[data-theme="mouth"] #special { background:#adfff1; color:#173749 }
+#room[data-theme="cat"] #special { background:#eac9fe; color:#392152 }
+#room[data-theme="bald"] #special { background:#d3ead8; color:#273e38 }
+#room[data-theme="ramen"] #special { background:#ffe79a; color:#512c27 }
+#room[data-theme="table"] #special { background:#ffcadd; color:#552743 }
+#room #voice.warn { background:#ffe897; color:#492a14 }
+#confirm .ticket .reroll {background:#59334c}
+#room:is([data-theme="cat"],[data-theme="table"]) #hands { font-size:3.05cqw; letter-spacing:-.015em; padding-inline:.6cqw }
+#credits { font:400 3.3cqw/1.35 var(--font-body); width:100%; color:#6c4855; } #credits summary {cursor:pointer} #credits p {padding:.55cqw 0} #credits a {color:#4e236c}
+</style>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+</head>
+<body>
+<main id="room" aria-label="景品タワー 連続3面">
+  <div id="cabinet">
+    <canvas id="canvas" width="390" height="760">WebGL 2 が必要です。</canvas>
+    <div id="view-surface" aria-label="左右にスワイプして見回す"></div>
+    <div id="panel">
+    <header class="play-head">
+      <button id="menu" type="button" disabled aria-label="この面をやり直す">やり直す</button>
+      <div id="machine-name"><small id="round"></small><b id="title"></b></div>
+      <button id="audio" type="button" aria-label="効果音" aria-pressed="false">音 ×</button>
+    </header>
+    <div class="readout"><span id="hands"></span><span id="special"></span><span id="score"></span></div>
+    <div id="voice" aria-live="polite"></div>
+    <div id="feedback" aria-hidden="true" hidden></div>
+    <div id="lever-surface" role="group" aria-label="全方向レバー。矢印キーでも移動" hidden></div>
+    <button type="button" id="motor-surface" aria-label="長押しで超回転" disabled><strong>超回転</strong><span id="spin-label">長押し</span><i><b id="power"></b></i></button>
+    <button type="button" id="drop" disabled>おろす</button>
+    <div class="controls-foot"><span>レバーで移動</span><span>ガラスをなぞって見回す</span></div>
+    <div id="result" role="dialog" aria-modal="true" aria-labelledby="result-score" hidden>
+      <div class="ticket">
+        <span id="result-title"></span>
+        <h2 id="result-score"></h2>
+        <p id="record"></p>
+        <p id="comment"></p>
+        <button type="button" id="next">次の面へ</button>
+        <a id="share-x" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="Xでシェア（別タブで投稿を作成）" hidden>Xでシェア</a>
+        <button type="button" id="again">この面でもう一度</button>
+      </div>
+    </div>
+    <div id="confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+      <div class="ticket">
+        <h2 id="confirm-title">この面をやり直す？</h2>
+        <p>この面の記録だけがリセットされます。</p>
+        <button type="button" id="back">続ける</button>
+        <button type="button" id="reset">やり直す</button>
+      </div>
+    </div>
+    <div id="wait" role="dialog" aria-modal="true" aria-labelledby="load-text" aria-describedby="explanation">
+      <div class="ticket">
+        <h2 id="load-text">筐体を準備中</h2>
+        <progress id="progress" max="100"></progress>
+        <p id="explanation" hidden></p>
+        <button type="button" id="retry" hidden>読み直す</button>
+      </div>
+    </div>
+    <small id="memory-only" hidden>この画面を閉じるまでの保存です</small>
+    </div>
+  </div>
+</main>
+<script src="./index.js"></script>
+<script>
+const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":2629992,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const storeKey = 'akashic.crane-story.v2';
+  const canvas = $('canvas'), lever = $('lever-surface'), view = $('view-surface'), motor = $('motor-surface');
+  let rules, activeTheme, loaded = false, fatal = false, enabled = false, switching = false;
+  let pointer = null, motorOwner = null, viewOwner = null, viewX = 0, audio = false;
+  let toast, fallback, saved = null, persistent = true, cargoMode = false;
+  const arrows = new Set();
+  const share = $('share-x');
+  const SHARE_TEXT = '景品タワー、3面クリア！🕹️'; // No private link, account data or mutable game values.
+  const prefs = matchMedia('(prefers-reduced-motion: reduce)');
+  const integer = n => Number.isSafeInteger(n) && n >= 0;
+  const vector = (v, size) => Array.isArray(v) && v.length===size && v.every(x=>Number.isFinite(x) && Math.abs(x)<1000);
+
+  const MAX_SEED=2147483647;
+  function oldDraw(n) {return sample(n,rules.themes.map((_,i)=>i));}
+  function draw(n,legacy=false) {
+    const next=sample(n,rules.active);
+    if(!legacy)return next;
+    const prior=oldDraw(n), gone=prior.indexOf(rules.retired);
+    if(gone>=0)prior[gone]=next.find(i=>!prior.includes(i));
+    return prior;
+  }
+  function sample(n,eligible) {
+    const pool=eligible.slice(),out=[];
+    for(let i=0;i<rules.count;i++) {
+      n=(n*48271)%MAX_SEED;
+      const j=i+n%(pool.length-i);
+      out.push(pool[j]);
+      pool[j]=pool[i];
+    }
+    return out;
+  }
+  function validateRound(d,stage,theme,cleared) {
+    const model=rules.themes[theme];
+    if(!d || d.stage!==stage || d.theme!==theme || !model ||
+      typeof d.run!=='string' || !/^[a-f0-9-]{1,28}$/.test(d.run) ||
+      !integer(d.used) || !integer(d.carried) || d.carried>1 || d.carried>d.used ||
+      (!["cat","table"].includes(model.key) && d.used-d.carried>model.moves) || !Array.isArray(d.hits) || d.hits.length>model.stock[stage-1].length ||
+      new Set(d.hits).size!==d.hits.length || !d.hits.every(id=>model.stock[stage-1].includes(id)))return false;
+    if(!['','cat_safe','ramen_level','table_flipped'].includes(d.outcome) || typeof d.dirty!=='boolean')return false;
+    if(d.outcome && d.outcome!==({cat:'cat_safe',table:'table_flipped',ramen:'ramen_level'}[model.key]))return false;
+    if(d.dirty && (model.key!=='ramen' || d.outcome))return false;
+    if(!cleared)return true;
+    if(model.key==='ramen')return d.dirty?d.hits.length>=rules.goal:d.outcome==='ramen_level';
+    if(model.key==='cat'||model.key==='table')return !!d.outcome;
+    return d.hits.length>=rules.goal;
+  }
+  function validState(d,oldInput=false) {
+    if(d?.version!==2 || !integer(d.seed) || d.seed<=0 || d.seed>=MAX_SEED ||
+      !integer(d.stage) || d.stage<1 || d.stage>rules.count || !Array.isArray(d.order) ||
+      d.order.length!==rules.count || (!oldInput&&!['current','legacy'].includes(d.roster)) ||
+      (oldInput&&d.roster!==undefined) ||
+      !(oldInput?oldDraw(d.seed):draw(d.seed,d.roster==='legacy')).every((v,i)=>v===d.order[i]) ||
+      !validateRound(d,d.stage,d.order[d.stage-1],false) ||
+      !Array.isArray(d.history) || d.history.length!==d.stage-1 ||
+      !d.history.every((r,i)=>validateRound(r,i+1,
+        d.roster==='legacy'&&oldDraw(d.seed)[i]===rules.retired&&r?.theme===rules.retired ? rules.retired : d.order[i],true)) ||
+      !vector(d.aim,2) || !Number.isFinite(d.view) || typeof d.flight!=='boolean' ||
+      !Array.isArray(d.items) || !Array.isArray(d.inside) || !Array.isArray(d.free))return false;
+    const model=rules.themes[d.theme];
+    if(d.archive!==undefined && (oldInput||d.roster!=='legacy'||d.stage!==rules.count||
+      oldDraw(d.seed)[d.stage-1]!==rules.retired||d.used||d.hits.length||d.flight||
+      !validateRound(d.archive,d.stage,rules.retired,true)))return false;
+    if(d.mouthPhase!==undefined && (model.key!=='mouth' || !Number.isFinite(d.mouthPhase) || d.mouthPhase<0 || d.mouthPhase>=4.4))return false;
+    const pool=new Set(model.stock[d.stage-1]), reserve=new Set(model.reserve[d.stage-1]);
+    const x=d.trick;
+    const set=(arr,valid)=>Array.isArray(arr) && new Set(arr).size===arr.length && arr.every(item=>valid.has(item));
+    if(!x || !["ready","cat_ready","lifting","held","active","bowl_drop","spent"].includes(x.mode) ||
+      !Number.isFinite(x.clock) || x.clock<0 || x.clock>2.39 ||
+      !vector(x.cap,3) || Math.abs(x.cap[0])>1.83001 || Math.abs(x.cap[2])>1.35001 ||
+      typeof x.tossed!=='boolean' || typeof x.captured!=='boolean' ||
+      typeof x.opened!=='boolean' || x.outcome!==d.outcome || x.dirty!==d.dirty || !vector(x.tilt,2) ||
+      !integer(x.corners) || x.corners>15 || (model.key!=="cat" && x.corners!==0) ||
+      !set(x.pushed,pool) || (model.key!=="bald" && x.pushed.length) ||
+      !Array.isArray(x.bowl) || typeof x.bowl_entered!=='boolean' ||
+      (x.opened && model.key!=='cat') || (x.mode==='cat_ready' && !x.opened) ||
+      (x.mode==='bowl_drop' ? (model.key!=='ramen'||!d.flight||d.dirty||x.bowl.length!==3||!x.bowl.every(v=>vector(v,3))) : x.bowl.length!==0) ||
+      (x.captured!==Boolean(d.carried)) || (x.mode==='held' && (!['mouth','cat','ramen'].includes(model.key) || !x.captured || d.flight)) ||
+      !set(x.released,reserve) || !set(x.wet,pool) || !set(x.inside,pool) ||
+      (model.key!=='ramen' && x.wet.length) || (model.key!=='mouth' && x.inside.length) ||
+      d.hits.some(id=>reserve.has(id) && !x.released.includes(id)))return false;
+    for(const id of d.hits) pool.delete(id);
+    if(!set(d.free,pool) || !set(d.inside,pool) || !set(x.wet,pool) || !set(x.inside,pool) ||
+      (d.released!=='' && !pool.has(d.released)))return false;
+    if(d.inside.some(id=>reserve.has(id) && !x.released.includes(id)))return false;
+    return d.items.every(r=>Array.isArray(r) && r.length===5 && pool.delete(r[0]) &&
+      r.slice(1).every(v=>vector(v,3))) && !pool.size;
+  }
+  function restoreV48Table(d) {
+    if(d?.version!==2 || !Array.isArray(d.order) || !Array.isArray(d.history) ||
+      !Number.isSafeInteger(d.stage) || d.stage<1 || d.stage>rules.count || !d.trick)return null;
+    function removed(row,index) {
+      return rules.themes[d.order[index]]?.key==="table" && row?.theme===d.order[index];
+    }
+    if(!removed(d,d.stage-1) && !d.history.some(removed))return null;
+    const oldId=(id,stage)=>typeof id==="string" &&
+      new RegExp("^[s]"+stage+"(?:r[0-3]c[0-4]|w-?1r[0-3]h[0-3])$").test(id);
+    const oldHits=(row,stage)=>Array.isArray(row.hits)&&new Set(row.hits).size===row.hits.length&&
+      row.hits.every(id=>oldId(id,stage));
+    const history=[];
+    for(let i=0;i<d.history.length;i++) {
+      const row=d.history[i];
+      if(removed(row,i)){
+        if(!oldHits(row,i+1))return null;
+        history.push({...row,hits:[],carried:0});
+      } else history.push(row);
+    }
+    if(!removed(d,d.stage-1))return {...d,history};
+    if(!oldHits(d,d.stage) || !Array.isArray(d.items) || !d.items.every(
+      row=>Array.isArray(row)&&row.length===5&&oldId(row[0],d.stage)&&row.slice(1).every(v=>vector(v,3))
+    ))return null;
+    const x=d.trick;
+    const needsNewHit=x.mode==="lifting" || x.mode==="held";
+    return {...d,history,hits:[],items:[],free:[],inside:[],released:"",
+      carried:0,flight:needsNewHit?false:d.flight,
+      trick:{...x,mode:needsNewHit?"ready":x.mode,captured:false,released:[],inside:[]}};
+  }
+  function upgradeRoster(d) {
+    if(d?.roster!==undefined)return null;
+    let old=d;
+    if(!validState(old,true))old=restoreV48Table(old);
+    if(!old||!validState(old,true))return null;
+    const order=draw(old.seed,true);
+    if(old.theme!==rules.retired)return {...old,order,roster:'legacy'};
+    const history=old.history.slice();
+    let stage=old.stage, archive;
+    if(validateRound(old,old.stage,rules.retired,true)){
+      const row={stage:old.stage,theme:old.theme,run:old.run,used:old.used,hits:old.hits,
+        carried:old.carried,outcome:old.outcome,dirty:old.dirty};
+      if(stage<rules.count){history.push(row);stage++;}
+      else archive=row;
+    }
+    // No fabricated prize positions. Godot opens the replacement at its real fresh layout.
+    return {seed:old.seed,stage,order,history,roster:'legacy',archive};
+  }
+  function temporary() {
+    persistent=false;
+    $('memory-only').hidden=false;
+    clearTimeout(fallback);
+    fallback=setTimeout(()=>{$('memory-only').hidden=true;},3800);
+  }
+  function hideFlash() {
+    clearTimeout(toast);
+    $('feedback').hidden = true;
+  }
+  function showShare(allowed) {
+    share.hidden=!allowed;
+    if(allowed) {
+      const intent=new URL('https://x.com/intent/tweet');
+      intent.searchParams.set('text',SHARE_TEXT);
+      const game=new URL('https://games.escape-safari.com/crane-story/');
+      if(location.origin===game.origin && location.pathname===game.pathname)intent.searchParams.set('url',game.href);
+      share.href=intent.href;
+    }
+    else share.removeAttribute('href');
+  }
+  const driver = window.storyCraneDriver = {
+    receiver:null, action:null,
+    read() {
+      try { saved=localStorage.getItem(storeKey); }
+      catch { temporary(); }
+      if(saved===null) return '{}';
+      try {
+        const restored=JSON.parse(saved);
+        if(validState(restored)) return saved;
+        const migrated=upgradeRoster(restored);
+        if(migrated)return JSON.stringify(migrated);
+      } catch {}
+      temporary();
+      $('memory-only').textContent='保存を読み取れず、この画面だけで遊べます';
+      return '{}';
+    },
+    write(raw) {
+      if(fatal)return false;
+      if(!validState(JSON.parse(raw))){
+        console.error('STORY_SAVE_REJECTED');
+        problem('記録を確認できませんでした。前の手から読み直してください。');
+        return false;
+      }
+      if(persistent) {
+        try {
+          if(localStorage.getItem(storeKey)!==saved) {
+            problem('別の画面で記録が進みました。読み直すと続きから遊べます。');
+            return false;
+          }
+          if(saved!==raw) localStorage.setItem(storeKey,raw);
+        } catch { temporary(); }
+      }
+      saved=raw;
+      return true;
+    },
+    start(catalog) {
+      rules=JSON.parse(catalog);
+      this.action('reduce',prefs.matches);
+      this.action('open');
+    },
+    shown(stage,theme) {
+      if(fatal)return;
+      loaded=true;
+      canvas.tabIndex=-1;
+      switching=false;
+      $('wait').hidden=true;
+      activeTheme=rules.themes[theme];
+      $('room').dataset.stage=stage;
+      $('room').dataset.theme=activeTheme.key;
+      $('round').textContent='第 '+stage+' 面 / 全 '+rules.count+' 面';
+      $('title').textContent=activeTheme.title;
+      if(document.activeElement!==document.body) document.activeElement.blur();
+    },
+    cargo(value) {
+      cargoMode=Boolean(value) && !fatal;
+      $('drop').classList.toggle('cargo',cargoMode);
+      lever.hidden=!enabled && !cargoMode;
+      motor.disabled=!enabled || cargoMode;
+      $('drop').disabled=!enabled && !cargoMode;
+    },
+    setEnabled(value) {
+      enabled=Boolean(value) && !fatal;
+      lever.hidden=!enabled && !cargoMode;
+      motor.disabled=!enabled || cargoMode;
+      $('drop').disabled=!enabled && !cargoMode;
+      $('menu').disabled=!enabled || cargoMode;
+      if(!enabled && !cargoMode) releaseAll('locked');
+    },
+    state(stage,used,hits,feature,voice,phase,left,goal) {
+      if(!rules)return;
+      $('hands').textContent=left<0 ? '手数制限なし' : '残り'+left+'手';
+      $('score').textContent=goal?'景品 '+hits+' / '+goal:(feature==='達成！'?'達成済':'ミッション');
+      $('special').textContent=feature;
+      $('special').classList.toggle('saved',feature.includes('救出済'));
+      if($('voice').textContent!==voice) $('voice').textContent=voice;
+      $('voice').classList.toggle('warn',voice.startsWith('こぼれて'));
+      $('drop').textContent=phase;
+    },
+    power(charge, charged) {
+      $('power').style.transform='scaleX('+charge+')';
+      motor.classList.toggle('charged',charged);
+      $('spin-label').textContent=charged?'いま下ろせ！':'長押し';
+    },
+    flash(text) {
+      hideFlash();
+      $('feedback').textContent=text;
+      $('feedback').hidden=false;
+      toast=setTimeout(hideFlash,760);
+    },
+    finish(stage,n,all,cleared,outcome,missions,mission,archive=false) {
+      const final=stage===rules.count;
+      hideFlash();
+      $('confirm').hidden=true;
+      $('result-title').textContent=archive?'前のプレイの結果':'第 '+stage+' 面　'+activeTheme.title;
+      $('result').classList.toggle('missed',!cleared);
+      $('next').hidden=!cleared;
+      $('again').textContent=cleared?'この面でもう一度':'この面に再挑戦';
+      $('result-score').textContent=cleared ? (final?'全3面クリア！':stage+'面クリア！') : (mission?'もう一度！':'あと '+Math.max(0,rules.goal-n)+' 個！');
+      const did={cat_safe:'猫を無事保護',table_flipped:'ちゃぶ台返し成功',ramen_level:'ラーメンを水平に回収'}[outcome];
+      $('record').textContent=final&&cleared ? '景品 '+all+'個'+(missions?'・ミッション '+missions+'面':'')
+        : did ? did+(n?'・景品 '+n+'個':'') : mission || (cleared?'景品 '+n+'個':'景品 '+n+' / '+rules.goal);
+      showShare(final&&cleared);
+      $('comment').textContent=cleared?(final?'次は6種類から、また別の3面。':'次の筐体へ！'):activeTheme.guide;
+      $('next').textContent=final?'新しい順番であそぶ':'次の面へ';
+      $('result').hidden=false;
+      (cleared?$('next'):$('again')).focus({preventScroll:true});
+    }
+  };
+  const action=(type,arg=0)=>driver.action?.(type,arg);
+  function openDialog(){
+    if(!available() || !enabled)return;
+    releaseAll('dialog');
+    $('confirm').hidden=false;
+    $('back').focus({preventScroll:true});
+  }
+  function stay(){
+    $('confirm').hidden=true;
+    $('menu').focus({preventScroll:true});
+  }
+  function replace(stageAction) {
+    if(switching || fatal || (stageAction==='next' && $('next').hidden))return;
+    switching=true;
+    releaseAll('switch');
+    hideFlash();
+    $('result').hidden=true;
+    showShare(false);
+    $('confirm').hidden=true;
+    action(stageAction);
+  }
+  function problem(message) {
+    fatal=true;
+    driver.cargo(false);
+    driver.setEnabled(false);
+    $('result').hidden=$('confirm').hidden=true;
+    showShare(false);
+    $('wait').hidden=false;
+    $('load-text').textContent='ゲームを続けられません';
+    $('progress').hidden=true;
+    $('retry').hidden=false;
+    $('explanation').hidden=false;
+    $('explanation').textContent=message;
+    $('retry').focus({preventScroll:true});
+    console.info('STORY_UNAVAILABLE',message);
+  }
+  function bootEngine() {
+    if (typeof Engine === 'undefined') return problem('ゲームの読み込みに失敗しました。通信を確認して読み直してください。');
+    if (!Engine.isWebGLAvailable(2)) return problem('3D表示には WebGL 2 が必要です。グラフィックの高速化を有効にするか、対応ブラウザーで開いてください。');
+    const exe = './index';
+    const engine = new Engine({...godotConfig, executable:exe, mainPack:'index.pck',
+      fileSizes:{...godotConfig.fileSizes,[exe+'.wasm']:godotConfig.fileSizes['index.wasm']},
+      persistentPaths: [],canvas,focusCanvas:false});
+    Engine.load(exe,godotConfig.fileSizes['index.wasm']).then(response=>{
+      if((response.headers.get('Content-Type')||'').toLowerCase().startsWith('text/html'))throw new Error('Unexpected WASM response');
+      return engine.startGame({onProgress:(done,all)=>{
+        if(all>0) $('progress').value = 100*done/all;
+      }});
+    }).catch(() => problem('3Dデータを読み込めませんでした。通信とブラウザーの設定を確認してください。'));
+  }
+
+  function gamePoint(e) {
+    const r = $('panel').getBoundingClientRect();
+    return [(e.clientX-r.x)*390/r.width,(e.clientY-r.y)*760/r.height];
+  }
+  function endPointer(el,id) { if(id !== null && el.hasPointerCapture(id)) el.releasePointerCapture(id); }
+  function endLever(reason) {
+    if(pointer===null) return;
+    const id=pointer; pointer=null;
+    driver.receiver?.('release',id,0,0,reason);
+    endPointer(lever,id);
+  }
+  function endMotor(reason) {
+    if (motorOwner===null) return;
+    const id=motorOwner; motorOwner=null;
+    motor.classList.remove('pressed');
+    action('motor',false);
+    if(id!=='key') endPointer(motor,id);
+  }
+  function endView() {
+    if(viewOwner===null) return;
+    const id=viewOwner; viewOwner=null;
+    action('viewEnd');
+    endPointer(view,id);
+  }
+  function releaseAll(reason) {
+    endLever(reason);
+    endMotor(reason);
+    endView();
+    if(arrows.size) { arrows.clear(); action('keys','[0,0]'); }
+  }
+  function available() { return loaded && !switching && !fatal && $('confirm').hidden && $('result').hidden && $('wait').hidden; }
+  function begin(el,e) {
+    if(!available() || e.button!==0 || e.isPrimary===false) return false;
+    e.preventDefault();
+    el.setPointerCapture(e.pointerId);
+    return true;
+  }
+  window.addEventListener('pointerdown',e=>{
+    if (pointer!==null && e.pointerId!==pointer) endLever('multiple');
+    if (motorOwner!==null && e.pointerId!==motorOwner) endMotor('multiple');
+    if (viewOwner!==null && e.pointerId!==viewOwner) endView();
+  },true);
+  lever.addEventListener('pointerdown',e=>{
+    if((!enabled && !cargoMode) || !begin(lever,e))return;
+    const [x,y]=gamePoint(e);
+    if(Math.hypot(x-68,y-660)>31){endPointer(lever,e.pointerId);return;}
+    pointer=e.pointerId;
+    driver.receiver?.('start',pointer,x,y,'');
+  });
+  lever.addEventListener('pointermove',e=>{
+    if(pointer!==e.pointerId)return;
+    const [x,y]=gamePoint(e);
+    if(Math.hypot(x-68,y-660)>75) endLever('outside');
+    else driver.receiver?.('move',pointer,x,y,'');
+  });
+  motor.addEventListener('pointerdown',e=>{
+    if(!enabled || !begin(motor,e))return;
+    motorOwner=e.pointerId;
+    motor.classList.add('pressed');
+    action('motor',true);
+  });
+  motor.addEventListener('pointermove',e=>{
+    if(motorOwner!==e.pointerId)return;
+    const r=motor.getBoundingClientRect();
+    if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom)endMotor('outside');
+  });
+  view.addEventListener('pointerdown',e=>{
+    if(!begin(view,e))return;
+    viewOwner=e.pointerId;
+    viewX=gamePoint(e)[0];
+  });
+  view.addEventListener('pointermove',e=>{
+    if(viewOwner!==e.pointerId)return;
+    const x=gamePoint(e)[0];
+    action('view',x-viewX);
+    viewX=x;
+  });
+  for(const kind of ['pointerup','pointercancel','lostpointercapture']) {
+    lever.addEventListener(kind,e=>{if(pointer===e.pointerId)endLever(kind);});
+    motor.addEventListener(kind,e=>{if(motorOwner===e.pointerId)endMotor(kind);});
+    view.addEventListener(kind,e=>{if(viewOwner===e.pointerId)endView();});
+  }
+  for(const el of [view,motor,lever]) {
+    el.addEventListener('contextmenu',e=>e.preventDefault());
+    el.addEventListener('touchmove',e=>{
+      if(e.touches.length===1 && e.cancelable && (pointer!==null||motorOwner!==null||viewOwner!==null))e.preventDefault();
+    },{passive:false});
+  }
+  function keyAxis() {
+    const x=Number(arrows.has('ArrowRight'))-Number(arrows.has('ArrowLeft'));
+    const y=Number(arrows.has('ArrowDown'))-Number(arrows.has('ArrowUp'));
+    action('keys',JSON.stringify([x,y]));
+  }
+  document.addEventListener('keydown', e=>{
+    if(e.code==='Escape') {
+      e.preventDefault();
+      if(!$('confirm').hidden)stay();
+      else releaseAll('escape');
+      return;
+    }
+    const dialog=['confirm','result','wait'].map($).find(el=>!el.hidden);
+    if(e.repeat && ['Space','Enter'].includes(e.code)) {e.preventDefault();return;}
+    if(dialog && e.code==='Tab') {
+      const items=[...dialog.querySelectorAll('button:not([hidden]),a[href]:not([hidden])')];
+      if(!items.length) return;
+      const active=items.indexOf(document.activeElement);
+      e.preventDefault();
+      const next=active<0 ? 0 : (active+(e.shiftKey?-1:1)+items.length)%items.length;
+      items[next].focus({preventScroll:true});
+      return;
+    }
+    if(!available() || (!enabled && !cargoMode) || e.ctrlKey || e.altKey || e.metaKey)return;
+    if(cargoMode) {
+      if(e.code.startsWith('Arrow')) {e.preventDefault();arrows.add(e.code);keyAxis();}
+      if((e.code==='Space'||e.code==='Enter') && e.target.tagName!=='BUTTON' && !e.repeat){e.preventDefault();action('drop');}
+      return;
+    }
+    if(e.code==='Tab') {
+      const buttons=[$('menu'),$('audio'),motor,$('drop')];
+      const at=buttons.indexOf(document.activeElement);
+      const i=at<0 ? (e.shiftKey?buttons.length-1:0) : at+(e.shiftKey?-1:1);
+      if(buttons[i]) {
+        e.preventDefault();
+        buttons[i].focus({preventScroll:true});
+      }
+      return;
+    }
+    if(e.code.startsWith('Arrow')) {e.preventDefault();arrows.add(e.code);keyAxis();}
+    if(e.code==='KeyS'||(e.target===motor && (e.code==='Space'||e.code==='Enter'))) {
+      e.preventDefault();
+      if(!e.repeat){motorOwner='key';motor.classList.add('pressed');action('motor',true);}
+    }
+    if((e.code==='Space' || e.code==='Enter') && e.target.tagName!=='BUTTON' && !e.repeat) {
+      e.preventDefault(); action('drop');
+    }
+  });
+  document.addEventListener('keyup',e=>{
+    if(arrows.delete(e.code)) keyAxis();
+    if(motorOwner==='key' && ['Space','Enter','KeyS'].includes(e.code)) endMotor('key');
+  });
+  window.addEventListener('resize',()=>releaseAll('resize'));
+  const checkpoint = () => {releaseAll('focus');action('checkpoint');};
+  window.addEventListener('blur', checkpoint);
+  window.addEventListener('pagehide', checkpoint);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)checkpoint();});
+  prefs.addEventListener('change',()=>action('reduce',prefs.matches));
+  canvas.addEventListener('webglcontextlost',e=>{
+    e.preventDefault();checkpoint();problem('3D表示が中断されました。読み直して再開してください。');
+  });
+  function resize(){
+    const r=canvas.getBoundingClientRect(), dpr=Math.min(devicePixelRatio||1,1.5);
+    if(r.width<1 || r.height<1)return;
+    const w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
+    if(canvas.width===w && canvas.height===h)return;
+    releaseAll('resize');
+    canvas.width=w;canvas.height=h;
+  }
+  new ResizeObserver(resize).observe(canvas);
+  $('retry').addEventListener('click',()=>location.reload());
+  const credit = document.createElement('details');
+  credit.id='credits';
+  const creditTitle=document.createElement('summary');
+  creditTitle.textContent='素材クレジット';
+  credit.append(creditTitle);
+  function creditLink(label,host,path){
+    const a=document.createElement('a');
+    a.textContent=label;
+    a.href=['https:','',host,path].join('/');
+    a.target='_blank';a.rel='noopener noreferrer';
+    return a;
+  }
+  const catCredit=document.createElement('p');
+  catCredit.append(creditLink('Cat by Vuena','models.popyca.com','low-poly-cat-3d-model/'),' · ',
+    creditLink('CC0 1.0','creativecommons.org','publicdomain/zero/1.0/'),' ・ゲーム内で配置とモーションを調整');
+  const soundCredit=document.createElement('p');
+  soundCredit.append(creditLink('Meow cat #3 by Joseph Sardin','bigsoundbank.com','meow-cat-3-s1891.html'),' · ',
+    creditLink('CC0 1.0','creativecommons.org','publicdomain/zero/1.0/'));
+  credit.append(catCredit,soundCredit);
+  $('confirm').querySelector('.ticket').append(credit);
+  $('audio').addEventListener('click',()=>{
+    audio=!audio;
+    $('audio').textContent=audio?'音 ♪':'音 ×';
+    $('audio').setAttribute('aria-pressed',String(audio));
+    action('sound',audio);
+  });
+  $('drop').addEventListener('click',()=>{if(available() && (enabled || cargoMode))action('drop');});
+  $('menu').addEventListener('click',openDialog);
+  $('back').addEventListener('click',stay);
+  $('reset').addEventListener('click',()=>replace('retry'));
+  const reroll=document.createElement('button');
+  reroll.type='button';
+  reroll.id='restart-all';
+  reroll.textContent='最初から（別の順番）';
+  reroll.className='reroll';
+  $('reset').after(reroll);
+  reroll.addEventListener('click',()=>replace('restart'));
+  $('again').addEventListener('click',()=>replace('retry'));
+  $('next').addEventListener('click',()=>replace('next'));
+  let lastShare=-Infinity;
+  const shareOnce=e=>{
+    const now=performance.now();
+    if(share.hidden || $('result').hidden || now-lastShare<1050) {
+      e.preventDefault();
+      return;
+    }
+    lastShare=now;
+  };
+  share.addEventListener('click',shareOnce);
+  share.addEventListener('auxclick',e=>{if(e.button===1)shareOnce(e);});
+  resize();
+  bootEngine();
+})();
+</script>
+</body>
+</html>
+
