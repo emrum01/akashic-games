@@ -232,6 +232,16 @@ body.attack #result .ticket {gap:2.2cqw;padding-top:4cqw;padding-bottom:2cqw}
 :root:is(:lang(en),:lang(ko)) .readout {grid-template-columns:27% 1fr 29%;gap:2.2cqw}
 :root:is(:lang(en),:lang(ko)) #hands {font-size:3.65cqw;padding-inline:.4cqw;letter-spacing:-.02em}
 :root:lang(en) body:not(.attack) #score {font-size:3.7cqw;letter-spacing:0;padding-inline:.55cqw}
+
+body.attack #rank-panel {order:5;display:grid;justify-items:center;gap:1.5cqw;width:100%;padding-block:1.2cqw;color:var(--ink)}
+#rank-panel #rank-send {width:min(100%,24rem);min-height:44px;padding:.55em 1em;background:var(--cream);color:var(--ink);border:2px solid var(--ink);box-shadow:none;border-radius:.55rem;font:700 clamp(13px,3.6cqw,16px)/1.2 var(--font-body)}
+#rank-panel #rank-send:disabled {opacity:.55}
+#rank-notice,p.rank-meta {margin:0;width:100%;font:500 clamp(11px,3.05cqw,14px)/1.35 var(--font-body);color:#59444b;text-wrap:balance}
+#rank-notice details {margin-top:.3em}
+#rank-notice summary {cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
+#rank-panel #rank-delete,#rank-lobby-delete {min-height:44px;text-decoration:underline;text-underline-offset:.2em;background:transparent;border:none;box-shadow:none;color:#59444b;font:500 clamp(12px,3.1cqw,14px)/1.2 var(--font-body);padding:.45em;touch-action:manipulation}
+#rank-lobby-delete {z-index:2;position:absolute;top:3.5cqw;left:2.25cqw;max-width:45cqw;text-align:left}
+#rank-lobby-status {z-index:2;position:absolute;top:17cqw;left:2.25cqw;max-width:60cqw;pointer-events:none}
 </style>
 <link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
@@ -245,6 +255,8 @@ body.attack #result .ticket {gap:2.2cqw;padding-top:4cqw;padding-bottom:2cqw}
     <div id="panel">
     <section id="lobby" role="dialog" aria-modal="true" aria-labelledby="game-name">
       <select id="language" aria-label="言語"></select>
+      <button type="button" id="rank-lobby-delete" hidden>送信済みの記録を消す</button>
+      <p id="rank-lobby-status" class="rank-meta" role="status" hidden></p>
       <div class="marquee">
         <svg viewBox="0 0 316 244" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
           <g class="prize">
@@ -290,7 +302,15 @@ body.attack #result .ticket {gap:2.2cqw;padding-top:4cqw;padding-bottom:2cqw}
         <p id="draw-note" hidden>全6種からランダム</p>
         <p id="comment"></p>
         <div id="rounds" aria-label="手ごとの獲得数" hidden></div>
-        <p id="standing" role="status" hidden></p>
+        <div id="rank-panel" hidden>
+          <p id="standing" role="status"></p>
+          <div id="rank-notice">
+            <p>この端末の自己ベストを初回送信から7日間保存します。送信は任意です。</p>
+            <details><summary>記録の扱い</summary><p>氏名は集めません。端末が申告した結果の参考順位です。公開集計からは7日で消え、サービスの復旧用バックアップには最長30日残る場合があります。</p></details>
+          </div>
+          <button type="button" id="rank-send" aria-describedby="rank-notice">送信して参考順位を見る</button>
+          <button type="button" id="rank-delete" hidden>送信済みの記録を消す</button>
+        </div>
         <button type="button" id="next">もう一度ランダムで遊ぶ</button>
         <a id="share-x" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="Xでシェア（別タブで投稿を作成）" hidden>Xでシェア</a>
         <button type="button" id="again">同じ筐体でもう一度</button>
@@ -361,6 +381,7 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
       if(!rest.length)numeric.push([row[0],prefix,suffix]);
     }
   }
+  for (const line of 'この端末の自己ベストを初回送信から7日間保存します。送信は任意です。|This browser’s best score is kept for 7 days after the first submission. Submitting is optional.|首次提交后，保留此浏览器的最高纪录 7 天。你可以选择不提交。|首次送出後，保留此瀏覽器的最高紀錄 7 天。你可以選擇不送出。|첫 전송 후 이 브라우저의 최고 기록을 7일간 저장합니다. 전송은 선택 사항입니다.\n記録の扱い|About your score data|关于纪录数据|關於紀錄資料|기록 처리 안내\n氏名は集めません。端末が申告した結果の参考順位です。公開集計からは7日で消え、サービスの復旧用バックアップには最長30日残る場合があります。|No names are collected. Rankings are based on scores reported by browsers, not independently verified. Scores leave the public standings after 7 days and may remain in recovery backups for up to 30 days.|不收集姓名。排名基于浏览器提交的成绩，仅供参考。纪录 7 天后退出公开统计，可能在恢复备份中保留最多 30 天。|不收集姓名。排名依瀏覽器送出的成績，僅供參考。紀錄 7 天後自公開統計移除，可能於復原備份保留最多 30 天。|이름은 수집하지 않습니다. 참고 순위는 브라우저가 보낸 기록으로 산정합니다. 공개 집계에서는 7일 후 삭제되며 복구 백업에는 최대 30일간 남을 수 있습니다.\n送信して参考順位を見る|Submit and see my ranking|提交并查看参考排名|送出並查看參考排名|기록을 보내고 참고 순위 보기\n送信済みの記録を消す|Delete my submitted score|删除已提交的纪录|刪除已送出的紀錄|전송한 기록 삭제\n送信済みの記録を削除しました|Your submitted score was deleted|已删除提交的纪录|已刪除送出的紀錄|전송한 기록을 삭제했습니다\n記録を削除できませんでした|Couldn’t delete your score|无法删除纪录|無法刪除紀錄|기록을 삭제하지 못했습니다\n集計中（%d端末）|Collecting scores (%d browsers)|统计中（%d 个浏览器）|統計中（%d 個瀏覽器）|집계 중 (브라우저 %d개)\n参考：上位 %d%（%d端末）|Unofficial: top %d% (%d browsers)|参考：前 %d%（%d 个浏览器）|參考：前 %d%（%d 個瀏覽器）|참고: 상위 %d% (브라우저 %d개)\nただいま混み合っています。少し待ってから試してください。|Ranking is busy. Please try again in a moment.|排名暂时繁忙，请稍后重试。|排名暫時忙碌，請稍後再試。|순위 집계 요청이 많습니다. 잠시 후 다시 시도해 주세요.'.split('\n')) {const row=line.split('|'); strings.set(row[0], row);}
   function detect(candidates) {
     for(const tag of candidates) {
       const [family,...parts]=String(tag).toLowerCase().split(/[-_]/);
@@ -651,7 +672,8 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
     $('confirm-title').textContent=attack?t('3手をやり直す？'):t('この筐体をやり直す？');
     $('reset-help').textContent=attack?t('自己ベストは残ります。'):t('同じ筐体で最初からやり直します。');
     $('restart-all').hidden=attack;
-    $('rounds').hidden=$('standing').hidden=!attack;
+    $('rounds').hidden=!attack;
+    $('rank-panel').hidden=true;
     $('draw-note').hidden=true;
     $('share-x').textContent=attack?t('Xで記録をシェア'):t('Xでシェア');
     $('hands').classList.remove('last');
@@ -675,43 +697,113 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
     $('lobby').setAttribute('aria-busy','true');
     action('title');
   }
-  // Optional, verified score adapter. No requests and no invented rankings
-  // in a standalone build. Results from old attempts must not leak into retries.
-  async function standing(score) {
-    const row=$('standing');
-    const current=generation;
-    row.classList.remove('ranked');
-    row.textContent=t('順位は未集計');
-    if(typeof window.craneChallengeRank!=='function')return;
-    row.textContent=t('順位を確認中…');
-    const fresh=()=>current===generation && attack && !$('result').hidden;
-    let timer;
-    try {
-      const entry=await Promise.race([
-        window.craneChallengeRank({challenge:CHALLENGE_ID,score,moves:3}),
-        new Promise((_,reject)=>{timer=setTimeout(reject,5000);})
-      ]);
-      if(!fresh())return;
-      const {challenge,score:echo,best:record,total,rank,percentile}=entry;
-      if(challenge!==CHALLENGE_ID || echo!==score || !integer(record) || record<score || record>111 ||
-          !integer(total) || total<1)throw new Error();
-      if(total<20 && rank===null && percentile===null) {
-        row.textContent=t('順位を集計中（%d件）',total);
-      } else {
-        if(total<20 || !integer(rank) || rank<1 || rank>total ||
-            !integer(percentile) || percentile!==Math.ceil(100*rank/total))throw new Error();
-        row.classList.add('ranked');
-        if(entry.basis==='client-report') {
-          row.textContent=t('参考：上位 %d%（%d件）',percentile,total);
-          const note=document.createElement('small');
-          note.textContent=t('端末から送信された記録');
-          row.append(note);
-        } else row.textContent=t('自己ベスト %d個 ・ 上位 %d%（%d件）',record,percentile,total);
-      }
-    } catch {
-      if(fresh())row.textContent=t('順位を取得できませんでした');
-    } finally {clearTimeout(timer);}
+  // Only the explicit result button can create a session or send a score.
+  // The server checks session/ticket uniqueness but cannot re-score Godot.
+  const RANK_API='/crane-story/api/rank/';
+  const RANK_HINT='akashic.crane-rank.was-sent.v1';
+  const KEEP_MS=7*24*60*60*1000;
+  let rankRound=null,rankBusy=false,rankHint=0;
+  try {rankHint=Number(localStorage.getItem(RANK_HINT))||0;} catch {}
+  function refreshRankButtons() {
+    const known=rankHint>Date.now();
+    $('rank-lobby-delete').hidden=$('rank-delete').hidden=!known;
+    $('rank-lobby-delete').disabled=$('rank-delete').disabled=rankBusy;
+    $('rank-send').disabled=rankBusy;
   }
+  function rememberRankSent() {
+    if(rankHint>Date.now())return;
+    rankHint=Date.now()+KEEP_MS;
+    try {localStorage.setItem(RANK_HINT,String(rankHint));} catch {}
+  }
+  function freshRank(round) {
+    return rankRound===round&&round.generation===generation&&attack&&!$('result').hidden;
+  }
+  function offerRanking(score) {
+    const row=$('standing');
+    rankRound={score,generation,complete:false};
+    row.textContent='';
+    row.classList.remove('ranked');
+    $('rank-send').hidden=false;
+    $('rank-panel').hidden=false;
+    refreshRankButtons();
+  }
+  async function rankPost(route, rest={}) {
+    const response=await fetch(RANK_API+route,{method:'POST',credentials:'same-origin',cache:'no-store',
+      headers:{'content-type':'application/json'},redirect:'error',
+      body:JSON.stringify({challenge:CHALLENGE_ID,...rest}),signal:AbortSignal.timeout(4000)});
+    if(!response.ok)throw Object.assign(new Error('ranking unavailable'),{status:response.status});
+    return response.json();
+  }
+  async function submitRank() {
+    const round=rankRound;
+    if(!round || !freshRank(round) || round.complete || rankBusy)return;
+    rankBusy=true;
+    refreshRankButtons();
+    const row=$('standing');
+    row.classList.remove('ranked');
+    row.textContent=t('順位を確認中…');
+    try {
+      const {challenge,ticket}=round.lease ??= await rankPost('start');
+      if(challenge!==CHALLENGE_ID || typeof ticket!=='string' || !/^[0-9a-f-]{36}\.[0-9a-f]{64}$/.test(ticket))throw new Error();
+      const entry=await rankPost('finish',{ticket,score:round.score,moves:3});
+      const {challenge:id,basis,score:echo,best:record,total,rank,percentile}=entry;
+      if(id!==CHALLENGE_ID || basis!=='client-report' || echo!==round.score || !integer(record) ||
+         record<round.score || record>111 || !integer(total) || total<1)throw new Error();
+      if(total<20) {
+        if(rank!==null || percentile!==null)throw new Error();
+      } else if(!integer(rank) || rank<1 || rank>total || !integer(percentile) ||
+          percentile!==Math.ceil(100*rank/total))throw new Error();
+      rememberRankSent();
+      round.complete=true;
+      if(!freshRank(round))return;
+      $('rank-send').hidden=true;
+      if(total<20) row.textContent=t('集計中（%d端末）',total);
+      else {
+        row.classList.add('ranked');
+        row.textContent=t('参考：上位 %d%（%d端末）',percentile,total);
+        const note=document.createElement('small');
+        note.textContent=t('自己ベスト %d個',record);
+        row.append(note);
+      }
+    } catch (error) {
+      // On a failed response, keep the current signed lease for a deliberate
+      // retry. The server never counts it again after a successful report.
+      if(freshRank(round))row.textContent=t(error.status===429
+        ? 'ただいま混み合っています。少し待ってから試してください。'
+        : '順位を取得できませんでした');
+    } finally {
+      rankBusy=false;
+      refreshRankButtons();
+    }
+  }
+  async function deleteRank(event) {
+    if(rankBusy || rankHint<=Date.now())return;
+    const row=event.currentTarget===$('rank-lobby-delete')?$('rank-lobby-status'):$('standing');
+    rankBusy=true;
+    refreshRankButtons();
+    row.hidden=false;
+    row.classList.remove('ranked');
+    try {
+      if((await rankPost('forget')).deleted!==true)throw new Error();
+      rankHint=0;
+      try {localStorage.removeItem(RANK_HINT);} catch {}
+      if(rankRound) {
+        rankRound.lease=null;
+        rankRound.complete=false;
+      }
+      $('rank-send').hidden=false;
+      row.textContent=t('送信済みの記録を削除しました');
+    } catch {
+      row.textContent=t('記録を削除できませんでした');
+    } finally {
+      rankBusy=false;
+      refreshRankButtons();
+    }
+  }
+  $('rank-send').addEventListener('click',submitRank);
+  $('rank-delete').addEventListener('click',deleteRank);
+  $('rank-lobby-delete').addEventListener('click',deleteRank);
+  refreshRankButtons();
   function finishAttack(used,score) {
       if(used!==3 || lastUsed!==3 || score!==lastHits || !Number.isSafeInteger(score) ||
          score<0 || score>111 || drops.some(x=>x<0) || score!==drops.reduce((a,b)=>a+b,0))return;
@@ -747,7 +839,7 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
       share.href=intent.href;
       share.hidden=false;
       $('result').hidden=false;
-      standing(score);
+      offerRanking(score);
       $('again').focus({preventScroll:true});
   }
   // These asset-only packs are mounted into the current in-memory game.
@@ -833,11 +925,6 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
       $('wait').hidden=true;
       $('lobby').hidden=true;
       if(attack) {
-        // A local, opt-in consumer may bind a validated per-round handle.
-        // No network request is made by an unconnected preview.
-        try {
-          Promise.resolve(window.craneChallengeStart?.({challenge:CHALLENGE_ID,moves:3})).catch(()=>{});
-        } catch {}
         delete $('room').dataset.stage;
         delete $('room').dataset.theme;
         $('round').textContent=t('SCORE ATTACK');
