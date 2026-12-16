@@ -3,18 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preload" href="./index.wasm" as="fetch" crossorigin fetchpriority="high">
+<link rel="preload" href="index-v55.pck" as="fetch" crossorigin>
+<link rel="preload" href="./index.js" as="script">
 <title>クレーンゲームが下手なので回して解決しました</title>
-<meta name="description" content="超回転のクレーンで景品をまとめ取り。6種類から選ばれる3面に挑む、スマホで遊べる3Dクレーンゲーム。">
 <link rel="canonical" href="https://games.escape-safari.com/crane-story/">
+<meta name="description" content="超回転のクレーンで景品をまとめ取り。3面をクリアしたら、3手で何個の景品を落とせるか挑戦しよう。">
 <meta property="og:title" content="クレーンゲームが下手なので回して解決しました">
-<meta property="og:description" content="超回転のクレーンで景品をまとめ取り。6種類から選ばれる3面に挑む、スマホで遊べる3Dクレーンゲーム。">
+<meta property="og:description" content="超回転で景品をまとめ取り。3面クリアで3手チャレンジ！">
 <meta property="og:url" content="https://games.escape-safari.com/crane-story/">
 <meta property="og:type" content="website">
 <style>
 * {box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root {--ink:#23142a; --cream:#fff1d9; --red:#cd0c2b; --yellow:#ffda28; --font-display:DotGothic16,monospace; --font-body:Arimo,sans-serif}
 body {background:var(--ink)}
-@font-face {font-family:DotGothic16; src:url("./fonts/dotgothic16-japanese-400-normal.woff2") format("woff2"); font-display:swap}
+@font-face {font-family:DotGothic16; src:url("title.woff") format("woff"); font-display:swap}
 @font-face {font-family:DotGothic16; src:url("./fonts/dotgothic16-latin-400-normal.woff2") format("woff2"); unicode-range:U+0000-00FF; font-display:swap}
 @font-face {font-family:Arimo; src:url("./fonts/arimo-latin-400-normal.woff2") format("woff2"); font-display:swap}
 @font-face {font-family:Arimo; src:url("./fonts/arimo-latin-700-normal.woff2") format("woff2"); font-weight:700; font-display:swap}
@@ -133,6 +136,100 @@ button:disabled {cursor:default}
 #confirm .ticket .reroll {background:#59334c}
 #room:is([data-theme="cat"],[data-theme="table"]) #hands { font-size:3.05cqw; letter-spacing:-.015em; padding-inline:.6cqw }
 #credits { font:400 3.3cqw/1.35 var(--font-body); width:100%; color:#6c4855; } #credits summary {cursor:pointer} #credits p {padding:.55cqw 0} #credits a {color:#4e236c}
+
+body.attack .readout {grid-template-columns:25% 1fr 28%;gap:2.2cqw}
+body.attack .readout span {font-variant-numeric:tabular-nums;box-shadow:0 .6cqw 0 #311622}
+body.attack #hands.last {background:#ffda28;color:#311622}
+body.attack #special {background:var(--cream);font-size:3.75cqw;transform:none}
+body.attack #score {background:#c70c2d;font-size:4.5cqw}
+body.attack #result .ticket {gap:3.5cqw;padding:5.2cqw 5cqw}
+body.attack #result-title {order:1}
+body.attack #comment {order:2;font-weight:bold}
+body.attack #result-score {order:3;font:700 17cqw/1 var(--font-body);letter-spacing:-.065em}
+body.attack #record {order:4;background:var(--yellow);font-size:4.2cqw;padding:.5cqw 3cqw;transform:rotate(-2deg)}
+body.attack #rounds {order:5;width:100%;display:grid;grid-template-columns:repeat(3,1fr);font:500 3.7cqw/1.5 var(--font-body);border-block:1px dashed #9b6353;padding:2cqw 0;margin:1cqw 0}
+body.attack #rounds div+div {border-left:1px solid #b88868}
+body.attack #rounds b {display:block;font-size:5.2cqw}
+body.attack #share-x {order:6;background:var(--ink);color:var(--cream);min-height:max(44px,13cqw)}
+body.attack #again {order:7;background:var(--red);color:white}
+body.attack #share-x:active {color:var(--ink)}
+@media (max-height:430px) and (orientation:landscape) {
+  body.attack #result .ticket {gap:1.25cqw;padding:2cqw 3cqw}
+  body.attack #share-x,body.attack #again {min-height:30px}
+}
+
+#room:has(#lobby:not([hidden])) {background:#bd0e25}
+#cabinet:has(#lobby:not([hidden])) {background:var(--cream)}
+#cabinet:has(#lobby:not([hidden])) :is(#canvas,#view-surface,#panel>:not(#lobby,#memory-only)) {visibility:hidden;pointer-events:none}
+#cabinet:has(#lobby:not([hidden]))::before,#cabinet:has(#lobby:not([hidden]))::after {display:none}
+#lobby {
+  position:absolute;inset:0;display:flex;flex-direction:column;z-index:6;pointer-events:auto;
+  color:var(--ink);background:var(--cream);text-align:center;
+}
+.marquee {
+  display:flex;flex-direction:column;align-items:center;flex:1;
+  border-bottom:1cqw solid var(--ink);background-image:radial-gradient(#eca77077 .3cqw,transparent .38cqw);background-size:4cqw 4cqw;
+}
+.marquee svg {width:78%;overflow:hidden}
+.prize {transform-origin:158px 0;animation:sway 3.7s ease-in-out infinite alternate}
+@keyframes sway {from {transform:rotate(-6deg)} to {transform:rotate(7deg)}}
+@media(prefers-reduced-motion:reduce) {.prize {animation:none}}
+#game-name {position:relative;align-self:stretch;line-height:1.25;letter-spacing:-.055em;font-size:9.45cqw;margin:auto 0;transform:rotate(-3deg);text-shadow:0 .62cqw #ffcb84}
+#game-name strong {color:var(--red);font-size:12.5cqw;letter-spacing:-.085em}
+.select-mode {height:34%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5cqw;background:#bd0e25;color:white;box-shadow:0 0 0 100vmax #bd0e25;clip-path:inset(0 -100vmax -100vmax)}
+.select-mode button {color:var(--ink);border:.9cqw solid currentColor;border-radius:4cqw;width:83%;font-size:6cqw;line-height:1.28;font-weight:bold;min-height:max(44px,19cqw);box-shadow:0 1.7cqw 0 var(--ink);background:var(--cream);padding:2cqw}
+.select-mode button:active {box-shadow:0 .7cqw var(--ink);transform:translateY(1cqw)}
+#challenge {background:var(--yellow)}
+#challenge small {display:block;font:700 3.55cqw/1.35 var(--font-body);padding-top:1.1cqw}
+#loading {display:grid;gap:3cqw;width:62%;font-size:5.1cqw;justify-items:center}
+#progress {accent-color:var(--yellow)}
+#result .ticket,#confirm .ticket {max-height:96%;overflow:auto;overscroll-behavior:contain}
+#result.unlocked #comment {font-size:3.97cqw;letter-spacing:-.045em;max-width:none;font-weight:700;margin:.5cqw -2cqw;background:var(--yellow);padding:1.25cqw 2cqw}
+#result.unlocked #to-title {order:0;color:white;background:var(--red)}
+#result.unlocked #next {order:1;color:var(--cream);background:var(--ink)}
+#result.unlocked :is(#again,#share-x) {order:2}
+#confirm #menu-title,#result:not(.unlocked) #to-title {background:transparent;color:var(--ink);font-size:4cqw;text-decoration:underline;text-underline-offset:.7cqw}
+body.attack #to-title {order:8;min-height:40px}
+body.attack #standing {order:5;font:500 3.9cqw/1.3 var(--font-body);color:#604a51}
+body.attack #standing.ranked {font-size:5cqw;font-weight:700;color:var(--red)}
+body.attack #result .ticket {gap:2.2cqw;padding-top:4cqw;padding-bottom:2cqw}
+
+#language {
+  z-index:2;position:absolute;right:3.6cqw;top:3.5cqw;pointer-events:auto;
+  padding:1.1cqw 1.6cqw;border:.45cqw solid var(--ink);border-radius:2.4cqw;
+  background:var(--cream);color:var(--ink);font:700 max(12px,3.35cqw)/1.3 var(--font-body);
+  min-height:44px;max-width:30cqw;cursor:pointer;box-shadow:0 .7cqw var(--ink);
+}
+#language:focus-visible {outline:3px solid #008aa1;outline-offset:2px}
+:root:not(:lang(ja)) {--font-display:Arimo,"Noto Sans CJK SC","Noto Sans CJK KR",sans-serif}
+:root:lang(zh-Hant) {--font-display:Arimo,"Noto Sans CJK TC",sans-serif}
+:root:lang(ko) {--font-display:Arimo,"Noto Sans CJK KR",sans-serif}
+:root:lang(en) #game-name {font-size:9.6cqw;line-height:1.1;letter-spacing:-.05em}
+:root:lang(en) #game-name strong {font-size:11cqw;letter-spacing:-.06em}
+:root:lang(ko) #game-name,:root:lang(zh) #game-name {font-size:10.1cqw;line-height:1.18}
+:root:not(:lang(ja)) #voice {text-align:center;font-size:3.85cqw;letter-spacing:0;line-height:1.14;padding-inline:2cqw;text-wrap:balance}
+:root:not(:lang(ja)) .readout span {padding-inline:1.8cqw}
+:root:not(:lang(ja)) #machine-name {letter-spacing:-.025em;font-size:4.8cqw}
+:root:lang(en) .readout {font-size:3.6cqw}
+:root:lang(en) #title {font-size:4.45cqw}
+:root:lang(en) .play-head button {font-size:3.85cqw;letter-spacing:-.02em;white-space:nowrap}
+:root:lang(en) #result-score {font-size:8.5cqw}
+:root:lang(en) #result-title {font-size:4.05cqw}
+:root:not(:lang(ja)) #result.unlocked #comment {font-size:4.1cqw;line-height:1.26;letter-spacing:0}
+:root:lang(en) body.attack #result-score {font-size:17cqw}
+:root:lang(ko) #title {font-size:4.25cqw}
+:root:lang(ko) #room #special {font-size:3.5cqw}
+:root:lang(ko) #voice {word-break:keep-all}
+#standing small {display:block;margin-top:1cqw;font-size:3.45cqw;color:#604a51}
+@media (max-height:430px) and (orientation:landscape){
+  #language {font-size:9px;min-height:24px;max-width:37cqw}
+  .select-mode {gap:2.5cqw}
+  .select-mode button {min-height:min(37px,20cqw)}
+}
+:root:lang(ja) #game-name,:root:lang(ja) #result-score {padding-block:1.2cqw}
+:root:is(:lang(en),:lang(ko)) .readout {grid-template-columns:27% 1fr 29%;gap:2.2cqw}
+:root:is(:lang(en),:lang(ko)) #hands {font-size:3.65cqw;padding-inline:.4cqw;letter-spacing:-.02em}
+:root:lang(en) body:not(.attack) #score {font-size:3.7cqw;letter-spacing:0;padding-inline:.55cqw}
 </style>
 <link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
@@ -144,6 +241,33 @@ button:disabled {cursor:default}
     <canvas id="canvas" width="390" height="760">WebGL 2 が必要です。</canvas>
     <div id="view-surface" aria-label="左右にスワイプして見回す"></div>
     <div id="panel">
+    <section id="lobby" role="dialog" aria-modal="true" aria-labelledby="game-name">
+      <select id="language" aria-label="言語"></select>
+      <div class="marquee">
+        <svg viewBox="0 0 316 244" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+          <g class="prize">
+            <path d="M149 -6h18v51h-18z" fill="#fff1d9"/>
+            <g transform="rotate(10 158 157)">
+              <path d="M151 128C107 119 123 87 143 104L158 128L173 104C193 87 209 119 165 128" fill="#ffda28"/>
+              <rect x="108" y="133" width="100" height="80" rx="6" fill="#cd0c2b"/>
+              <rect x="103" y="126" width="110" height="26" rx="4" fill="#ff4653"/>
+              <path d="M145 126h26v87h-26z" fill="#ffda28"/>
+            </g>
+            <path d="M126 64L68 120L88 182L112 179L94 124L144 76M190 64L248 120L228 182L204 179L222 124L172 76" fill="#fff1d9"/>
+            <rect x="113" y="36" width="90" height="50" rx="23" fill="#cd0c2b"/>
+            <circle cx="158" cy="61" r="12" fill="#ffda28"/>
+          </g>
+          <path d="M47 71L23 56M67 50L58 27M27 94L12 91M269 158L293 166M265 179L280 191" stroke="#cd0c2b"/>
+          <path d="M265 70L271 88L290 94L271 100L265 119L259 100L240 94L259 88Z M50 179L55 193L70 198L55 203L50 218L45 203L30 198L45 193Z" fill="#ffda28" stroke-width="4"/>
+        </svg>
+        <h1 id="game-name">クレーンゲームが<br>下手なので<br><strong>回して</strong>解決しました</h1>
+      </div>
+      <div class="select-mode">
+        <button type="button" id="ordinary" hidden>スタート</button>
+        <button type="button" id="challenge" hidden>チャレンジモード<small>3手で何個落とせる？</small></button>
+        <div id="loading"><span>筐体を準備中</span><progress id="progress" max="100"></progress></div>
+      </div>
+    </section>
     <header class="play-head">
       <button id="menu" type="button" disabled aria-label="この面をやり直す">やり直す</button>
       <div id="machine-name"><small id="round"></small><b id="title"></b></div>
@@ -162,23 +286,26 @@ button:disabled {cursor:default}
         <h2 id="result-score"></h2>
         <p id="record"></p>
         <p id="comment"></p>
+        <div id="rounds" aria-label="手ごとの獲得数" hidden></div>
+        <p id="standing" role="status" hidden></p>
         <button type="button" id="next">次の面へ</button>
         <a id="share-x" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="Xでシェア（別タブで投稿を作成）" hidden>Xでシェア</a>
         <button type="button" id="again">この面でもう一度</button>
+        <button type="button" id="to-title">タイトルへ</button>
       </div>
     </div>
     <div id="confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
       <div class="ticket">
         <h2 id="confirm-title">この面をやり直す？</h2>
-        <p>この面の記録だけがリセットされます。</p>
+        <p id="reset-help">この面の記録だけがリセットされます。</p>
         <button type="button" id="back">続ける</button>
         <button type="button" id="reset">やり直す</button>
+        <button type="button" id="menu-title">タイトルへ</button>
       </div>
     </div>
-    <div id="wait" role="dialog" aria-modal="true" aria-labelledby="load-text" aria-describedby="explanation">
+    <div id="wait" role="dialog" aria-modal="true" aria-labelledby="load-text" aria-describedby="explanation" hidden>
       <div class="ticket">
         <h2 id="load-text">筐体を準備中</h2>
-        <progress id="progress" max="100"></progress>
         <p id="explanation" hidden></p>
         <button type="button" id="retry" hidden>読み直す</button>
       </div>
@@ -187,243 +314,132 @@ button:disabled {cursor:default}
     </div>
   </div>
 </main>
-<script src="./index.js"></script>
+<script defer src="./index.js"></script>
 <script>
-(function(){
-// Shared by classic games and bundled clients. Store flags only, never answers.
-const akashicCompletionValid = (id, revision) =>
-  typeof id === "string" &&
-  /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) &&
-  (revision === undefined || (typeof revision === "string" && /^[a-z0-9-]{1,48}$/.test(revision)));
-const akashicCompletionSuffix = (id, revision) =>
-  id + (revision === undefined ? "" : ":" + revision);
-const akashicCompletionRead = (key) => {
-  try {
-    return globalThis.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-};
-const akashicCompletionWrite = (key, value) => {
-  try {
-    globalThis.localStorage.setItem(key, value);
-    return true;
-  } catch {
-    return false;
-  }
-};
-// Keep the published adapter API compatible while retiring hint classification.
-// Legacy attempt/no-hint records are neither read nor written.
-const akashicCompletionReadNoHintCleared = () => false;
-const akashicCompletionCreateCompletionAttempt = (id, revision) => {
-  const enabled = akashicCompletionValid(id, revision);
-  let completed = false;
-  return {
-    restored: false,
-    hint() {},
-    complete() {
-      if (enabled && !completed) {
-        completed = true;
-        akashicCompletionWrite("akashic.clear.v1:" + akashicCompletionSuffix(id, revision), "1");
-      }
-      return false;
-    },
-    reset() {
-      completed = false;
-    },
-    noHints: false,
-  };
-};
-const akashicProgressKey = (id) =>
-  akashicCompletionValid(id) ? "akashic:progress:" + id + ":v1" : "";
-const akashicProgressRead = (id, validate) => {
-  const key = akashicProgressKey(id);
-  if (!key) {
-    return null;
-  }
-  const raw = akashicCompletionRead(key);
-  if (raw === null || raw.length > 32768) {
-    return null;
-  }
-  try {
-    const envelope = JSON.parse(raw);
-    if (
-      !envelope ||
-      envelope.version !== 1 ||
-      !envelope.data ||
-      typeof envelope.data !== "object" ||
-      Array.isArray(envelope.data)
-    ) {
-      return null;
-    }
-    return typeof validate !== "function" || validate(envelope.data) ? envelope.data : null;
-  } catch {
-    return null;
-  }
-};
-const akashicProgressWrite = (id, value) => {
-  const key = akashicProgressKey(id);
-  if (!key || !value || typeof value !== "object" || Array.isArray(value)) {
-    return false;
-  }
-  try {
-    const raw = JSON.stringify({ version: 1, data: value });
-    return raw.length <= 32768 && akashicCompletionWrite(key, raw);
-  } catch {
-    return false;
-  }
-};
-const akashicProgressRemove = (id) => {
-  const key = akashicProgressKey(id);
-  if (!key) {
-    return false;
-  }
-  try {
-    globalThis.localStorage.removeItem(key);
-    return true;
-  } catch {
-    return false;
-  }
-};
-globalThis.AkashicProgress = {
-  readProgress: akashicProgressRead,
-  writeProgress: akashicProgressWrite,
-  removeProgress: akashicProgressRemove,
-};
-const akashicCompletionFormatShareText = (text, publicUrl, hashtags = "") =>
-  [text, publicUrl, hashtags].filter(Boolean).join("\n");
-// Public projection only: game URLs and verified official X posts, never draft IDs.
-const akashicCompletionSharePosts = /* BEGIN VERIFIED X POSTS */ {
-  "https://games.escape-safari.com/beyond-the-fold/":
-    "https://x.com/nazotoki_cafe/status/2127713998447710523",
-  "https://games.escape-safari.com/connected-frames/":
-    "https://x.com/nazotoki_cafe/status/2125499736979554699",
-  "https://games.escape-safari.com/counter-rush/":
-    "https://x.com/nazotoki_cafe/status/2127341882934178102",
-  "https://games.escape-safari.com/crane-story/":
-    "https://x.com/nazotoki_cafe/status/2133140128671596958",
-  "https://games.escape-safari.com/games/nazo-20261104-open-interval/":
-    "https://x.com/nazotoki_cafe/status/2125137348518420569",
-  "https://games.escape-safari.com/kobako/":
-    "https://x.com/nazotoki_cafe/status/2117889641483489451",
-  "https://games.escape-safari.com/last-bridge/":
-    "https://x.com/nazotoki_cafe/status/2118251997342437577",
-  "https://games.escape-safari.com/letter-delivery/":
-    "https://x.com/nazotoki_cafe/status/2125862123356172293",
-  "https://games.escape-safari.com/live-mixer/":
-    "https://x.com/nazotoki_cafe/status/2129153848975720935",
-  "https://games.escape-safari.com/long-way/":
-    "https://x.com/nazotoki_cafe/status/2121513467517759511",
-  "https://games.escape-safari.com/mada-noremasu/":
-    "https://x.com/nazotoki_cafe/status/2128791471084257376",
-  "https://games.escape-safari.com/missing-second/":
-    "https://x.com/nazotoki_cafe/status/2126979495437680755",
-  "https://games.escape-safari.com/moving-editor/":
-    "https://x.com/nazotoki_cafe/status/2124412569364611292",
-  "https://games.escape-safari.com/mukaiau/":
-    "https://x.com/nazotoki_cafe/status/2124050183252234308",
-  "https://games.escape-safari.com/night-post/":
-    "https://x.com/nazotoki_cafe/status/2126617118246612997",
-  "https://games.escape-safari.com/nine-minutes/":
-    "https://x.com/nazotoki_cafe/status/2121875855404351883",
-  "https://games.escape-safari.com/one-heavy/":
-    "https://x.com/nazotoki_cafe/status/2120449994834797044",
-  "https://games.escape-safari.com/press-all-buttons/":
-    "https://x.com/nazotoki_cafe/status/2123325411086213575",
-  "https://games.escape-safari.com/symbol-rule/":
-    "https://x.com/nazotoki_cafe/status/2119701536263807206",
-  "https://games.escape-safari.com/three-cuts/":
-    "https://x.com/nazotoki_cafe/status/2120788699990597901",
-  "https://games.escape-safari.com/three-forward-two-back/":
-    "https://x.com/nazotoki_cafe/status/2122238275972952462",
-  "https://games.escape-safari.com/three-pictures/":
-    "https://x.com/nazotoki_cafe/status/2118614376290930847",
-  "https://games.escape-safari.com/turtle-soup/play/empty-music-room/":
-    "https://x.com/nazotoki_cafe/status/2120063925060510010",
-  "https://games.escape-safari.com/turtle-soup/play/missing-portrait/":
-    "https://x.com/nazotoki_cafe/status/2121151085696160185",
-  "https://games.escape-safari.com/turtle-soup/play/nazo-20261101-bedtime-story/":
-    "https://x.com/nazotoki_cafe/status/2118976777016180885",
-  "https://games.escape-safari.com/turtle-soup/play/nazo-20261103-doorway-load/":
-    "https://x.com/nazotoki_cafe/status/2122600635204022348",
-  "https://games.escape-safari.com/turtle-soup/play/nazo-20261104-no-sale/":
-    "https://x.com/nazotoki_cafe/status/2123687796586226142",
-  "https://games.escape-safari.com/two-exits/":
-    "https://x.com/nazotoki_cafe/status/2119339142056415708",
-  "https://games.escape-safari.com/voice-return-desk/":
-    "https://x.com/nazotoki_cafe/status/2128066651933594064",
-  "https://games.escape-safari.com/waterway-inspection/":
-    "https://x.com/nazotoki_cafe/status/2122963020561474044",
-  "https://games.escape-safari.com/weekday-alley/":
-    "https://x.com/nazotoki_cafe/status/2126254710395117592",
-  "https://games.escape-safari.com/weight-of-wind/":
-    "https://x.com/nazotoki_cafe/status/2128429041732694191",
-}; /* END VERIFIED X POSTS */
-const akashicCompletionShareUrl = (publicUrl) => {
-  if (typeof publicUrl !== "string") {
-    return publicUrl;
-  }
-  const canonical = publicUrl
-    .replace(/[?#].*$/, "")
-    .replace(/\/index\.html$/, "/")
-    .replace(/\/?$/, "/");
-  return Object.hasOwn(akashicCompletionSharePosts, canonical)
-    ? akashicCompletionSharePosts[canonical]
-    : publicUrl;
-};
-const akashicCompletionAppendVerifiedPostToIntent = (intent, publicUrl) => {
-  const postUrl = akashicCompletionShareUrl(publicUrl);
-  if (postUrl === publicUrl) {
-    return intent;
-  }
-  let url;
-  try {
-    url = new URL(intent);
-  } catch {
-    return intent;
-  }
-  if (!["twitter.com", "x.com"].includes(url.hostname) || url.pathname !== "/intent/tweet") {
-    return intent;
-  }
-  const text = url.searchParams.get("text");
-  if (!text?.trim() || text.includes(postUrl)) {
-    return intent;
-  }
-  url.searchParams.set("text", text.replace(/[\r\n]+$/, "") + "\n\n" + postUrl);
-  return url.toString();
-};
-globalThis.AkashicCompletion = {
-  createCompletionAttempt: akashicCompletionCreateCompletionAttempt,
-  readNoHintCleared: akashicCompletionReadNoHintCleared,
-  formatShareText: akashicCompletionFormatShareText,
-  shareUrl: akashicCompletionShareUrl,
-  appendVerifiedPostToIntent: akashicCompletionAppendVerifiedPostToIntent,
-  createShareIntent(text, publicUrl, hashtags = "#Web謎", includeVerifiedPost = true) {
-    const postUrl = includeVerifiedPost ? akashicCompletionShareUrl(publicUrl) : publicUrl;
-    return (
-      "https://twitter.com/intent/tweet?" +
-      new URLSearchParams({
-        text: [text, publicUrl, postUrl !== publicUrl ? postUrl : "", hashtags]
-          .filter(Boolean)
-          .join("\n\n"),
-      })
-    );
-  },
-};
-
-})();
-const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":2630056,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index-v55.pck":834976,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
   const storeKey = 'akashic.crane-story.v2';
+  const BEST_KEY = 'akashic.crane-challenge.best.v1';
+  const TITLE = 'クレーンゲームが下手なので回して解決しました';
+  const GAME = 'https://games.escape-safari.com/crane-story/';
+  const POST = 'https://x.com/nazotoki_cafe/status/2133140128671596958';
+  const UNLOCK_KEY='akashic.crane-challenge.unlocked.v1';
+  const CHALLENGE_ID='crane-three-v1';
+  let attack=false, unlocked=false, best=0, drops=[0,0,0], lastUsed=0, lastHits=0;
+  let generation=0, newIfCleared=false;
   const canvas = $('canvas'), lever = $('lever-surface'), view = $('view-surface'), motor = $('motor-surface');
+  let ready3D=false, earlyMode=null;
   let rules, activeTheme, loaded = false, fatal = false, enabled = false, switching = false;
   let pointer = null, motorOwner = null, viewOwner = null, viewX = 0, audio = false;
   let toast, fallback, saved = null, persistent = true, cargoMode = false;
   const arrows = new Set();
   const share = $('share-x');
-  const SHARE_TEXT = 'クレーンゲームが下手なので回して解決しました\n\n3面クリア！🕹️'; // No private link, account data or mutable game values.
+  // The same catalog covers the DOM, X drafts, Godot hints and 3D labels.
+  // No translation API or extra assets are fetched during a game.
+  const LANG_KEY='akashic.crane-story.lang.v1';
+  const locales=['ja','en','zh-Hans','zh-Hant','ko'];
+  const names=['日本語','English','简体中文','繁體中文','한국어'];
+  const logo=[
+    ['クレーンゲームが','下手なので','回して','解決しました'],
+    ['I’m bad at claw','machines, so I','made the claw ','spin'],
+    ['我不擅长抓娃娃，','干脆让爪子','转起来','了'],
+    ['我不擅長夾娃娃，','乾脆讓爪子','轉起來','了'],
+    ['인형 뽑기를','못해서 집게를','돌려',' 봤어요']
+  ];
+  const strings=new Map(), numeric=[];
+  for(const line of "クレーンゲームが下手なので回して解決しました|I’m bad at claw machines, so I made the claw spin|我不擅长抓娃娃，干脆让爪子转起来了|我不擅長夾娃娃，乾脆讓爪子轉起來了|인형 뽑기를 못해서 집게를 돌려 봤어요\n超回転のクレーンで景品をまとめ取り。3面をクリアしたら、3手で何個の景品を落とせるか挑戦しよう。|Spin the claw and knock prizes into the chute. Clear all three stages to unlock a three-move challenge.|让爪子高速旋转，一次卷走更多奖品。通关三关后，试试三次能拿多少奖品！|讓爪子高速旋轉，一次捲走更多獎品。闖完三關後，試試三次能拿多少獎品！|집게를 돌려 경품을 한꺼번에 떨어뜨리세요. 세 스테이지를 깨면 세 번 만에 몇 개를 얻을지 도전할 수 있어요.\n超回転で景品をまとめ取り。3面クリアで3手チャレンジ！|Spin to win. Beat all three stages to unlock the three-move challenge!|旋转爪子，一次卷走更多奖品。通关三关，解锁三次挑战！|旋轉爪子，一次捲走更多獎品。闖完三關，解鎖三次挑戰！|집게를 돌려 경품을 싹쓸이! 세 스테이지를 깨고 3회 챌린지에 도전하세요.\n自動|Auto|自动|自動|자동\n言語|Language|语言|語言|언어\nWebGL 2 が必要です。|This game needs WebGL 2.|本游戏需要 WebGL 2。|本遊戲需要 WebGL 2。|WebGL 2가 필요합니다.\n左右にスワイプして見回す|Swipe left or right to look around|左右滑动查看四周|左右滑動查看四周|좌우로 밀어 둘러보세요\n全方向レバー。矢印キーでも移動|Joystick. You can also use the arrow keys.|摇杆。也可用方向键移动。|搖桿。也可用方向鍵移動。|조이스틱. 방향키로도 이동할 수 있어요.\n長押しで超回転|Hold for a power spin|长按启动超旋转|長按啟動超旋轉|길게 눌러 초회전\n手ごとの獲得数|Prizes per move|每次获得的奖品|每次獲得的獎品|시도별 획득 수\nXでシェア（別タブで投稿を作成）|Share on X (opens a draft in a new tab)|在 X 分享（在新标签页起草帖子）|在 X 分享（在新分頁撰寫貼文）|X에 공유하기(새 탭에서 게시물 작성)\nスタート|Start|开始|開始|시작\n通常モードであそぶ|Play regular mode|普通模式|一般模式|일반 모드\n第%d面からつづける|Resume stage %d|继续第 %d 关|繼續第 %d 關|%d스테이지 이어하기\nゲームスタート|Start game|开始游戏|開始遊戲|게임 시작\nチャレンジモード|Challenge mode|挑战模式|挑戰模式|챌린지 모드\n3手で何個落とせる？|How many in three moves?|三次能打下多少个？|三次能打下幾個？|세 번에 몇 개를 떨어뜨릴 수 있을까요?\n筐体を準備中|Setting up the machine…|正在准备机器…|正在準備機台…|기계를 준비 중이에요…\n3手をやり直す|Restart the challenge|重试三次挑战|重玩三次挑戰|챌린지 다시 시작\nこの面をやり直す|Restart this stage|重玩本关|重玩本關|이 스테이지 다시 시작\n3手をやり直す？|Restart the challenge?|重新挑战三次？|重玩三次挑戰？|챌린지를 다시 시작할까요?\nこの面をやり直す？|Restart this stage?|重新开始本关？|重新開始本關？|이 스테이지를 다시 시작할까요?\n自己ベストは残ります。|Your personal best will be kept.|个人最佳纪录会保留。|個人最佳紀錄會保留。|최고 기록은 유지돼요.\nこの面の記録だけがリセットされます。|Only this stage will reset.|只重置本关进度。|只重設本關進度。|이 스테이지의 기록만 초기화돼요.\nXで記録をシェア|Share score on X|在 X 分享成绩|在 X 分享成績|X에 기록 공유\nXでシェア|Share on X|在 X 分享|在 X 分享|X에 공유\n順位は未集計|No ranking yet|暂无排名|暫無排名|아직 순위가 없어요\n順位を確認中…|Checking rank…|正在查询排名…|正在查詢排名…|순위 확인 중…\n順位を集計中（%d件）|Gathering scores (%d)|统计中（%d 条）|統計中（%d 筆）|순위 집계 중 (%d건)\n自己ベスト %d個 ・ 上位 %d%（%d件）|Best: %d · Top %d% (%d scores)|个人最佳 %d 个 · 前 %d%（%d 条）|個人最佳 %d 個 · 前 %d%（%d 筆）|최고 %d개 · 상위 %d% (%d건)\n順位を取得できませんでした|Couldn't load your rank|未能获取排名|無法取得排名|순위를 불러오지 못했어요\n自己ベスト %d個|Best: %d|个人最佳 %d 个|個人最佳 %d 個|최고 %d개\nもう一度挑戦|Try again|再来一次|再玩一次|다시 도전\n3手チャレンジ|3-Move Challenge|三次挑战|三次挑戰|3회 챌린지\n%d個|%d|%d 个|%d 個|%d개\n自己ベスト更新！|New personal best!|刷新个人纪录！|刷新個人紀錄！|최고 기록 경신!\n3手で落とした景品|Prizes won in three moves|三次打下的奖品|三次打下的獎品|세 번에 떨어뜨린 경품\n%d手目|Move %d|第 %d 次|第 %d 次|%d번째\n3手チャレンジで景品を%d個落としました！🕹️|I knocked %d prizes into the chute in just 3 moves! 🕹️|三次挑战，我打下了 %d 个奖品！🕹️|三次挑戰，我打下了 %d 個獎品！🕹️|3회 챌린지에서 경품 %d개를 떨어뜨렸어요! 🕹️\n3面クリア！🕹️|I cleared all 3 stages! 🕹️|我通关了全部三关！🕹️|我闖過了全部三關！🕹️|세 스테이지 모두 클리어! 🕹️\n保存を読み取れず、この画面だけで遊べます|Can't read the save. Progress stays in this tab only.|无法读取存档，进度只保留在本页。|無法讀取存檔，進度只保留在本頁。|기록을 읽지 못해요. 이 탭에서만 저장돼요.\n記録を確認できませんでした。前の手から読み直してください。|We couldn't verify your save. Reload to return to your previous move.|无法确认存档。请重新加载，回到上一步。|無法確認存檔。請重新載入，回到上一步。|저장 기록을 확인할 수 없어요. 다시 로드해 이전 차례로 돌아가세요.\n別の画面で記録が進みました。読み直すと続きから遊べます。|Your game progressed in another tab. Reload to continue.|另一页面已有新进度。请重新加载以继续。|另一分頁已有新進度。請重新載入以繼續。|다른 탭에 새 기록이 있어요. 다시 로드하면 이어서 할 수 있어요.\nSCORE ATTACK|SCORE ATTACK|得分挑战|得分挑戰|점수 도전\n第 %d 面 / 全 %d 面|Stage %d / %d|第 %d 关 / 共 %d 关|第 %d 關 / 共 %d 關|%d / %d 스테이지\n残り%d手|%d moves left|剩余 %d 次|剩餘 %d 次|남은 횟수 %d\n合計 %d個|Total: %d|共 %d 个|共 %d 個|합계 %d개\n手数制限なし|Unlimited|不限次数|不限次數|무제한\n景品 %d / %d|%d / %d prizes|奖品 %d / %d|獎品 %d / %d|경품 %d / %d\n達成済|Done|已完成|已完成|완료\nミッション|Mission|任务|任務|미션\nいま下ろせ！|Drop now!|现在下爪！|現在下爪！|지금 내려요!\n長押し|Hold|长按|長按|길게 누르기\n前のプレイの結果|Previous results|上次成绩|上次成績|이전 결과\n第 %d 面|Stage %d|第 %d 关|第 %d 關|%d스테이지\nこの面でもう一度|Play this stage again|再玩本关|再玩本關|이 스테이지 다시 하기\nこの面に再挑戦|Retry this stage|重试本关|重試本關|이 스테이지 재도전\n全3面クリア！|All stages clear!|三关全部通关！|三關全部通關！|모두 클리어!\n%d面クリア！|Stage %d clear!|第 %d 关通关！|第 %d 關過關！|%d스테이지 클리어!\nもう一度！|Try again!|再来一次！|再來一次！|다시 해 봐요!\nあと %d 個！|%d more to go!|还差 %d 个！|還差 %d 個！|%d개만 더!\n猫を無事保護|Cat rescued|猫咪获救|貓咪獲救|고양이 구조 성공\nちゃぶ台返し成功|Table flipped|掀桌成功|翻桌成功|밥상 뒤집기 성공\nラーメンを水平に回収|No noodles spilled|拉面没洒|拉麵沒灑|라멘을 쏟지 않았어요\n景品 %d個|%d prizes|奖品 %d 个|獎品 %d 個|경품 %d개\nミッション %d面|%d missions|任务 %d 关|任務 %d 關|미션 %d개\n次は6種類から、また別の3面。|Get a new set of three stages.|从六种关卡中再抽三关。|從六種關卡中再抽三關。|여섯 종류 중 새로운 세 스테이지에 도전하세요.\n次の筐体へ！|On to the next machine!|去下一台！|前往下一台！|다음 기계로!\n新しい順番であそぶ|Play a new set|换个顺序再玩|換個順序再玩|새 순서로 시작\n次の面へ|Next stage|下一关|下一關|다음 스테이지\nチャレンジモードが開放されました|Challenge mode unlocked!|挑战模式已解锁！|挑戰模式已解鎖！|챌린지 모드가 열렸어요!\nタイトルから3手チャレンジも遊べます|Play the 3-Move Challenge from the title screen.|可从标题画面进入三次挑战。|可從標題畫面進入三次挑戰。|시작 화면에서 3회 챌린지도 즐길 수 있어요.\nゲームを続けられません|Game interrupted|无法继续游戏|無法繼續遊戲|게임을 계속할 수 없어요\nゲームの読み込みに失敗しました。通信を確認して読み直してください。|Couldn't load the game. Check your connection and reload.|游戏加载失败。请检查网络并重新加载。|遊戲載入失敗。請檢查網路並重新載入。|게임을 불러오지 못했어요. 연결을 확인하고 다시 로드하세요.\n3D表示には WebGL 2 が必要です。グラフィックの高速化を有効にするか、対応ブラウザーで開いてください。|This game needs WebGL 2. Turn on hardware acceleration or try another browser.|3D 显示需要 WebGL 2。请启用硬件加速或换用支持的浏览器。|3D 顯示需要 WebGL 2。請啟用硬體加速或改用支援的瀏覽器。|3D 화면에 WebGL 2가 필요해요. 하드웨어 가속을 켜거나 지원하는 브라우저에서 열어 주세요.\n3Dデータを読み込めませんでした。通信とブラウザーの設定を確認してください。|Couldn't load the 3D data. Check your connection and browser settings.|无法加载 3D 数据。请检查网络和浏览器设置。|無法載入 3D 資料。請檢查網路和瀏覽器設定。|3D 데이터를 불러오지 못했어요. 연결과 브라우저 설정을 확인하세요.\n3D表示が中断されました。読み直して再開してください。|The 3D view stopped. Reload to resume.|3D 显示中断。请重新加载以继续。|3D 顯示中斷。請重新載入以繼續。|3D 화면이 중단됐어요. 다시 로드해 주세요.\nこの画面を閉じるまでの保存です|Saved only until you close this tab|进度只保留到本页关闭|進度只保留到此分頁關閉|탭을 닫으면 기록이 사라져요\n素材クレジット|Credits|素材来源|素材來源|제작 정보\nゲーム内で配置とモーションを調整|Layout and animation adapted for this game|已为本游戏调整布局与动画|已為本遊戲調整配置與動畫|게임에 맞게 배치 및 동작 조정\n音|SFX|音效|音效|소리\n効果音|Sound effects|音效|音效|효과음\n最初から（別の順番）|Restart with new stages|从头开始（新顺序）|從頭開始（新順序）|새 순서로 처음부터\nやり直す|Retry|重试|重試|다시 하기\n超回転|Spin|超旋转|超旋轉|초회전\nレバーで移動|Move with joystick|摇杆移动|搖桿移動|조이스틱으로 이동\nガラスをなぞって見回す|Swipe to look around|滑动查看四周|滑動查看四周|밀어서 둘러보기\nタイトルへ|Title screen|回到标题|回到標題|시작 화면\n続ける|Continue|继续|繼續|계속하기\n読み直す|Reload|重新加载|重新載入|다시 로드\n%d連鎖！|%d× combo!|%d 连击！|%d 連擊！|%d연쇄!\n口から手が！　景品を狙っている|A hand! It's after your prizes!|洞口伸出手了！它要抢奖品！|洞口伸出手了！它要搶獎品！|출구에서 손이! 경품을 노려요!\n盗品%d個！　手袋の真上で「おろす」|%d stolen! Drop above the glove.|被偷了 %d 个！对准手套下爪|被偷了 %d 個！對準手套下爪|%d개를 뺏겼어요! 장갑 위로 내려요\n取り出し口|PRIZES|取物口|取物口|출구\n逃げます|MOVING|会移动|會移動|이동 중\n店員|STAFF|店员|店員|직원\n救出成功|SAVED!|获救了|救援成功|구출 성공\n店員「口を直しますね！」|Staff: Let me fix that chute!|店员：我来修好出口！|店員：我來修好出口！|직원: 출구를 고쳐 드릴게요!\n店員「あっ」|Staff: Whoa!|店员：啊！|店員：啊！|직원: 앗!\n店員まで落ちた！|Even the staff fell in!|店员也掉下去了！|店員也掉下去了！|직원까지 떨어졌어요!\n筐体ごと回る|Tilt the machine|整台旋转|整台旋轉|기계째 회전\n回転ハンドル|Twist grip|旋转把手|旋轉把手|회전 손잡이\n赤いハンドルをつかめ。上の箱ごと回る！|Grab the red handle to tilt the box!|抓住红色把手，让上面的箱子转起来！|抓住紅色把手，讓上面的箱子轉起來！|빨간 손잡이를 잡으면 위 상자가 돌아가요!\nエビフライの中身|Inside the shrimp|炸虾里有什么|炸蝦裡有什麼|새우튀김 속\nファスナー|Zipper|拉链|拉鍊|지퍼\nエビフライの白いファスナーをつかめ！|Grab the white zipper on the shrimp!|抓住炸虾上的白色拉链！|抓住炸蝦上的白色拉鍊！|새우튀김의 흰 지퍼를 잡으세요!\n口を引っこ抜け|Pull out the chute|拔掉出口|拔掉出口|출구를 뽑아라\n逃げる口|Moving chute|移动出口|移動出口|움직이는 출구\n黄色いつまみを狙って「おろす」。爪が追いかける|Drop on the yellow knob. The claw follows.|对准黄色旋钮下爪，爪子会跟上|對準黃色旋鈕下爪，爪子會跟上|노란 손잡이에 내리면 집게가 따라가요\n板の下の昼寝|Under the floor|地板下的午睡|地板下的午睡|바닥 밑의 낮잠\n白い床|White floor|白色地板|白色地板|흰 바닥\n床下を調べよう|Look under the floor.|看看地板下面|看看地板下面|바닥 밑을 살펴보세요\nまんなかの丸いもの|What's that lump?|正中的圆球|正中央的圓球|가운데 둥근 건?\n謎の球|Mystery ball|神秘球体|神祕球體|수상한 공\n床の真ん中にある丸いものを、爪でつかんで引く|Grab the round thing in the middle and pull!|抓住地板正中的圆球，往上拉！|抓住地板正中央的圓球，往上拉！|바닥 한가운데 둥근 걸 잡아당겨요!\nうっかりラーメン|Don't spill it!|小心拉面|小心拉麵|라멘 조심!\n熱々の一杯|Piping hot|热腾腾的面|熱騰騰的麵|뜨거운 한 그릇\n丼を水平に取り出せばクリア。こぼしたら景品10個|Keep the bowl level. Spill it? Win 10 prizes.|平稳取出面碗。洒了就要拿到 10 个奖品|平穩取出麵碗。灑了就要拿到 10 個獎品|그릇을 수평으로 꺼내요. 쏟으면 경품 10개!\nちゃぶ台返し|Flip the table|掀桌子|翻桌子|밥상 뒤집기\nちいさな食卓|Tea table|小餐桌|小餐桌|작은 밥상\nひっくり返せ|Flip it over!|把它掀翻！|把它掀翻！|뒤집으세요!\n保護|Rescue|救援|救援|구조\n水平に取り出す|Keep level|平稳取出|平穩取出|수평으로 꺼내기\nまず店員をつかもう！　救出は手数外|Grab the staff first. It costs no move!|先救出店员！这次不计次数|先救出店員！這次不計次數|직원부터 잡으세요! 구조는 횟수 차감 없이!\n3手の結果を発表！|Time for your score!|三次挑战成绩揭晓！|三次挑戰成績揭曉！|3회 도전의 결과는?\n「超回転」を長押しして、おろそう！|Hold Spin, then tap Drop!|长按「超旋转」，再下爪！|長按「超旋轉」，再下爪！|초회전을 길게 누른 후 내려요!\nラスト１手！　山を崩してまとめ取り！|Last move! Topple the stack!|最后一次！推倒奖品堆！|最後一次！推倒獎品堆！|마지막 기회! 탑을 무너뜨려요!\nねらいを変えて、もうひと押し！|Aim again and give it a spin!|换个目标，再来一下！|換個目標，再來一下！|다시 조준해서 한 번 더!\nノルマ達成！|Goal reached!|目标达成！|目標達成！|목표 달성!\n猫のかごをつかみ、取り出し口へ運んで保護|Grab the cat's basket and carry it to the chute.|抓起猫篮，送到出口救出猫咪|抓起貓籃，送到出口救出貓咪|고양이 바구니를 집어 출구로 옮겨요\nつかむか、超回転でまとめ取り！|Grab one or spin to win a bunch!|抓一个，或用超旋转卷走一堆！|抓一個，或用超旋轉捲走一堆！|하나씩 집거나 초회전으로 싹쓸이!\nこぼしたので、景品を10個取ればクリア！|Spilled! Win 10 prizes to clear.|洒了！拿到 10 个奖品即可通关！|灑了！拿到 10 個獎品即可過關！|쏟았어요! 경품 10개면 클리어!\n口が左右に往復中。青い矢印の列へ先回り|The chute moves. Aim ahead at the blue arrows.|出口在左右移动。提前对准蓝色箭头那一列|出口在左右移動。提前對準藍色箭頭那一列|출구가 움직여요. 파란 화살표 줄을 먼저 노려요\nあと%d個！　奥の箱もつかめるよ|%d left! Try the boxes at the back.|还差 %d 个！后面的箱子也能抓|還差 %d 個！後面的箱子也能抓|%d개 남았어요! 뒤쪽 상자도 잡을 수 있어요\n手前の真ん中で「超回転」を長押し！|Aim front and center, then hold Spin!|瞄准前排中间，长按「超旋转」！|瞄準前排中間，長按「超旋轉」！|앞줄 가운데에서 초회전을 길게 눌러요!\n壁ぎわのタワーを超回転で倒そう！|Spin to topple the stacks by the walls!|用超旋转推倒靠墙的奖品堆！|用超旋轉推倒靠牆的獎品堆！|초회전으로 벽 쪽 탑을 무너뜨려요!\nおしい！ もう一度狙ってみよう|So close! Try aiming again.|差一点！再瞄准一次|差一點！再瞄準一次|아깝네요! 다시 조준해 봐요\n空振り。緑の照準を景品の真上へ|Missed! Put the green target over a prize.|没抓到。把绿色准星对准奖品|沒抓到。把綠色準星對準獎品|놓쳤어요. 녹색 조준점을 경품 위에 맞춰요\n口「お先に！」|Chute: See you later!|出口：先走一步！|出口：先走一步！|출구: 먼저 갈게요!\nおしい！　手前に戻ります|So close! Back to the front.|差一点！回到前方|差一點！回到前方|아깝네요! 앞쪽으로 돌아가요\nつかんだ！　筐体に注目|Got it! Watch the machine!|抓到了！看好机器！|抓到了！看好機台！|잡았어요! 기계를 보세요!\nつかんだ！|Got it!|抓到了！|抓到了！|잡았어요!\nおろす|Drop|下爪|下爪|내리기\n下降中|Down|下降中|下降中|하강 중\nつかむ|Grab|抓取|夾取|잡기\n上昇中|Up|上升中|上升中|상승 중\n運搬中|Carry|运送中|運送中|이동 중\n復帰中|Return|返回中|返回中|복귀 중\n判定中|Tallying|计数中|計數中|집계 중\n結果|Results|结果|結果|결과\nかぶせる|Cover|盖住|蓋住|덮기\n落下中|Falling|掉落中|掉落中|낙하 중\n落下中の景品を確認中|Counting falling prizes…|正在统计掉落的奖品…|正在統計掉落的獎品…|떨어지는 경품을 세고 있어요…\n＋%d 個！|+%d prizes!|＋%d 个！|＋%d 個！|＋%d개!\nあと%d個|%d left|还差 %d 个|還差 %d 個|%d개 남음\n達成！|Cleared!|达成！|達成！|달성!\n特別ルール：10個|Win 10|目标 10 个|目標 10 個|목표 10개\n角 %d / 4|Corners %d/4|四角 %d/4|四角 %d/4|모서리 %d/4\nぐるぐるぐるっ！|Round and round!|转起来！|轉起來！|빙글빙글!\n超回転！|Power spin!|超旋转！|超旋轉！|초회전!\nつかめるか？|Will it grab?|能抓到吗？|能夾到嗎？|잡을 수 있을까요?\n最後の景品まで集計中…|Counting every last prize…|正在统计最后掉落的奖品…|正在統計最後掉落的獎品…|마지막 경품까지 집계 중…\n判定中…|Counting…|统计中…|統計中…|집계 중…\n丼を口の手前へ。水平になってから落とそう|Move to the chute. Wait for the bowl to level.|把碗移到出口前，等它放平再松爪|把碗移到出口前，等它放平再鬆爪|출구 앞으로 옮겨 수평이 되면 놓아요\n猫はかごの中。そっと「保護する」を押す|Cat in the basket! Tap Rescue.|猫咪在篮里。轻点「救出」|貓咪在籃裡。輕點「救出」|고양이가 바구니에 있어요. 구조를 눌러요\n猫をかごごと保護します|Taking the cat to safety!|连篮子一起救出猫咪！|連籃子一起救出貓咪！|바구니째로 구조해요!\n口を景品の山にかぶせる！|Cover the stack with the chute!|把出口盖在奖品堆上！|把出口蓋在獎品堆上！|출구로 경품 더미를 덮어요!\n丼を水平のまま下ろす|Lowering the bowl, nice and level.|保持碗水平，慢慢放下|保持碗水平，慢慢放下|수평을 잡고 내려요\nこぼれてしまった。他の景品も汚れてる…|Spilled! Now the other prizes are soaked…|洒了，其他奖品也弄脏了…|灑了，其他獎品也弄髒了…|쏟았어요. 다른 경품까지 젖었어요…\n角を叩いた　%d / 4|Corner hit! %d / 4|击中角落 %d / 4|擊中角落 %d / 4|모서리 명중 %d / 4\n保護する|Rescue|救出|救出|구조\nそっと落とす|Release|轻放|輕放|살짝 놓기\nいま落とすとこぼれる。傾きが戻るまで待とう|It'll spill! Wait until the bowl is level.|现在放会洒。等碗放平|現在放會灑。等碗放平|지금 놓으면 쏟아요. 수평이 될 때까지 기다려요\n口の手前にゆっくり運ぶ。傾きが戻ったら落とす|Move to the chute. Release when level.|慢慢移到出口前，等碗放平再松爪|慢慢移到出口前，等碗放平再鬆爪|출구 앞으로 천천히 옮기고 수평일 때 놓아요\n水平になった！ 「そっと落とす」で取り出す|It's level! Tap Release.|放平了！点「轻放」取出|放平了！點「輕放」取出|수평이에요! 살짝 놓기를 누르세요\n口を抜いた！　景品の山へ動かして「かぶせる」|Move the chute over the stack and tap Cover.|移到奖品堆上方，点「盖住」|移到獎品堆上方，點「蓋住」|출구를 경품 더미 위로 옮겨 덮기를 눌러요\n上の箱が回る！　景品がなだれこむ！|The box tips! Here come the prizes!|箱子翻转！奖品要涌过来了！|箱子翻轉！獎品要湧過來了！|상자가 돌아가요! 경품이 쏟아져요!\n開いた！　小エビフライが飛び出した！|It's open! Tiny shrimp are flying out!|打开了！小炸虾飞出来了！|打開了！小炸蝦飛出來了！|열렸어요! 작은 새우튀김이 튀어나와요!\n口が食べた景品は、通り抜けた分だけ取れる|Only prizes that pass through the chute count.|只有穿过出口的奖品才算数|只有穿過出口的獎品才算數|출구를 통과한 경품만 인정돼요\n床下に猫。すやすや寝てる…|A cat's asleep under the floor…|地板下面有只熟睡的猫…|地板下面有隻熟睡的貓…|바닥 밑에서 고양이가 새근새근…\n親父「……見えた？」　両手で景品を取り出し口へ！|“See that?” He's pushing prizes to the chute!|大叔：看见了吧？双手把奖品推向出口！|大叔：看到了吧？雙手把獎品推向出口！|“봤어?” 두 손으로 경품을 출구로 밀어요!\n器だけ飛んだ。ひとりはまだお茶を飲んでる|Only the dishes flew. Someone's still having tea.|只有碗飞了，还有人在喝茶|只有碗飛了，還有人在喝茶|그릇만 날아갔어요. 아직 한 명은 차를 마시네요\n猫は無傷。今度はかごをつかんで保護する|The cat's fine. Grab the basket to rescue it.|猫咪没受伤。抓起篮子救它|貓咪沒受傷。抓起籃子救牠|고양이는 무사해요. 바구니를 잡아 구조해요\nTILT|TILT|旋转|翻轉|회전\nGO!|GO!|开始|開始|출발!\nZIP|ZIP|拉链|拉鍊|지퍼\nEBI|SHRIMP|虾|蝦|새우\nRUN|RUN|快跑|快跑|달려\nCATCH|CATCH|抓住|夾住|잡아\nCAT|CAT|猫|貓|고양이\nNAP|NAP|午睡|午睡|낮잠\nODD|ODD|奇怪|奇怪|이상한\nBALL|BALL|球|球|공\nRAMEN|RAMEN|拉面|拉麵|라멘\nHOT!|HOT!|烫！|燙！|뜨거워!\nTEA|TEA|茶|茶|차\nTIME|TIME|时光|時光|시간\nMAX|MAX|极限|極限|최고\nWIN|WIN|挑战|挑戰|도전\nCORNER|CORNER|四角|四角|모서리\nTURN|TURN|旋转|旋轉|돌려\nCHOMP|CHOMP|咬|咬|냠냠\n参考：上位 %d%（%d件）|Estimated top %d% (%d scores)|参考排名：前 %d%（%d 条）|參考排名：前 %d%（%d 筆）|참고: 상위 %d% (%d건)\n端末から送信された記録|Based on scores reported by players’ devices|根据各设备提交的成绩统计|依各裝置回報的成績統計|각 기기에서 전송한 기록 기준\n猫モデル：Vuena|Cat by Vuena|猫模型：Vuena|貓模型：Vuena|고양이 모델: Vuena\n鳴き声：Joseph Sardin|Meow cat #3 by Joseph Sardin|猫叫声：Joseph Sardin|貓叫聲：Joseph Sardin|고양이 소리: Joseph Sardin\n3手で景品をいくつ落とせる？|How many prizes in three moves?|三次能打下多少个奖品？|三次能打下幾個獎品？|세 번에 경품 몇 개를 떨어뜨릴 수 있을까요?\n自己ベスト|Best|个人最佳|個人最佳|최고 기록".split('\n')) {
+    const row=line.split('|');
+    strings.set(row[0],row);
+    if(row[0].includes('%d')) {
+      // Dynamic Godot strings have exactly one decimal substitution.
+      const [prefix,suffix,...rest]=row[0].split('%d');
+      if(!rest.length)numeric.push([row[0],prefix,suffix]);
+    }
+  }
+  function detect(candidates) {
+    for(const tag of candidates) {
+      const [family,...parts]=String(tag).toLowerCase().split(/[-_]/);
+      if(family==='zh') {
+        if(parts.includes('hant'))return 'zh-Hant';
+        if(parts.includes('hans'))return 'zh-Hans';
+        return parts.some(x=>['tw','hk','mo'].includes(x))?'zh-Hant':'zh-Hans';
+      }
+      if(['ja','en','ko'].includes(family))return family;
+    }
+    return 'en';
+  }
+  function autoLocale() {
+    return detect(navigator.languages?.length?navigator.languages:[navigator.language]);
+  }
+  let manual='', locale=0;
+  try { const key=localStorage.getItem(LANG_KEY); if(locales.includes(key))manual=key; } catch {}
+  function t(key,...args) {
+    const row=strings.get(key);
+    if(!row)return key;
+    let n=0;
+    let label=row[locale].replace(/%d/g,()=>String(args[n++]));
+    if(locale===1 && args.length) {
+      label=label.replace(/\b1 (moves|prizes|missions|scores)\b/g,(_,x)=>'1 '+x.slice(0,-1));
+    }
+    return label;
+  }
+  function caption(text) {
+    if(!text||locale===0)return text;
+    if(strings.has(text))return t(text);
+    for(const [key,prefix,suffix] of numeric) {
+      if(!text.startsWith(prefix)||!text.endsWith(suffix))continue;
+      const mid=text.slice(prefix.length,text.length-suffix.length);
+      if(/^[0-9]+$/.test(mid))return t(key,mid);
+    }
+    return text;
+  }
+  const select=$('language');
+  const fixed=[];
+  const words=document.createTreeWalker($('room'),NodeFilter.SHOW_TEXT);
+  let word;
+  while((word=words.nextNode())) {
+    if(strings.has(word.data))fixed.push([word,word.data]);
+  }
+  const attrs=[...document.querySelectorAll('[aria-label],meta[name="description"],meta[property="og:title"],meta[property="og:description"]')]
+    .map(el=>[el,el.hasAttribute('aria-label')?'aria-label':'content'])
+    .map(([el,key])=>[el,key,el.getAttribute(key)]);
+  function localize() {
+    locale=locales.indexOf(manual||autoLocale());
+    document.documentElement.lang=locales[locale];
+    document.title=t(TITLE);
+    for(const [node,key] of fixed)node.data=t(key);
+    for(const [el,attr,key] of attrs)el.setAttribute(attr,t(key));
+    select.replaceChildren(new Option(t('自動'),''),
+      ...locales.map((lang,i)=>new Option(names[i],lang)));
+    select.value=manual;
+    const [line1,line2,a,b]=logo[locale];
+    const strong=document.createElement('strong');
+    strong.textContent=locale===1?b:a;
+    const heading=$('game-name');
+    heading.setAttribute('aria-label',t(TITLE));
+    heading.replaceChildren(line1,document.createElement('br'),line2,document.createElement('br'));
+    if(locale===1)heading.append(a,strong); else heading.append(strong,b);
+    $('audio').textContent=t('音')+(audio?' ♪':' ×');
+    $('progress').setAttribute('aria-label',t('筐体を準備中'));
+  }
+  function switchLanguage() {
+    if(loaded || switching || fatal || $('lobby').hidden)return;
+    if(rules)showLobby();
+    else localize();
+  }
+  select.addEventListener('change',()=>{
+    if(loaded||switching||fatal)return;
+    manual=locales.includes(select.value)?select.value:'';
+    try {
+      if(manual)localStorage.setItem(LANG_KEY,manual);
+      else localStorage.removeItem(LANG_KEY);
+    } catch {}
+    switchLanguage();
+  });
+  window.addEventListener('languagechange',()=>{if(!manual)switchLanguage();});
+  localize();
   const prefs = matchMedia('(prefers-reduced-motion: reduce)');
   const integer = n => Number.isSafeInteger(n) && n >= 0;
   const vector = (v, size) => Array.isArray(v) && v.length===size && v.every(x=>Number.isFinite(x) && Math.abs(x)<1000);
@@ -564,40 +580,231 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
     share.hidden=!allowed;
     if(allowed) {
       const intent=new URL('https://x.com/intent/tweet');
-      const game=new URL('https://games.escape-safari.com/crane-story/');
+      const game=new URL(GAME);
       const isPublic=location.origin===game.origin && location.pathname===game.pathname;
-      intent.searchParams.set('text',isPublic?SHARE_TEXT+'\n\n'+game.href:SHARE_TEXT);
-      share.href=isPublic?globalThis.AkashicCompletion.appendVerifiedPostToIntent(intent.href,game.href):intent.href;
+      const SHARE_TEXT=t(TITLE)+'\n\n'+t('3面クリア！🕹️');
+      intent.searchParams.set('text',isPublic?[SHARE_TEXT,game.href,POST].join('\n\n'):SHARE_TEXT);
+      share.href=intent.href;
     }
     else share.removeAttribute('href');
   }
+  function readBest() {
+    try {
+      const score=Number(localStorage.getItem(BEST_KEY));
+      if(Number.isSafeInteger(score) && score>best && score<=111)best=score;
+    } catch {}
+  }
+  // A completed, settled third stage or a validated legacy final archive.
+  // Merely arriving at the last machine, being mid-drop or holding a best
+  // record from the standalone prototype is never an unlock.
+  function completeRun(d) {
+    return d?.stage===rules.count && d.history?.length===rules.count-1 &&
+      (d.archive ? validateRound(d.archive,d.stage,rules.retired,true) :
+        d.flight===false && validateRound(d,d.stage,d.theme,true));
+  }
+  function unlock() {
+    if(unlocked)return;
+    unlocked=true;
+    try { localStorage.setItem(UNLOCK_KEY,'1'); } catch { temporary(); }
+  }
+  function showLobby() {
+    if(fatal)return;
+    loaded=false;
+    switching=false;
+    localize();
+    refreshCredits();
+    generation++;
+    driver.cargo(false);
+    driver.setEnabled(false);
+    try { unlocked=unlocked || localStorage.getItem(UNLOCK_KEY)==='1'; } catch {}
+    const record=JSON.parse(driver.read());
+    const complete=completeRun(record);
+    if(complete)unlock();
+    $('ordinary').textContent=complete?t('通常モードであそぶ'):
+      record.stage?t('第%d面からつづける',record.stage):t('ゲームスタート');
+    $('ordinary').hidden=false;
+    $('challenge').hidden=!unlocked;
+    $('loading').hidden=true;
+    $('lobby').hidden=false;
+    $('lobby').setAttribute('aria-busy','false');
+    if(document.activeElement!==document.body)document.activeElement.blur();
+  }
+  function startMode(isAttack) {
+    if(!rules || switching || loaded || fatal || $('lobby').hidden ||
+       (isAttack && (!unlocked || $('challenge').hidden)))return;
+    switching=true;
+    if(!ready3D) {
+      // Only queue the tap. Do not modify the save, deal a new machine or
+      // start a score attempt before the actual 3D runtime is available.
+      earlyMode=isAttack;
+      $('ordinary').hidden=$('challenge').hidden=true;
+      $('loading').hidden=false;
+      $('lobby').setAttribute('aria-busy','true');
+      return;
+    }
+    attack=isAttack;
+    newIfCleared=!attack;
+    if(attack)readBest();
+    document.body.classList.toggle('attack',attack);
+    $('menu').setAttribute('aria-label',attack?t('3手をやり直す'):t('この面をやり直す'));
+    $('confirm-title').textContent=attack?t('3手をやり直す？'):t('この面をやり直す？');
+    $('reset-help').textContent=attack?t('自己ベストは残ります。'):t('この面の記録だけがリセットされます。');
+    $('restart-all').hidden=attack;
+    $('rounds').hidden=$('standing').hidden=!attack;
+    $('share-x').textContent=attack?t('Xで記録をシェア'):t('Xでシェア');
+    $('hands').classList.remove('last');
+    $('voice').classList.remove('warn');
+    $('special').classList.remove('saved');
+    $('result').classList.remove('unlocked','missed');
+    $('lobby').setAttribute('aria-busy','true');
+    action(attack?'challenge':'open');
+  }
+  function backToTitle() {
+    if(switching || !loaded || fatal || ($('result').hidden && $('confirm').hidden))return;
+    switching=true;
+    generation++;
+    releaseAll('switch');
+    hideFlash();
+    showShare(false);
+    $('result').hidden=$('confirm').hidden=true;
+    $('lobby').hidden=false;
+    $('ordinary').hidden=$('challenge').hidden=true;
+    $('loading').hidden=false;
+    $('lobby').setAttribute('aria-busy','true');
+    action('title');
+  }
+  // Optional, verified score adapter. No requests and no invented rankings
+  // in a standalone build. Results from old attempts must not leak into retries.
+  async function standing(score) {
+    const row=$('standing');
+    const current=generation;
+    row.classList.remove('ranked');
+    row.textContent=t('順位は未集計');
+    if(typeof window.craneChallengeRank!=='function')return;
+    row.textContent=t('順位を確認中…');
+    const fresh=()=>current===generation && attack && !$('result').hidden;
+    let timer;
+    try {
+      const entry=await Promise.race([
+        window.craneChallengeRank({challenge:CHALLENGE_ID,score,moves:3}),
+        new Promise((_,reject)=>{timer=setTimeout(reject,5000);})
+      ]);
+      if(!fresh())return;
+      const {challenge,score:echo,best:record,total,rank,percentile}=entry;
+      if(challenge!==CHALLENGE_ID || echo!==score || !integer(record) || record<score || record>111 ||
+          !integer(total) || total<1)throw new Error();
+      if(total<20 && rank===null && percentile===null) {
+        row.textContent=t('順位を集計中（%d件）',total);
+      } else {
+        if(total<20 || !integer(rank) || rank<1 || rank>total ||
+            !integer(percentile) || percentile!==Math.ceil(100*rank/total))throw new Error();
+        row.classList.add('ranked');
+        if(entry.basis==='client-report') {
+          row.textContent=t('参考：上位 %d%（%d件）',percentile,total);
+          const note=document.createElement('small');
+          note.textContent=t('端末から送信された記録');
+          row.append(note);
+        } else row.textContent=t('自己ベスト %d個 ・ 上位 %d%（%d件）',record,percentile,total);
+      }
+    } catch {
+      if(fresh())row.textContent=t('順位を取得できませんでした');
+    } finally {clearTimeout(timer);}
+  }
+  function finishAttack(used,score) {
+      if(used!==3 || lastUsed!==3 || score!==lastHits || !Number.isSafeInteger(score) ||
+         score<0 || score>111 || drops.some(x=>x<0) || score!==drops.reduce((a,b)=>a+b,0))return;
+      hideFlash();
+      $('confirm').hidden=true;
+      readBest();
+      const isRecord=score>best;
+      if(isRecord) {
+        best=score;
+        try { localStorage.setItem(BEST_KEY,String(score)); }
+        catch {
+          $('memory-only').hidden=false;
+          setTimeout(()=>{$('memory-only').hidden=true;},3400);
+        }
+      }
+      $('special').textContent=t('自己ベスト %d個',best);
+      $('result').classList.remove('unlocked','missed');
+      $('next').hidden=true;
+      $('again').textContent=t('もう一度挑戦');
+      $('result-title').textContent=t('3手チャレンジ');
+      $('result-score').textContent=t('%d個',score);
+      $('record').textContent=isRecord?t('自己ベスト更新！'):t('自己ベスト %d個',best);
+      $('comment').textContent=t('3手で落とした景品');
+      $('rounds').replaceChildren(...drops.map((value,i)=>{
+        const el=document.createElement('div');
+        const n=document.createElement('b');
+        n.textContent=t('%d個',value);
+        el.append(t('%d手目',i+1),n);
+        return el;
+      }));
+      const intent=new URL('https://x.com/intent/tweet');
+      intent.searchParams.set('text',[t(TITLE),t('3手チャレンジで景品を%d個落としました！🕹️',score),GAME,POST].join('\n\n'));
+      share.href=intent.href;
+      share.hidden=false;
+      $('result').hidden=false;
+      standing(score);
+      $('again').focus({preventScroll:true});
+  }
+  // These asset-only packs are mounted into the current in-memory game.
+  // No service worker, persistent browser cache or shared runtime changes.
+  let engine;
+  const packs={"cat":"38d3ae9f2b95588c71e687050f8527cbf4cc9d5531d66431c7f39593306dda44","bald":"84f7b9ab3878bc5f56d17c5e0eeacebce39c9ebb655d206cc475a70219fd65d3"};
+  const mounted=new Set();
   const driver = window.storyCraneDriver = {
-    receiver:null, action:null,
+    hasPack(name) {return mounted.has(name);},
+    packFailed() {problem(t('3Dデータを読み込めませんでした。通信とブラウザーの設定を確認してください。'));},
+    async needPack(name) {
+      if(!['cat','bald'].includes(name)||!packs[name])return this.packFailed();
+      const file=name+'.pck';
+      if(!$('lobby').hidden) {
+        $('ordinary').hidden=$('challenge').hidden=true;
+        $('loading').hidden=false;
+        $('progress').removeAttribute('value');
+      } else $('wait').hidden=false;
+      try {
+        const response=await fetch(file,{signal:AbortSignal.timeout?.(25000)});
+        if(!response.ok||fatal)throw Error('pack unavailable');
+        const data=await response.arrayBuffer();
+        const sum=new Uint8Array(await crypto.subtle.digest('SHA-256',data));
+        if(Array.from(sum,x=>x.toString(16).padStart(2,'0')).join('')!==packs[name])throw Error('pack mismatch');
+        engine.copyToFS('/'+file,new Uint8Array(data));
+        mounted.add(name);
+        this.action('pack',name);
+      } catch {this.packFailed();}
+    },
+    receiver:null, action:null, caption,
     read() {
-      try { saved=localStorage.getItem(storeKey); }
+      const restart=newIfCleared;
+      newIfCleared=false;
+      try { if(persistent)saved=localStorage.getItem(storeKey); }
       catch { temporary(); }
       if(saved===null) return '{}';
       try {
         const restored=JSON.parse(saved);
-        if(validState(restored)) return saved;
-        const migrated=upgradeRoster(restored);
-        if(migrated)return JSON.stringify(migrated);
+        const current=validState(restored)?restored:upgradeRoster(restored);
+        if(current) {
+          if(restart && completeRun(current))return '{}';
+          return current===restored?saved:JSON.stringify(current);
+        }
       } catch {}
       temporary();
-      $('memory-only').textContent='保存を読み取れず、この画面だけで遊べます';
+      $('memory-only').textContent=t('保存を読み取れず、この画面だけで遊べます');
       return '{}';
     },
     write(raw) {
       if(fatal)return false;
       if(!validState(JSON.parse(raw))){
         console.error('STORY_SAVE_REJECTED');
-        problem('記録を確認できませんでした。前の手から読み直してください。');
+        problem(t('記録を確認できませんでした。前の手から読み直してください。'));
         return false;
       }
       if(persistent) {
         try {
           if(localStorage.getItem(storeKey)!==saved) {
-            problem('別の画面で記録が進みました。読み直すと続きから遊べます。');
+            problem(t('別の画面で記録が進みました。読み直すと続きから遊べます。'));
             return false;
           }
           if(saved!==raw) localStorage.setItem(storeKey,raw);
@@ -607,9 +814,14 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
       return true;
     },
     start(catalog) {
+      const requested=earlyMode;
+      earlyMode=null;
+      ready3D=true;
       rules=JSON.parse(catalog);
       this.action('reduce',prefs.matches);
-      this.action('open');
+      if(audio)this.action('sound',true);
+      showLobby();
+      if(requested!==null)startMode(requested);
     },
     shown(stage,theme) {
       if(fatal)return;
@@ -617,11 +829,25 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
       canvas.tabIndex=-1;
       switching=false;
       $('wait').hidden=true;
+      $('lobby').hidden=true;
+      if(attack) {
+        // A local, opt-in consumer may bind a validated per-round handle.
+        // No network request is made by an unconnected preview.
+        try {
+          Promise.resolve(window.craneChallengeStart?.({challenge:CHALLENGE_ID,moves:3})).catch(()=>{});
+        } catch {}
+        delete $('room').dataset.stage;
+        delete $('room').dataset.theme;
+        $('round').textContent=t('SCORE ATTACK');
+        $('title').textContent=t('3手チャレンジ');
+        if(document.activeElement!==document.body) document.activeElement.blur();
+        return;
+      }
       activeTheme=rules.themes[theme];
       $('room').dataset.stage=stage;
       $('room').dataset.theme=activeTheme.key;
-      $('round').textContent='第 '+stage+' 面 / 全 '+rules.count+' 面';
-      $('title').textContent=activeTheme.title;
+      $('round').textContent=t('第 %d 面 / 全 %d 面',stage,rules.count);
+      $('title').textContent=t(activeTheme.title);
       if(document.activeElement!==document.body) document.activeElement.blur();
     },
     cargo(value) {
@@ -641,42 +867,67 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
     },
     state(stage,used,hits,feature,voice,phase,left,goal) {
       if(!rules)return;
-      $('hands').textContent=left<0 ? '手数制限なし' : '残り'+left+'手';
-      $('score').textContent=goal?'景品 '+hits+' / '+goal:(feature==='達成！'?'達成済':'ミッション');
-      $('special').textContent=feature;
+      if(attack) {
+        if(used===0) drops=[0,0,0];
+        if(used>=1 && used<=3) drops[used-1]+=hits-lastHits;
+        lastUsed=used;
+        lastHits=hits;
+        $('hands').textContent=t('残り%d手',left);
+        $('hands').classList.toggle('last',left===1);
+        $('score').textContent=t('合計 %d個',hits);
+        $('special').textContent=t('自己ベスト %d個',best);
+        const hint=caption(voice);
+        if($('voice').textContent!==hint) $('voice').textContent=hint;
+        $('drop').textContent=caption(phase);
+        return;
+      }
+      $('hands').textContent=left<0 ? t('手数制限なし') : t('残り%d手',left);
+      $('score').textContent=goal?t('景品 %d / %d',hits,goal):(feature==='達成！'?t('達成済'):t('ミッション'));
+      $('special').textContent=caption(feature);
       $('special').classList.toggle('saved',feature.includes('救出済'));
-      if($('voice').textContent!==voice) $('voice').textContent=voice;
+      const hint=caption(voice);
+      if($('voice').textContent!==hint) $('voice').textContent=hint;
       $('voice').classList.toggle('warn',voice.startsWith('こぼれて'));
-      $('drop').textContent=phase;
+      $('drop').textContent=caption(phase);
     },
     power(charge, charged) {
       $('power').style.transform='scaleX('+charge+')';
       motor.classList.toggle('charged',charged);
-      $('spin-label').textContent=charged?'いま下ろせ！':'長押し';
+      $('spin-label').textContent=charged?t('いま下ろせ！'):t('長押し');
     },
     flash(text) {
       hideFlash();
-      $('feedback').textContent=text;
+      $('feedback').textContent=caption(text);
       $('feedback').hidden=false;
       toast=setTimeout(hideFlash,760);
     },
     finish(stage,n,all,cleared,outcome,missions,mission,archive=false) {
+      if(fatal || !loaded || switching)return;
+      if(attack)return finishAttack(stage,n);
       const final=stage===rules.count;
       hideFlash();
       $('confirm').hidden=true;
-      $('result-title').textContent=archive?'前のプレイの結果':'第 '+stage+' 面　'+activeTheme.title;
+      $('result-title').textContent=archive?t('前のプレイの結果'):t('第 %d 面',stage)+'　'+t(activeTheme.title);
       $('result').classList.toggle('missed',!cleared);
       $('next').hidden=!cleared;
-      $('again').textContent=cleared?'この面でもう一度':'この面に再挑戦';
-      $('result-score').textContent=cleared ? (final?'全3面クリア！':stage+'面クリア！') : (mission?'もう一度！':'あと '+Math.max(0,rules.goal-n)+' 個！');
+      $('again').textContent=cleared?t('この面でもう一度'):t('この面に再挑戦');
+      $('result-score').textContent=cleared ? (final?t('全3面クリア！'):t('%d面クリア！',stage)) : (mission?t('もう一度！'):t('あと %d 個！',Math.max(0,rules.goal-n)));
       const did={cat_safe:'猫を無事保護',table_flipped:'ちゃぶ台返し成功',ramen_level:'ラーメンを水平に回収'}[outcome];
-      $('record').textContent=final&&cleared ? '景品 '+all+'個'+(missions?'・ミッション '+missions+'面':'')
-        : did ? did+(n?'・景品 '+n+'個':'') : mission || (cleared?'景品 '+n+'個':'景品 '+n+' / '+rules.goal);
+      const sep=locale===0?'・':' · ';
+      $('record').textContent=final&&cleared ? t('景品 %d個',all)+(missions?sep+t('ミッション %d面',missions):'')
+        : did ? t(did)+(n?sep+t('景品 %d個',n):'') : t(mission) || (cleared?t('景品 %d個',n):t('景品 %d / %d',n,rules.goal));
       showShare(final&&cleared);
-      $('comment').textContent=cleared?(final?'次は6種類から、また別の3面。':'次の筐体へ！'):activeTheme.guide;
-      $('next').textContent=final?'新しい順番であそぶ':'次の面へ';
+      $('comment').textContent=cleared?(final?t('次は6種類から、また別の3面。'):t('次の筐体へ！')):t(activeTheme.guide);
+      $('next').textContent=final?t('新しい順番であそぶ'):t('次の面へ');
+      const passed=cleared && final;
+      $('result').classList.toggle('unlocked',passed);
+      if(passed) {
+        const fresh=!unlocked;
+        unlock();
+        $('comment').textContent=fresh?t('チャレンジモードが開放されました'):t('タイトルから3手チャレンジも遊べます');
+      }
       $('result').hidden=false;
-      (cleared?$('next'):$('again')).focus({preventScroll:true});
+      (passed?$('to-title'):cleared?$('next'):$('again')).focus({preventScroll:true});
     }
   };
   const action=(type,arg=0)=>driver.action?.(type,arg);
@@ -693,6 +944,7 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
   function replace(stageAction) {
     if(switching || fatal || (stageAction==='next' && $('next').hidden))return;
     switching=true;
+    generation++;
     releaseAll('switch');
     hideFlash();
     $('result').hidden=true;
@@ -706,8 +958,9 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
     driver.setEnabled(false);
     $('result').hidden=$('confirm').hidden=true;
     showShare(false);
+    $('lobby').hidden=true;
     $('wait').hidden=false;
-    $('load-text').textContent='ゲームを続けられません';
+    $('load-text').textContent=t('ゲームを続けられません');
     $('progress').hidden=true;
     $('retry').hidden=false;
     $('explanation').hidden=false;
@@ -716,18 +969,15 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
     console.info('STORY_UNAVAILABLE',message);
   }
   function bootEngine() {
-    if (typeof Engine === 'undefined') return problem('ゲームの読み込みに失敗しました。通信を確認して読み直してください。');
-    if (!Engine.isWebGLAvailable(2)) return problem('3D表示には WebGL 2 が必要です。グラフィックの高速化を有効にするか、対応ブラウザーで開いてください。');
+    if (typeof Engine === 'undefined') return problem(t('ゲームの読み込みに失敗しました。通信を確認して読み直してください。'));
+    if (!Engine.isWebGLAvailable(2)) return problem(t('3D表示には WebGL 2 が必要です。グラフィックの高速化を有効にするか、対応ブラウザーで開いてください。'));
     const exe = './index';
-    const engine = new Engine({...godotConfig, executable:exe, mainPack:'index.pck',
+    engine = new Engine({...godotConfig, executable:exe, mainPack:'index-v55.pck',
       fileSizes:{...godotConfig.fileSizes,[exe+'.wasm']:godotConfig.fileSizes['index.wasm']},
       persistentPaths: [],canvas,focusCanvas:false});
-    Engine.load(exe,godotConfig.fileSizes['index.wasm']).then(response=>{
-      if((response.headers.get('Content-Type')||'').toLowerCase().startsWith('text/html'))throw new Error('Unexpected WASM response');
-      return engine.startGame({onProgress:(done,all)=>{
-        if(all>0) $('progress').value = 100*done/all;
-      }});
-    }).catch(() => problem('3Dデータを読み込めませんでした。通信とブラウザーの設定を確認してください。'));
+    engine.startGame({onProgress:(done,all)=>{
+      if(all>0) $('progress').value = 100*done/all;
+    }}).catch(() => problem(t('3Dデータを読み込めませんでした。通信とブラウザーの設定を確認してください。')));
   }
 
   function gamePoint(e) {
@@ -760,7 +1010,7 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
     endView();
     if(arrows.size) { arrows.clear(); action('keys','[0,0]'); }
   }
-  function available() { return loaded && !switching && !fatal && $('confirm').hidden && $('result').hidden && $('wait').hidden; }
+  function available() { return loaded && !switching && !fatal && $('lobby').hidden && $('confirm').hidden && $('result').hidden && $('wait').hidden; }
   function begin(el,e) {
     if(!available() || e.button!==0 || e.isPrimary===false) return false;
     e.preventDefault();
@@ -830,10 +1080,10 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
       else releaseAll('escape');
       return;
     }
-    const dialog=['confirm','result','wait'].map($).find(el=>!el.hidden);
+    const dialog=['confirm','result','wait','lobby'].map($).find(el=>!el.hidden);
     if(e.repeat && ['Space','Enter'].includes(e.code)) {e.preventDefault();return;}
     if(dialog && e.code==='Tab') {
-      const items=[...dialog.querySelectorAll('button:not([hidden]),a[href]:not([hidden])')];
+      const items=[...dialog.querySelectorAll('button:not([hidden]),a[href]:not([hidden]),select:not([hidden])')];
       if(!items.length) return;
       const active=items.indexOf(document.activeElement);
       e.preventDefault();
@@ -877,7 +1127,7 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
   document.addEventListener('visibilitychange',()=>{if(document.hidden)checkpoint();});
   prefs.addEventListener('change',()=>action('reduce',prefs.matches));
   canvas.addEventListener('webglcontextlost',e=>{
-    e.preventDefault();checkpoint();problem('3D表示が中断されました。読み直して再開してください。');
+    e.preventDefault();checkpoint();problem(t('3D表示が中断されました。読み直して再開してください。'));
   });
   function resize(){
     const r=canvas.getBoundingClientRect(), dpr=Math.min(devicePixelRatio||1,1.5);
@@ -888,11 +1138,15 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
     canvas.width=w;canvas.height=h;
   }
   new ResizeObserver(resize).observe(canvas);
+  $('ordinary').addEventListener('click',()=>startMode(false));
+  $('challenge').addEventListener('click',()=>startMode(true));
+  $('menu-title').addEventListener('click',backToTitle);
+  $('to-title').addEventListener('click',backToTitle);
   $('retry').addEventListener('click',()=>location.reload());
   const credit = document.createElement('details');
   credit.id='credits';
   const creditTitle=document.createElement('summary');
-  creditTitle.textContent='素材クレジット';
+  creditTitle.textContent=t('素材クレジット');
   credit.append(creditTitle);
   function creditLink(label,host,path){
     const a=document.createElement('a');
@@ -902,16 +1156,20 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
     return a;
   }
   const catCredit=document.createElement('p');
-  catCredit.append(creditLink('Cat by Vuena','models.popyca.com','low-poly-cat-3d-model/'),' · ',
-    creditLink('CC0 1.0','creativecommons.org','publicdomain/zero/1.0/'),' ・ゲーム内で配置とモーションを調整');
   const soundCredit=document.createElement('p');
-  soundCredit.append(creditLink('Meow cat #3 by Joseph Sardin','bigsoundbank.com','meow-cat-3-s1891.html'),' · ',
-    creditLink('CC0 1.0','creativecommons.org','publicdomain/zero/1.0/'));
+  function refreshCredits(){
+    creditTitle.textContent=t('素材クレジット');
+    reroll.textContent=t('最初から（別の順番）');
+    catCredit.replaceChildren(creditLink(t('猫モデル：Vuena'),'models.popyca.com','low-poly-cat-3d-model/'),' · ',
+      creditLink('CC0 1.0','creativecommons.org','publicdomain/zero/1.0/'),' · '+t('ゲーム内で配置とモーションを調整'));
+    soundCredit.replaceChildren(creditLink(t('鳴き声：Joseph Sardin'),'bigsoundbank.com','meow-cat-3-s1891.html'),' · ',
+      creditLink('CC0 1.0','creativecommons.org','publicdomain/zero/1.0/'));
+  }
   credit.append(catCredit,soundCredit);
   $('confirm').querySelector('.ticket').append(credit);
   $('audio').addEventListener('click',()=>{
     audio=!audio;
-    $('audio').textContent=audio?'音 ♪':'音 ×';
+    $('audio').textContent=audio?t('音')+' ♪':t('音')+' ×';
     $('audio').setAttribute('aria-pressed',String(audio));
     action('sound',audio);
   });
@@ -922,7 +1180,7 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
   const reroll=document.createElement('button');
   reroll.type='button';
   reroll.id='restart-all';
-  reroll.textContent='最初から（別の順番）';
+  reroll.textContent=t('最初から（別の順番）');
   reroll.className='reroll';
   $('reset').after(reroll);
   reroll.addEventListener('click',()=>replace('restart'));
@@ -940,7 +1198,11 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
   share.addEventListener('click',shareOnce);
   share.addEventListener('auxclick',e=>{if(e.button===1)shareOnce(e);});
   resize();
-  bootEngine();
+  rules={"active":[0,2,3,4,5,6],"count":3,"goal":10,"retired":1,"themes":[{"dodge":false,"goal":10,"guide":"赤いハンドルをつかめ。上の箱ごと回る！","key":"roll","marquee":["TILT","GO!"],"moves":8,"reserve":[[],[],[]],"stock":[["s1r0c0","s1r0c1","s1r0c2","s1r0c3","s1r0c4","s1r1c0","s1r1c1","s1r1c2","s1r1c3","s1r1c4","s1r2c0","s1r2c1","s1r2c2","s1r2c3","s1r2c4","s1r3c0","s1r3c1","s1r3c2","s1r3c3","s1r3c4","s1w-1r0h0","s1w-1r0h1","s1w-1r1h0","s1w-1r1h1","s1w-1r1h2","s1w-1r2h0","s1w-1r2h1","s1w-1r2h2","s1w-1r3h0","s1w-1r3h1","s1w-1r3h2","s1w-1r3h3","s1w1r0h0","s1w1r0h1","s1w1r1h0","s1w1r1h1","s1w1r1h2","s1w1r2h0","s1w1r2h1","s1w1r2h2","s1w1r3h0","s1w1r3h1","s1w1r3h2","s1w1r3h3"],["s2r0c0","s2r0c1","s2r0c2","s2r0c3","s2r0c4","s2r1c0","s2r1c1","s2r1c2","s2r1c3","s2r1c4","s2r2c0","s2r2c1","s2r2c2","s2r2c3","s2r2c4","s2r3c0","s2r3c1","s2r3c2","s2r3c3","s2r3c4","s2w-1r0h0","s2w-1r0h1","s2w-1r1h0","s2w-1r1h1","s2w-1r1h2","s2w-1r2h0","s2w-1r2h1","s2w-1r2h2","s2w-1r3h0","s2w-1r3h1","s2w-1r3h2","s2w-1r3h3","s2w1r0h0","s2w1r0h1","s2w1r1h0","s2w1r1h1","s2w1r1h2","s2w1r2h0","s2w1r2h1","s2w1r2h2","s2w1r3h0","s2w1r3h1","s2w1r3h2","s2w1r3h3"],["s3r0c0","s3r0c1","s3r0c2","s3r0c3","s3r0c4","s3r1c0","s3r1c1","s3r1c2","s3r1c3","s3r1c4","s3r2c0","s3r2c1","s3r2c2","s3r2c3","s3r2c4","s3r3c0","s3r3c1","s3r3c2","s3r3c3","s3r3c4","s3w-1r0h0","s3w-1r0h1","s3w-1r1h0","s3w-1r1h1","s3w-1r1h2","s3w-1r2h0","s3w-1r2h1","s3w-1r2h2","s3w-1r3h0","s3w-1r3h1","s3w-1r3h2","s3w-1r3h3","s3w1r0h0","s3w1r0h1","s3w1r1h0","s3w1r1h1","s3w1r1h2","s3w1r2h0","s3w1r2h1","s3w1r2h2","s3w1r3h0","s3w1r3h1","s3w1r3h2","s3w1r3h3"]],"tag":"回転ハンドル","title":"筐体ごと回る","tone":"#ad3244"},{"dodge":false,"goal":10,"guide":"エビフライの白いファスナーをつかめ！","key":"shrimp","marquee":["ZIP","EBI"],"moves":8,"reserve":[["s1p0","s1p1","s1p2","s1p3","s1p4","s1p5"],["s2p0","s2p1","s2p2","s2p3","s2p4","s2p5"],["s3p0","s3p1","s3p2","s3p3","s3p4","s3p5"]],"stock":[["s1r0c0","s1r0c1","s1r0c2","s1r0c3","s1r0c4","s1r1c0","s1r1c1","s1r1c3","s1r1c4","s1r2c0","s1r2c1","s1r2c2","s1r2c3","s1r2c4","s1r3c0","s1r3c1","s1r3c2","s1r3c3","s1r3c4","s1w-1r0h0","s1w-1r0h1","s1w-1r1h0","s1w-1r1h1","s1w-1r1h2","s1w-1r2h0","s1w-1r2h1","s1w-1r2h2","s1w-1r3h0","s1w-1r3h1","s1w-1r3h2","s1w-1r3h3","s1w1r0h0","s1w1r0h1","s1w1r1h0","s1w1r1h1","s1w1r1h2","s1w1r2h0","s1w1r2h1","s1w1r2h2","s1w1r3h0","s1w1r3h1","s1w1r3h2","s1w1r3h3","s1p0","s1p1","s1p2","s1p3","s1p4","s1p5"],["s2r0c0","s2r0c1","s2r0c2","s2r0c3","s2r0c4","s2r1c0","s2r1c1","s2r1c3","s2r1c4","s2r2c0","s2r2c1","s2r2c2","s2r2c3","s2r2c4","s2r3c0","s2r3c1","s2r3c2","s2r3c3","s2r3c4","s2w-1r0h0","s2w-1r0h1","s2w-1r1h0","s2w-1r1h1","s2w-1r1h2","s2w-1r2h0","s2w-1r2h1","s2w-1r2h2","s2w-1r3h0","s2w-1r3h1","s2w-1r3h2","s2w-1r3h3","s2w1r0h0","s2w1r0h1","s2w1r1h0","s2w1r1h1","s2w1r1h2","s2w1r2h0","s2w1r2h1","s2w1r2h2","s2w1r3h0","s2w1r3h1","s2w1r3h2","s2w1r3h3","s2p0","s2p1","s2p2","s2p3","s2p4","s2p5"],["s3r0c0","s3r0c1","s3r0c2","s3r0c3","s3r0c4","s3r1c0","s3r1c1","s3r1c3","s3r1c4","s3r2c0","s3r2c1","s3r2c2","s3r2c3","s3r2c4","s3r3c0","s3r3c1","s3r3c2","s3r3c3","s3r3c4","s3w-1r0h0","s3w-1r0h1","s3w-1r1h0","s3w-1r1h1","s3w-1r1h2","s3w-1r2h0","s3w-1r2h1","s3w-1r2h2","s3w-1r3h0","s3w-1r3h1","s3w-1r3h2","s3w-1r3h3","s3w1r0h0","s3w1r0h1","s3w1r1h0","s3w1r1h1","s3w1r1h2","s3w1r2h0","s3w1r2h1","s3w1r2h2","s3w1r3h0","s3w1r3h1","s3w1r3h2","s3w1r3h3","s3p0","s3p1","s3p2","s3p3","s3p4","s3p5"]],"tag":"ファスナー","title":"エビフライの中身","tone":"#a44c19"},{"dodge":true,"goal":10,"guide":"黄色いつまみを狙って「おろす」。爪が追いかける","key":"mouth","marquee":["RUN","CATCH"],"moves":8,"reserve":[[],[],[]],"stock":[["s1r0c0","s1r0c1","s1r0c2","s1r0c3","s1r0c4","s1r1c0","s1r1c1","s1r1c3","s1r1c4","s1r2c0","s1r2c1","s1r2c2","s1r2c3","s1r2c4","s1r3c0","s1r3c1","s1r3c2","s1r3c3","s1r3c4","s1w-1r0h0","s1w-1r0h1","s1w-1r1h0","s1w-1r1h1","s1w-1r1h2","s1w-1r2h0","s1w-1r2h1","s1w-1r2h2","s1w-1r3h0","s1w-1r3h1","s1w-1r3h2","s1w-1r3h3","s1w1r0h0","s1w1r0h1","s1w1r1h0","s1w1r1h1","s1w1r1h2","s1w1r2h0","s1w1r2h1","s1w1r2h2","s1w1r3h0","s1w1r3h1","s1w1r3h2","s1w1r3h3"],["s2r0c0","s2r0c1","s2r0c2","s2r0c3","s2r0c4","s2r1c0","s2r1c1","s2r1c3","s2r1c4","s2r2c0","s2r2c1","s2r2c2","s2r2c3","s2r2c4","s2r3c0","s2r3c1","s2r3c2","s2r3c3","s2r3c4","s2w-1r0h0","s2w-1r0h1","s2w-1r1h0","s2w-1r1h1","s2w-1r1h2","s2w-1r2h0","s2w-1r2h1","s2w-1r2h2","s2w-1r3h0","s2w-1r3h1","s2w-1r3h2","s2w-1r3h3","s2w1r0h0","s2w1r0h1","s2w1r1h0","s2w1r1h1","s2w1r1h2","s2w1r2h0","s2w1r2h1","s2w1r2h2","s2w1r3h0","s2w1r3h1","s2w1r3h2","s2w1r3h3"],["s3r0c0","s3r0c1","s3r0c2","s3r0c3","s3r0c4","s3r1c0","s3r1c1","s3r1c3","s3r1c4","s3r2c0","s3r2c1","s3r2c2","s3r2c3","s3r2c4","s3r3c0","s3r3c1","s3r3c2","s3r3c3","s3r3c4","s3w-1r0h0","s3w-1r0h1","s3w-1r1h0","s3w-1r1h1","s3w-1r1h2","s3w-1r2h0","s3w-1r2h1","s3w-1r2h2","s3w-1r3h0","s3w-1r3h1","s3w-1r3h2","s3w-1r3h3","s3w1r0h0","s3w1r0h1","s3w1r1h0","s3w1r1h1","s3w1r1h2","s3w1r2h0","s3w1r2h1","s3w1r2h2","s3w1r3h0","s3w1r3h1","s3w1r3h2","s3w1r3h3"]],"tag":"逃げる口","title":"口を引っこ抜け","tone":"#08658b"},{"dodge":false,"goal":10,"guide":"床下を調べよう","key":"cat","marquee":["CAT","NAP"],"moves":8,"reserve":[[],[],[]],"stock":[[],[],[]],"tag":"白い床","title":"板の下の昼寝","tone":"#583889"},{"dodge":false,"goal":10,"guide":"床の真ん中にある丸いものを、爪でつかんで引く","key":"bald","marquee":["ODD","BALL"],"moves":8,"reserve":[[],[],[]],"stock":[["s1r0c0","s1r0c1","s1r0c2","s1r0c3","s1r0c4","s1r1c0","s1r1c1","s1r1c3","s1r1c4","s1r2c0","s1r2c1","s1r2c2","s1r2c3","s1r2c4","s1r3c0","s1r3c1","s1r3c2","s1r3c3","s1r3c4","s1w-1r0h0","s1w-1r0h1","s1w-1r1h0","s1w-1r1h1","s1w-1r1h2","s1w-1r2h0","s1w-1r2h1","s1w-1r2h2","s1w-1r3h0","s1w-1r3h1","s1w-1r3h2","s1w-1r3h3","s1w1r0h0","s1w1r0h1","s1w1r1h0","s1w1r1h1","s1w1r1h2","s1w1r2h0","s1w1r2h1","s1w1r2h2","s1w1r3h0","s1w1r3h1","s1w1r3h2","s1w1r3h3"],["s2r0c0","s2r0c1","s2r0c2","s2r0c3","s2r0c4","s2r1c0","s2r1c1","s2r1c3","s2r1c4","s2r2c0","s2r2c1","s2r2c2","s2r2c3","s2r2c4","s2r3c0","s2r3c1","s2r3c2","s2r3c3","s2r3c4","s2w-1r0h0","s2w-1r0h1","s2w-1r1h0","s2w-1r1h1","s2w-1r1h2","s2w-1r2h0","s2w-1r2h1","s2w-1r2h2","s2w-1r3h0","s2w-1r3h1","s2w-1r3h2","s2w-1r3h3","s2w1r0h0","s2w1r0h1","s2w1r1h0","s2w1r1h1","s2w1r1h2","s2w1r2h0","s2w1r2h1","s2w1r2h2","s2w1r3h0","s2w1r3h1","s2w1r3h2","s2w1r3h3"],["s3r0c0","s3r0c1","s3r0c2","s3r0c3","s3r0c4","s3r1c0","s3r1c1","s3r1c3","s3r1c4","s3r2c0","s3r2c1","s3r2c2","s3r2c3","s3r2c4","s3r3c0","s3r3c1","s3r3c2","s3r3c3","s3r3c4","s3w-1r0h0","s3w-1r0h1","s3w-1r1h0","s3w-1r1h1","s3w-1r1h2","s3w-1r2h0","s3w-1r2h1","s3w-1r2h2","s3w-1r3h0","s3w-1r3h1","s3w-1r3h2","s3w-1r3h3","s3w1r0h0","s3w1r0h1","s3w1r1h0","s3w1r1h1","s3w1r1h2","s3w1r2h0","s3w1r2h1","s3w1r2h2","s3w1r3h0","s3w1r3h1","s3w1r3h2","s3w1r3h3"]],"tag":"謎の球","title":"まんなかの丸いもの","tone":"#295f57"},{"dodge":false,"goal":10,"guide":"丼を水平に取り出せばクリア。こぼしたら景品10個","key":"ramen","marquee":["RAMEN","HOT!"],"moves":8,"reserve":[["s1p0","s1p1","s1p2","s1p3","s1p4","s1p5"],["s2p0","s2p1","s2p2","s2p3","s2p4","s2p5"],["s3p0","s3p1","s3p2","s3p3","s3p4","s3p5"]],"stock":[["s1r0c0","s1r0c1","s1r0c2","s1r0c3","s1r0c4","s1r1c0","s1r1c1","s1r1c3","s1r1c4","s1r2c0","s1r2c1","s1r2c2","s1r2c3","s1r2c4","s1r3c0","s1r3c1","s1r3c2","s1r3c3","s1r3c4","s1w-1r0h0","s1w-1r0h1","s1w-1r1h0","s1w-1r1h1","s1w-1r1h2","s1w-1r2h0","s1w-1r2h1","s1w-1r2h2","s1w-1r3h0","s1w-1r3h1","s1w-1r3h2","s1w-1r3h3","s1w1r0h0","s1w1r0h1","s1w1r1h0","s1w1r1h1","s1w1r1h2","s1w1r2h0","s1w1r2h1","s1w1r2h2","s1w1r3h0","s1w1r3h1","s1w1r3h2","s1w1r3h3","s1p0","s1p1","s1p2","s1p3","s1p4","s1p5"],["s2r0c0","s2r0c1","s2r0c2","s2r0c3","s2r0c4","s2r1c0","s2r1c1","s2r1c3","s2r1c4","s2r2c0","s2r2c1","s2r2c2","s2r2c3","s2r2c4","s2r3c0","s2r3c1","s2r3c2","s2r3c3","s2r3c4","s2w-1r0h0","s2w-1r0h1","s2w-1r1h0","s2w-1r1h1","s2w-1r1h2","s2w-1r2h0","s2w-1r2h1","s2w-1r2h2","s2w-1r3h0","s2w-1r3h1","s2w-1r3h2","s2w-1r3h3","s2w1r0h0","s2w1r0h1","s2w1r1h0","s2w1r1h1","s2w1r1h2","s2w1r2h0","s2w1r2h1","s2w1r2h2","s2w1r3h0","s2w1r3h1","s2w1r3h2","s2w1r3h3","s2p0","s2p1","s2p2","s2p3","s2p4","s2p5"],["s3r0c0","s3r0c1","s3r0c2","s3r0c3","s3r0c4","s3r1c0","s3r1c1","s3r1c3","s3r1c4","s3r2c0","s3r2c1","s3r2c2","s3r2c3","s3r2c4","s3r3c0","s3r3c1","s3r3c2","s3r3c3","s3r3c4","s3w-1r0h0","s3w-1r0h1","s3w-1r1h0","s3w-1r1h1","s3w-1r1h2","s3w-1r2h0","s3w-1r2h1","s3w-1r2h2","s3w-1r3h0","s3w-1r3h1","s3w-1r3h2","s3w-1r3h3","s3w1r0h0","s3w1r0h1","s3w1r1h0","s3w1r1h1","s3w1r1h2","s3w1r2h0","s3w1r2h1","s3w1r2h2","s3w1r3h0","s3w1r3h1","s3w1r3h2","s3w1r3h3","s3p0","s3p1","s3p2","s3p3","s3p4","s3p5"]],"tag":"熱々の一杯","title":"うっかりラーメン","tone":"#a63e1c"},{"dodge":false,"goal":10,"guide":"ひっくり返せ","key":"table","marquee":["TEA","TIME"],"moves":8,"reserve":[[],[],[]],"stock":[[],[],[]],"tag":"ちいさな食卓","title":"ちゃぶ台返し","tone":"#8c3167"}]};
+  if(rules)showLobby();
+  else refreshCredits();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bootEngine,{once:true});
+  else bootEngine();
 })();
 </script>
 </body>
