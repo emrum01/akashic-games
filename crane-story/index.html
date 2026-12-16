@@ -200,7 +200,7 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
   let toast, fallback, saved = null, persistent = true, cargoMode = false;
   const arrows = new Set();
   const share = $('share-x');
-  const SHARE_TEXT = 'クレーンゲームが下手なので回して解決しました\n3面クリア！🕹️'; // No private link, account data or mutable game values.
+  const SHARE_TEXT = 'クレーンゲームが下手なので回して解決しました\n\n3面クリア！🕹️'; // No private link, account data or mutable game values.
   const prefs = matchMedia('(prefers-reduced-motion: reduce)');
   const integer = n => Number.isSafeInteger(n) && n >= 0;
   const vector = (v, size) => Array.isArray(v) && v.length===size && v.every(x=>Number.isFinite(x) && Math.abs(x)<1000);
@@ -341,9 +341,9 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
     share.hidden=!allowed;
     if(allowed) {
       const intent=new URL('https://x.com/intent/tweet');
-      intent.searchParams.set('text',SHARE_TEXT);
       const game=new URL('https://games.escape-safari.com/crane-story/');
-      if(location.origin===game.origin && location.pathname===game.pathname)intent.searchParams.set('url',game.href);
+      const isPublic=location.origin===game.origin && location.pathname===game.pathname;
+      intent.searchParams.set('text',isPublic?SHARE_TEXT+'\n\n'+game.href:SHARE_TEXT);
       share.href=intent.href;
     }
     else share.removeAttribute('href');
