@@ -146,12 +146,8 @@ body.attack #result .ticket {gap:3.5cqw;padding:5.2cqw 5cqw}
 body.attack #result-title {order:1}
 body.attack #comment {order:2;font-weight:bold}
 body.attack #result-score {order:3;font:700 17cqw/1 var(--font-body);letter-spacing:-.065em}
-body.attack #record {order:4;background:var(--yellow);font-size:4.2cqw;padding:.5cqw 3cqw;transform:rotate(-2deg)}
-body.attack #rounds {order:5;width:100%;display:grid;grid-template-columns:repeat(3,1fr);font:500 3.7cqw/1.5 var(--font-body);border-block:1px dashed #9b6353;padding:2cqw 0;margin:1cqw 0}
-body.attack #rounds div+div {border-left:1px solid #b88868}
-body.attack #rounds b {display:block;font-size:5.2cqw}
-body.attack #share-x {order:6;background:var(--ink);color:var(--cream);min-height:max(44px,13cqw)}
-body.attack #again {order:7;background:var(--red);color:white}
+body.attack #share-x {order:7;background:var(--ink);color:var(--cream);min-height:max(44px,13cqw)}
+body.attack #again {order:6;background:var(--red);color:white}
 body.attack #share-x:active {color:var(--ink)}
 @media (max-height:430px) and (orientation:landscape) {
   body.attack #result .ticket {gap:1.25cqw;padding:2cqw 3cqw}
@@ -192,7 +188,7 @@ body.attack #share-x:active {color:var(--ink)}
 #result.unlocked :is(#again,#share-x) {order:2}
 #confirm #menu-title,#result:not(.unlocked) #to-title {background:transparent;color:var(--ink);font-size:4cqw;text-decoration:underline;text-underline-offset:.7cqw}
 body.attack #to-title {order:8;min-height:40px}
-body.attack #standing {order:5;font:500 3.9cqw/1.3 var(--font-body);color:#604a51}
+body.attack #standing {order:4;font:500 3.9cqw/1.3 var(--font-body);color:#604a51}
 body.attack #standing.ranked {font-size:5cqw;font-weight:700;color:var(--red)}
 body.attack #result .ticket {gap:2.2cqw;padding-top:4cqw;padding-bottom:2cqw}
 
@@ -222,7 +218,6 @@ body.attack #result .ticket {gap:2.2cqw;padding-top:4cqw;padding-bottom:2cqw}
 :root:lang(ko) #title {font-size:4.25cqw}
 :root:lang(ko) #room #special {font-size:3.5cqw}
 :root:lang(ko) #voice {word-break:keep-all}
-#standing small {display:block;margin-top:1cqw;font-size:3.45cqw;color:#604a51}
 @media (max-height:430px) and (orientation:landscape){
   #language {font-size:9px;min-height:24px;max-width:37cqw}
   .select-mode {gap:2.5cqw}
@@ -233,15 +228,16 @@ body.attack #result .ticket {gap:2.2cqw;padding-top:4cqw;padding-bottom:2cqw}
 :root:is(:lang(en),:lang(ko)) #hands {font-size:3.65cqw;padding-inline:.4cqw;letter-spacing:-.02em}
 :root:lang(en) body:not(.attack) #score {font-size:3.7cqw;letter-spacing:0;padding-inline:.55cqw}
 
-body.attack #rank-panel {order:5;display:grid;justify-items:center;gap:1.5cqw;width:100%;padding-block:1.2cqw;color:var(--ink)}
-#rank-panel #rank-send {width:min(100%,24rem);min-height:44px;padding:.55em 1em;background:var(--cream);color:var(--ink);border:2px solid var(--ink);box-shadow:none;border-radius:.55rem;font:700 clamp(13px,3.6cqw,16px)/1.2 var(--font-body)}
-#rank-panel #rank-send:disabled {opacity:.55}
-#rank-notice,p.rank-meta {margin:0;width:100%;font:500 clamp(11px,3.05cqw,14px)/1.35 var(--font-body);color:#59444b;text-wrap:balance}
-#rank-notice details {margin-top:.3em}
-#rank-notice summary {cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
-#rank-panel #rank-delete,#rank-lobby-delete {min-height:44px;text-decoration:underline;text-underline-offset:.2em;background:transparent;border:none;box-shadow:none;color:#59444b;font:500 clamp(12px,3.1cqw,14px)/1.2 var(--font-body);padding:.45em;touch-action:manipulation}
-#rank-lobby-delete {z-index:2;position:absolute;top:3.5cqw;left:2.25cqw;max-width:45cqw;text-align:left}
-#rank-lobby-status {z-index:2;position:absolute;top:17cqw;left:2.25cqw;max-width:60cqw;pointer-events:none}
+#rank-settings {position:absolute;z-index:2;top:3.5cqw;left:2.5cqw;min-height:44px;padding:.3em .65em;background:transparent;box-shadow:none;border:none;color:var(--ink);text-decoration:underline;text-underline-offset:.2em;font:650 clamp(12px,3.35cqw,15px)/1.25 var(--font-body)}
+#rank-choice {position:absolute;inset:0;display:grid;place-items:center;z-index:7;background:#1608239c;overflow:auto;overscroll-behavior:contain}
+#rank-choice .ticket {width:min(88%,24rem);max-height:96%;overflow:auto;gap:max(9px,2.3cqw);padding:5cqw;font:500 clamp(13px,4cqw,16px)/1.4 var(--font-body)}
+#rank-choice h2 {font-size:clamp(20px,5.5cqw,25px)}
+#rank-choice button {min-height:44px;font-weight:700}
+#rank-choice #rank-accept {background:var(--red);color:#fff}
+#rank-choice :is(#rank-decline,#rank-close,#rank-remove,#rank-v1-remove) {background:transparent;color:var(--ink);box-shadow:none}
+#rank-choice details {font-size:.9em;text-align:left}
+#rank-choice summary {cursor:pointer;text-align:center;text-decoration:underline;text-underline-offset:.2em}
+#rank-choice #rank-message {color:#781426}
 #impact-speech {
   position:absolute; z-index:3; pointer-events:none; max-width:74%; padding:.26em .65em;
   border:2px solid var(--ink); border-radius:.78em; background:var(--cream); color:var(--ink);
@@ -270,8 +266,7 @@ body.attack #rank-panel {order:5;display:grid;justify-items:center;gap:1.5cqw;wi
     <div id="panel">
     <section id="lobby" role="dialog" aria-modal="true" aria-labelledby="game-name">
       <select id="language" aria-label="言語"></select>
-      <button type="button" id="rank-lobby-delete" hidden>送信済みの記録を消す</button>
-      <p id="rank-lobby-status" class="rank-meta" role="status" hidden></p>
+      <button type="button" id="rank-settings" hidden>順位設定</button>
       <div class="marquee">
         <svg viewBox="0 0 316 244" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
           <g class="prize">
@@ -296,6 +291,19 @@ body.attack #rank-panel {order:5;display:grid;justify-items:center;gap:1.5cqw;wi
         <button type="button" id="challenge" hidden>チャレンジモード<small>3手で何個落とせる？</small></button>
         <div id="loading"><span>筐体を準備中</span><progress id="progress" max="100"></progress></div>
       </div>
+      <div id="rank-choice" role="dialog" aria-modal="true" aria-labelledby="rank-title" aria-describedby="rank-intro" hidden>
+        <div class="ticket">
+          <h2 id="rank-title">ランキングに参加しますか？</h2>
+          <p id="rank-intro">自己ベストを自動送信し、削除するまで保存します。</p>
+          <button type="button" id="rank-accept">参加する</button>
+          <button type="button" id="rank-decline">参加せず遊ぶ</button>
+          <button type="button" id="rank-remove" hidden>参加をやめて記録を削除</button>
+          <button type="button" id="rank-close" hidden>閉じる</button>
+          <details id="rank-details" hidden><summary>記録の扱い</summary><p>保存するのはこのブラウザーのランダムIDと自己ベストだけ。参考順位です。削除後も復旧用バックアップに最長30日残る場合があります。</p></details>
+          <button type="button" id="rank-v1-remove" hidden>以前の記録を削除</button>
+          <p id="rank-message" role="status" hidden></p>
+        </div>
+      </div>
     </section>
     <header class="play-head">
       <button id="menu" type="button" disabled aria-label="この筐体をやり直す">やり直す</button>
@@ -316,16 +324,7 @@ body.attack #rank-panel {order:5;display:grid;justify-items:center;gap:1.5cqw;wi
         <p id="record"></p>
         <p id="draw-note" hidden>全6種からランダム</p>
         <p id="comment"></p>
-        <div id="rounds" aria-label="手ごとの獲得数" hidden></div>
-        <div id="rank-panel" hidden>
-          <p id="standing" role="status"></p>
-          <div id="rank-notice">
-            <p>この端末の自己ベストを初回送信から7日間保存します。送信は任意です。</p>
-            <details><summary>記録の扱い</summary><p>氏名は集めません。端末が申告した結果の参考順位です。公開集計からは7日で消え、サービスの復旧用バックアップには最長30日残る場合があります。</p></details>
-          </div>
-          <button type="button" id="rank-send" aria-describedby="rank-notice">送信して参考順位を見る</button>
-          <button type="button" id="rank-delete" hidden>送信済みの記録を消す</button>
-        </div>
+        <p id="standing" role="status" hidden></p>
         <button type="button" id="next">もう一度ランダムで遊ぶ</button>
         <a id="share-x" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="Xでシェア（別タブで投稿を作成）" hidden>Xでシェア</a>
         <button type="button" id="again">同じ筐体でもう一度</button>
@@ -354,7 +353,7 @@ body.attack #rank-panel {order:5;display:grid;justify-items:center;gap:1.5cqw;wi
 </main>
 <script defer src="./index.js"></script>
 <script>
-const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index-v57.pck":835536,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index-v58.pck":835552,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -396,7 +395,28 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
       if(!rest.length)numeric.push([row[0],prefix,suffix]);
     }
   }
-  for (const line of 'この端末の自己ベストを初回送信から7日間保存します。送信は任意です。|This browser’s best score is kept for 7 days after the first submission. Submitting is optional.|首次提交后，保留此浏览器的最高纪录 7 天。你可以选择不提交。|首次送出後，保留此瀏覽器的最高紀錄 7 天。你可以選擇不送出。|첫 전송 후 이 브라우저의 최고 기록을 7일간 저장합니다. 전송은 선택 사항입니다.\n記録の扱い|About your score data|关于纪录数据|關於紀錄資料|기록 처리 안내\n氏名は集めません。端末が申告した結果の参考順位です。公開集計からは7日で消え、サービスの復旧用バックアップには最長30日残る場合があります。|No names are collected. Rankings are based on scores reported by browsers, not independently verified. Scores leave the public standings after 7 days and may remain in recovery backups for up to 30 days.|不收集姓名。排名基于浏览器提交的成绩，仅供参考。纪录 7 天后退出公开统计，可能在恢复备份中保留最多 30 天。|不收集姓名。排名依瀏覽器送出的成績，僅供參考。紀錄 7 天後自公開統計移除，可能於復原備份保留最多 30 天。|이름은 수집하지 않습니다. 참고 순위는 브라우저가 보낸 기록으로 산정합니다. 공개 집계에서는 7일 후 삭제되며 복구 백업에는 최대 30일간 남을 수 있습니다.\n送信して参考順位を見る|Submit and see my ranking|提交并查看参考排名|送出並查看參考排名|기록을 보내고 참고 순위 보기\n送信済みの記録を消す|Delete my submitted score|删除已提交的纪录|刪除已送出的紀錄|전송한 기록 삭제\n送信済みの記録を削除しました|Your submitted score was deleted|已删除提交的纪录|已刪除送出的紀錄|전송한 기록을 삭제했습니다\n記録を削除できませんでした|Couldn’t delete your score|无法删除纪录|無法刪除紀錄|기록을 삭제하지 못했습니다\n集計中|Collecting scores|统计中|統計中|집계 중\n参考：上位 %d%|Unofficial: top %d%|参考：前 %d%|參考：前 %d%|참고: 상위 %d%\nただいま混み合っています。少し待ってから試してください。|Ranking is busy. Please try again in a moment.|排名暂时繁忙，请稍后重试。|排名暫時忙碌，請稍後再試。|순위 집계 요청이 많습니다. 잠시 후 다시 시도해 주세요.'.split('\n')) {const row=line.split('|'); strings.set(row[0], row);}
+
+  for(const line of [
+    '順位設定|Ranking settings|排名设置|排名設定|순위 설정',
+    'ランキングに参加しますか？|Join the ranking?|参加排名吗？|參加排名嗎？|순위에 참여할까요?',
+    '自己ベストを自動送信し、削除するまで保存します。|Your best score is sent automatically and kept until you delete it.|最高纪录会自动发送，并保留到你删除为止。|最高紀錄會自動送出，直到你刪除為止。|최고 기록을 자동으로 보내며 삭제할 때까지 보관합니다.',
+    '参加する|Join|参加|參加|참여하기',
+    '参加せず遊ぶ|Play without ranking|不参加，继续玩|不參加，繼續玩|순위 없이 플레이',
+    '参加をやめて記録を削除|Leave and delete my score|退出并删除成绩|退出並刪除成績|참여를 그만두고 기록 삭제',
+    '以前の記録を削除|Delete previous score|删除旧成绩|刪除舊成績|이전 기록 삭제',
+    '保存するのはこのブラウザーのランダムIDと自己ベストだけ。参考順位です。削除後も復旧用バックアップに最長30日残る場合があります。|Only a random browser ID and your best score are stored. Rankings are unofficial. Recovery backups may retain deleted records for up to 30 days.|仅保存随机浏览器 ID 与最高纪录。排名仅供参考。删除后恢复备份中可能保留最多 30 天。|只保存隨機瀏覽器 ID 與最高紀錄。排名僅供參考。刪除後復原備份可能保留最多 30 天。|무작위 브라우저 ID와 최고 기록만 저장합니다. 순위는 참고용입니다. 삭제된 기록은 복구 백업에 최대 30일간 남을 수 있습니다.',
+    '上位 %d%|Top %d%|前 %d%|前 %d%|상위 %d%',
+    '自己ベスト：上位 %d%|Personal best: top %d%|最佳纪录：前 %d%|最佳紀錄：前 %d%|최고 기록: 상위 %d%',
+    '順位の設定を保存できませんでした|Could not save your ranking settings|无法保存排名设置|無法儲存排名設定|순위 설정을 저장하지 못했어요',
+    '順位を取得できませんでした|Couldn’t load your rank|无法取得排名|無法取得排名|순위를 가져오지 못했어요',
+    '送信済みの記録を削除しました|Your score was deleted|已删除你的成绩|已刪除你的成績|기록을 삭제했어요',
+    '記録を削除できませんでした|Couldn’t delete your score|无法删除成绩|無法刪除成績|기록을 삭제하지 못했어요',
+    '記録の扱い|About your score data|关于纪录数据|關於紀錄資料|기록 처리 안내',
+    '閉じる|Close|关闭|關閉|닫기',
+  ]) {
+    const row=line.split('|');
+    strings.set(row[0],row);
+  }
   for (const row of [
     ['いてっ！','Ow!','哎哟！','哎唷！','아야!'],
     ['行儀が悪いぞ！','Where are your manners?!','太没规矩了！','太沒規矩了！','버릇없이!'],
@@ -666,6 +686,7 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
       record.stage?t('つづきからあそぶ'):t('ゲームスタート');
     $('ordinary').hidden=false;
     $('challenge').hidden=!unlocked;
+    $('rank-settings').hidden=!unlocked;
     $('loading').hidden=true;
     $('lobby').hidden=false;
     $('lobby').setAttribute('aria-busy','false');
@@ -694,8 +715,11 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
     $('confirm-title').textContent=attack?t('3手をやり直す？'):t('この筐体をやり直す？');
     $('reset-help').textContent=attack?t('自己ベストは残ります。'):t('同じ筐体で最初からやり直します。');
     $('restart-all').hidden=attack;
-    $('rounds').hidden=!attack;
-    $('rank-panel').hidden=true;
+    $('record').hidden=$('comment').hidden=attack;
+    $('standing').hidden=true;
+    attackBrowser=attack?rankBrowser():null;
+    if(attack)share.before($('again'));
+    else $('again').before(share);
     $('draw-note').hidden=true;
     $('share-x').textContent=attack?t('Xで記録をシェア'):t('Xでシェア');
     $('hands').classList.remove('last');
@@ -721,113 +745,134 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
     $('lobby').setAttribute('aria-busy','true');
     action('title');
   }
-  // Only the explicit result button can create a session or send a score.
-  // The server checks session/ticket uniqueness but cannot re-score Godot.
   const RANK_API='/crane-story/api/rank/';
-  const RANK_HINT='akashic.crane-rank.was-sent.v1';
-  const KEEP_MS=7*24*60*60*1000;
-  let rankRound=null,rankBusy=false,rankHint=0;
-  try {rankHint=Number(localStorage.getItem(RANK_HINT))||0;} catch {}
-  function refreshRankButtons() {
-    const known=rankHint>Date.now();
-    $('rank-lobby-delete').hidden=$('rank-delete').hidden=!known;
-    $('rank-lobby-delete').disabled=$('rank-delete').disabled=rankBusy;
-    $('rank-send').disabled=rankBusy;
+  const RANK_PREF='akashic.crane-rank.opt-in.v2';
+  const LEGACY_RANK='akashic.crane-rank.was-sent.v1';
+  const CONSENT='browser-best-v2';
+  const browserId=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  let attackBrowser=null, rankOrigin=null, rankMode='', rankSaving=false, rankTabSkip=false, lastRankAttempt=-1;
+  function rankPreference() {
+    if(rankTabSkip)return 'off';
+    try {return localStorage.getItem(RANK_PREF)||'';} catch {return '';}
   }
-  function rememberRankSent() {
-    if(rankHint>Date.now())return;
-    rankHint=Date.now()+KEEP_MS;
-    try {localStorage.setItem(RANK_HINT,String(rankHint));} catch {}
+  function rankBrowser() {
+    const value=rankPreference();
+    return browserId.test(value)?value:null;
   }
-  function freshRank(round) {
-    return rankRound===round&&round.generation===generation&&attack&&!$('result').hidden;
+  function rememberRank(value) {
+    try {localStorage.setItem(RANK_PREF,value);rankTabSkip=false;return true;} catch {return false;}
   }
-  function offerRanking(score) {
-    const row=$('standing');
-    rankRound={score,generation,complete:false};
-    row.textContent='';
-    row.classList.remove('ranked');
-    $('rank-send').hidden=false;
-    $('rank-panel').hidden=false;
-    refreshRankButtons();
+  function legacyRankKnown() {
+    try {return Number(localStorage.getItem(LEGACY_RANK))>Date.now();} catch {return false;}
   }
-  async function rankPost(route, rest={}) {
-    const response=await fetch(RANK_API+route,{method:'POST',credentials:'same-origin',cache:'no-store',
+  function rankNotice(label) {
+    const msg=$('rank-message');
+    msg.hidden=!label;
+    msg.textContent=label?t(label):'';
+  }
+  function renderRankChoice() {
+    const chosen=rankPreference();
+    const enrolled=browserId.test(chosen) || (chosen.startsWith('remove:') && browserId.test(chosen.slice(7)));
+    const choosing=rankMode==='start';
+    $('rank-title').textContent=t(choosing?'ランキングに参加しますか？':'順位設定');
+    $('rank-accept').hidden=enrolled;
+    $('rank-accept').disabled=rankSaving;
+    $('rank-decline').hidden=!choosing;
+    $('rank-remove').hidden=!enrolled||choosing;
+    $('rank-remove').disabled=rankSaving;
+    $('rank-close').hidden=choosing;
+    $('rank-details').hidden=choosing;
+    $('rank-v1-remove').hidden=choosing||!legacyRankKnown();
+    $('rank-v1-remove').disabled=rankSaving;
+  }
+  function openRankChoice(mode, trigger) {
+    if(switching || loaded || fatal || $('lobby').hidden || !$('rank-choice').hidden)return;
+    rankMode=mode; rankOrigin=trigger;
+    rankNotice('');
+    $('rank-details').open=false;
+    renderRankChoice();
+    for(const el of $('lobby').children) if(el.id!=='rank-choice')el.inert=true;
+    $('rank-choice').hidden=false;
+    $(mode==='start'?'rank-decline':'rank-close').focus({preventScroll:true});
+  }
+  function closeRankChoice(restore=true) {
+    $('rank-choice').hidden=true;
+    for(const el of $('lobby').children)el.inert=false;
+    if(restore)rankOrigin?.focus({preventScroll:true});
+  }
+  function enterChallenge() {
+    if(rankPreference())return startMode(true);
+    openRankChoice('start',$('challenge'));
+  }
+  async function rankPost(route, rest, legacy=false) {
+    const response=await fetch(RANK_API+(legacy?'':'v2/')+route,{method:'POST',
+      credentials:legacy?'same-origin':'omit',cache:'no-store',
       headers:{'content-type':'application/json'},redirect:'error',
       body:JSON.stringify({challenge:CHALLENGE_ID,...rest}),signal:AbortSignal.timeout(4000)});
-    if(!response.ok)throw Object.assign(new Error('ranking unavailable'),{status:response.status});
+    if(!response.ok)throw new Error('ranking unavailable');
     return response.json();
   }
-  async function submitRank() {
-    const round=rankRound;
-    if(!round || !freshRank(round) || round.complete || rankBusy)return;
-    rankBusy=true;
-    refreshRankButtons();
+  async function rankResult(score) {
+    const browser=attackBrowser, played=generation;
+    if(lastRankAttempt===played)return;
+    lastRankAttempt=played;
     const row=$('standing');
+    row.hidden=true;
+    row.textContent='';
     row.classList.remove('ranked');
-    row.textContent=t('順位を確認中…');
+    const current=()=>attack && generation===played && !$('result').hidden && browser===rankBrowser();
+    if(!browser||!current())return;
+    const proof={consent:CONSENT,browser};
     try {
-      const {challenge,ticket}=round.lease ??= await rankPost('start');
+      const {challenge,ticket}=await rankPost('start',proof);
+      if(!current())return;
       if(challenge!==CHALLENGE_ID || typeof ticket!=='string' || !/^[0-9a-f-]{36}\.[0-9a-f]{64}$/.test(ticket))throw new Error();
-      const entry=await rankPost('finish',{ticket,score:round.score,moves:3});
-      const {challenge:id,basis,score:echo,best:record,total,rank,percentile}=entry;
-      if(id!==CHALLENGE_ID || basis!=='client-report' || echo!==round.score || !integer(record) ||
-         record<round.score || record>111 || !integer(total) || total<1)throw new Error();
-      if(total<20) {
-        if(rank!==null || percentile!==null)throw new Error();
-      } else if(!integer(rank) || rank<1 || rank>total || !integer(percentile) ||
-          percentile!==Math.ceil(100*rank/total))throw new Error();
-      rememberRankSent();
-      round.complete=true;
-      if(!freshRank(round))return;
-      $('rank-send').hidden=true;
-      if(total<20) row.textContent=t('集計中');
-      else {
-        row.classList.add('ranked');
-        row.textContent=t('参考：上位 %d%',percentile);
-        const note=document.createElement('small');
-        note.textContent=t('自己ベスト %d個',record);
-        row.append(note);
-      }
-    } catch (error) {
-      // On a failed response, keep the current signed lease for a deliberate
-      // retry. The server never counts it again after a successful report.
-      if(freshRank(round))row.textContent=t(error.status===429
-        ? 'ただいま混み合っています。少し待ってから試してください。'
-        : '順位を取得できませんでした');
-    } finally {
-      rankBusy=false;
-      refreshRankButtons();
-    }
-  }
-  async function deleteRank(event) {
-    if(rankBusy || rankHint<=Date.now())return;
-    const row=event.currentTarget===$('rank-lobby-delete')?$('rank-lobby-status'):$('standing');
-    rankBusy=true;
-    refreshRankButtons();
-    row.hidden=false;
-    row.classList.remove('ranked');
-    try {
-      if((await rankPost('forget')).deleted!==true)throw new Error();
-      rankHint=0;
-      try {localStorage.removeItem(RANK_HINT);} catch {}
-      if(rankRound) {
-        rankRound.lease=null;
-        rankRound.complete=false;
-      }
-      $('rank-send').hidden=false;
-      row.textContent=t('送信済みの記録を削除しました');
+      const entry=await rankPost('finish',{...proof,ticket,score,moves:3});
+      if(!current())return;
+      if(entry.challenge!==CHALLENGE_ID || entry.score!==score || !integer(entry.best) ||
+         entry.best<score || entry.best>111 || !integer(entry.percentile) || entry.percentile<1 || entry.percentile>100)throw new Error();
+      row.textContent=t(entry.best===score?'上位 %d%':'自己ベスト：上位 %d%',entry.percentile);
+      row.classList.add('ranked');
+      row.hidden=false;
     } catch {
-      row.textContent=t('記録を削除できませんでした');
-    } finally {
-      rankBusy=false;
-      refreshRankButtons();
+      if(current()) {
+        row.textContent=t('順位を取得できませんでした');
+        row.hidden=false;
+      }
     }
   }
-  $('rank-send').addEventListener('click',submitRank);
-  $('rank-delete').addEventListener('click',deleteRank);
-  $('rank-lobby-delete').addEventListener('click',deleteRank);
-  refreshRankButtons();
+  async function removeRank(legacy=false) {
+    if(rankSaving)return;
+    const current=rankPreference();
+    const browser=current.startsWith('remove:')?current.slice(7):current;
+    if(!legacy && (!browserId.test(browser) || !rememberRank('remove:'+browser)))return;
+    rankSaving=true;
+    renderRankChoice();
+    rankNotice('');
+    try {
+      const result=legacy?await rankPost('forget',{},true):
+        await rankPost('forget',{consent:CONSENT,browser});
+      if(result.deleted!==true)throw new Error();
+      if(legacy) {try {localStorage.removeItem(LEGACY_RANK);} catch {}}
+      else if(rankPreference()==='remove:'+browser)rememberRank('off');
+      rankNotice('送信済みの記録を削除しました');
+    } catch {rankNotice('記録を削除できませんでした');}
+    finally {rankSaving=false;renderRankChoice();}
+  }
+  $('rank-settings').addEventListener('click',()=>openRankChoice('settings',$('rank-settings')));
+  $('rank-close').addEventListener('click',()=>closeRankChoice());
+  $('rank-accept').addEventListener('click',()=>{
+    if(!rememberRank(crypto.randomUUID()))return rankNotice('順位の設定を保存できませんでした');
+    const starting=rankMode==='start';
+    closeRankChoice(!starting);
+    if(starting)startMode(true);
+  });
+  $('rank-decline').addEventListener('click',()=>{
+    if(!rememberRank('off'))rankTabSkip=true;
+    closeRankChoice(false); startMode(true);
+  });
+  $('rank-remove').addEventListener('click',()=>removeRank(false));
+  $('rank-v1-remove').addEventListener('click',()=>removeRank(true));
   function finishAttack(used,score) {
       if(used!==3 || lastUsed!==3 || score!==lastHits || !Number.isSafeInteger(score) ||
          score<0 || score>111 || drops.some(x=>x<0) || score!==drops.reduce((a,b)=>a+b,0))return;
@@ -849,21 +894,12 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
       $('again').textContent=t('もう一度挑戦');
       $('result-title').textContent=t('3手チャレンジ');
       $('result-score').textContent=t('%d個',score);
-      $('record').textContent=isRecord?t('自己ベスト更新！'):t('自己ベスト %d個',best);
-      $('comment').textContent=t('3手で落とした景品');
-      $('rounds').replaceChildren(...drops.map((value,i)=>{
-        const el=document.createElement('div');
-        const n=document.createElement('b');
-        n.textContent=t('%d個',value);
-        el.append(t('%d手目',i+1),n);
-        return el;
-      }));
       const intent=new URL('https://x.com/intent/tweet');
       intent.searchParams.set('text',[t(TITLE),t('3手チャレンジで景品を%d個落としました！🕹️',score),GAME,POST].join('\n\n'));
       share.href=intent.href;
       share.hidden=false;
       $('result').hidden=false;
-      offerRanking(score);
+      rankResult(score);
       $('again').focus({preventScroll:true});
   }
   // These asset-only packs are mounted into the current in-memory game.
@@ -1197,14 +1233,15 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
   document.addEventListener('keydown', e=>{
     if(e.code==='Escape') {
       e.preventDefault();
-      if(!$('confirm').hidden)stay();
+      if(!$('rank-choice').hidden)closeRankChoice();
+      else if(!$('confirm').hidden)stay();
       else releaseAll('escape');
       return;
     }
-    const dialog=['confirm','result','wait','lobby'].map($).find(el=>!el.hidden);
+    const dialog=['rank-choice','confirm','result','wait','lobby'].map($).find(el=>!el.hidden);
     if(e.repeat && ['Space','Enter'].includes(e.code)) {e.preventDefault();return;}
     if(dialog && e.code==='Tab') {
-      const items=[...dialog.querySelectorAll('button:not([hidden]),a[href]:not([hidden]),select:not([hidden])')];
+      const items=[...dialog.querySelectorAll('button:not([hidden]),a[href]:not([hidden]),select:not([hidden]),details:not([hidden])>summary')];
       if(!items.length) return;
       const active=items.indexOf(document.activeElement);
       e.preventDefault();
@@ -1260,7 +1297,7 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
   }
   new ResizeObserver(resize).observe(canvas);
   $('ordinary').addEventListener('click',()=>startMode(false));
-  $('challenge').addEventListener('click',()=>startMode(true));
+  $('challenge').addEventListener('click',enterChallenge);
   $('menu-title').addEventListener('click',backToTitle);
   $('to-title').addEventListener('click',backToTitle);
   $('retry').addEventListener('click',()=>location.reload());
