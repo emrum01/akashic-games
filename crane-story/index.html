@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preload" href="./index.wasm" as="fetch" crossorigin fetchpriority="high">
-<link rel="preload" href="index-v55.pck" as="fetch" crossorigin>
+<link rel="preload" href="index-v56.pck" as="fetch" crossorigin>
 <link rel="preload" href="./index.js" as="script">
 <title>クレーンゲームが下手なので回して解決しました</title>
 <link rel="canonical" href="https://games.escape-safari.com/crane-story/">
-<meta name="description" content="超回転のクレーンで景品をまとめ取り。3面をクリアしたら、3手で何個の景品を落とせるか挑戦しよう。">
+<meta name="description" content="全6種からランダムに登場するクレーンを1台クリアして、3手チャレンジに挑戦。">
 <meta property="og:title" content="クレーンゲームが下手なので回して解決しました">
-<meta property="og:description" content="超回転で景品をまとめ取り。3面クリアで3手チャレンジ！">
+<meta property="og:description" content="全6種からランダム。1台クリアで3手チャレンジ！">
 <meta property="og:url" content="https://games.escape-safari.com/crane-story/">
 <meta property="og:type" content="website">
 <style>
 * {box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root {--ink:#23142a; --cream:#fff1d9; --red:#cd0c2b; --yellow:#ffda28; --font-display:DotGothic16,monospace; --font-body:Arimo,sans-serif}
 body {background:var(--ink)}
-@font-face {font-family:DotGothic16; src:url("title.woff") format("woff"); font-display:swap}
+@font-face {font-family:DotGothic16; src:url("title-v56.woff") format("woff"); font-display:swap}
 @font-face {font-family:DotGothic16; src:url("./fonts/dotgothic16-latin-400-normal.woff2") format("woff2"); unicode-range:U+0000-00FF; font-display:swap}
 @font-face {font-family:Arimo; src:url("./fonts/arimo-latin-400-normal.woff2") format("woff2"); font-display:swap}
 @font-face {font-family:Arimo; src:url("./fonts/arimo-latin-700-normal.woff2") format("woff2"); font-weight:700; font-display:swap}
@@ -184,6 +184,8 @@ body.attack #share-x:active {color:var(--ink)}
 #loading {display:grid;gap:3cqw;width:62%;font-size:5.1cqw;justify-items:center}
 #progress {accent-color:var(--yellow)}
 #result .ticket,#confirm .ticket {max-height:96%;overflow:auto;overscroll-behavior:contain}
+#draw-note {justify-self:stretch;font:700 clamp(15px,5.1cqw,21px)/1.25 var(--font-body);color:var(--cream);background:var(--red);padding:.5em .4em;letter-spacing:.025em;text-wrap:balance}
+#result.unlocked .ticket {gap:2.2cqw;padding-top:4.5cqw}
 #result.unlocked #comment {font-size:3.97cqw;letter-spacing:-.045em;max-width:none;font-weight:700;margin:.5cqw -2cqw;background:var(--yellow);padding:1.25cqw 2cqw}
 #result.unlocked #to-title {order:0;color:white;background:var(--red)}
 #result.unlocked #next {order:1;color:var(--cream);background:var(--ink)}
@@ -269,7 +271,7 @@ body.attack #result .ticket {gap:2.2cqw;padding-top:4cqw;padding-bottom:2cqw}
       </div>
     </section>
     <header class="play-head">
-      <button id="menu" type="button" disabled aria-label="この面をやり直す">やり直す</button>
+      <button id="menu" type="button" disabled aria-label="この筐体をやり直す">やり直す</button>
       <div id="machine-name"><small id="round"></small><b id="title"></b></div>
       <button id="audio" type="button" aria-label="効果音" aria-pressed="false">音 ×</button>
     </header>
@@ -285,19 +287,20 @@ body.attack #result .ticket {gap:2.2cqw;padding-top:4cqw;padding-bottom:2cqw}
         <span id="result-title"></span>
         <h2 id="result-score"></h2>
         <p id="record"></p>
+        <p id="draw-note" hidden>全6種からランダム</p>
         <p id="comment"></p>
         <div id="rounds" aria-label="手ごとの獲得数" hidden></div>
         <p id="standing" role="status" hidden></p>
-        <button type="button" id="next">次の面へ</button>
+        <button type="button" id="next">もう一度ランダムで遊ぶ</button>
         <a id="share-x" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="Xでシェア（別タブで投稿を作成）" hidden>Xでシェア</a>
-        <button type="button" id="again">この面でもう一度</button>
+        <button type="button" id="again">同じ筐体でもう一度</button>
         <button type="button" id="to-title">タイトルへ</button>
       </div>
     </div>
     <div id="confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
       <div class="ticket">
-        <h2 id="confirm-title">この面をやり直す？</h2>
-        <p id="reset-help">この面の記録だけがリセットされます。</p>
+        <h2 id="confirm-title">この筐体をやり直す？</h2>
+        <p id="reset-help">同じ筐体で最初からやり直します。</p>
         <button type="button" id="back">続ける</button>
         <button type="button" id="reset">やり直す</button>
         <button type="button" id="menu-title">タイトルへ</button>
@@ -316,7 +319,7 @@ body.attack #result .ticket {gap:2.2cqw;padding-top:4cqw;padding-bottom:2cqw}
 </main>
 <script defer src="./index.js"></script>
 <script>
-const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index-v55.pck":834976,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index-v56.pck":834736,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -349,7 +352,7 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
     ['인형 뽑기를','못해서 집게를','돌려',' 봤어요']
   ];
   const strings=new Map(), numeric=[];
-  for(const line of "クレーンゲームが下手なので回して解決しました|I’m bad at claw machines, so I made the claw spin|我不擅长抓娃娃，干脆让爪子转起来了|我不擅長夾娃娃，乾脆讓爪子轉起來了|인형 뽑기를 못해서 집게를 돌려 봤어요\n超回転のクレーンで景品をまとめ取り。3面をクリアしたら、3手で何個の景品を落とせるか挑戦しよう。|Spin the claw and knock prizes into the chute. Clear all three stages to unlock a three-move challenge.|让爪子高速旋转，一次卷走更多奖品。通关三关后，试试三次能拿多少奖品！|讓爪子高速旋轉，一次捲走更多獎品。闖完三關後，試試三次能拿多少獎品！|집게를 돌려 경품을 한꺼번에 떨어뜨리세요. 세 스테이지를 깨면 세 번 만에 몇 개를 얻을지 도전할 수 있어요.\n超回転で景品をまとめ取り。3面クリアで3手チャレンジ！|Spin to win. Beat all three stages to unlock the three-move challenge!|旋转爪子，一次卷走更多奖品。通关三关，解锁三次挑战！|旋轉爪子，一次捲走更多獎品。闖完三關，解鎖三次挑戰！|집게를 돌려 경품을 싹쓸이! 세 스테이지를 깨고 3회 챌린지에 도전하세요.\n自動|Auto|自动|自動|자동\n言語|Language|语言|語言|언어\nWebGL 2 が必要です。|This game needs WebGL 2.|本游戏需要 WebGL 2。|本遊戲需要 WebGL 2。|WebGL 2가 필요합니다.\n左右にスワイプして見回す|Swipe left or right to look around|左右滑动查看四周|左右滑動查看四周|좌우로 밀어 둘러보세요\n全方向レバー。矢印キーでも移動|Joystick. You can also use the arrow keys.|摇杆。也可用方向键移动。|搖桿。也可用方向鍵移動。|조이스틱. 방향키로도 이동할 수 있어요.\n長押しで超回転|Hold for a power spin|长按启动超旋转|長按啟動超旋轉|길게 눌러 초회전\n手ごとの獲得数|Prizes per move|每次获得的奖品|每次獲得的獎品|시도별 획득 수\nXでシェア（別タブで投稿を作成）|Share on X (opens a draft in a new tab)|在 X 分享（在新标签页起草帖子）|在 X 分享（在新分頁撰寫貼文）|X에 공유하기(새 탭에서 게시물 작성)\nスタート|Start|开始|開始|시작\n通常モードであそぶ|Play regular mode|普通模式|一般模式|일반 모드\n第%d面からつづける|Resume stage %d|继续第 %d 关|繼續第 %d 關|%d스테이지 이어하기\nゲームスタート|Start game|开始游戏|開始遊戲|게임 시작\nチャレンジモード|Challenge mode|挑战模式|挑戰模式|챌린지 모드\n3手で何個落とせる？|How many in three moves?|三次能打下多少个？|三次能打下幾個？|세 번에 몇 개를 떨어뜨릴 수 있을까요?\n筐体を準備中|Setting up the machine…|正在准备机器…|正在準備機台…|기계를 준비 중이에요…\n3手をやり直す|Restart the challenge|重试三次挑战|重玩三次挑戰|챌린지 다시 시작\nこの面をやり直す|Restart this stage|重玩本关|重玩本關|이 스테이지 다시 시작\n3手をやり直す？|Restart the challenge?|重新挑战三次？|重玩三次挑戰？|챌린지를 다시 시작할까요?\nこの面をやり直す？|Restart this stage?|重新开始本关？|重新開始本關？|이 스테이지를 다시 시작할까요?\n自己ベストは残ります。|Your personal best will be kept.|个人最佳纪录会保留。|個人最佳紀錄會保留。|최고 기록은 유지돼요.\nこの面の記録だけがリセットされます。|Only this stage will reset.|只重置本关进度。|只重設本關進度。|이 스테이지의 기록만 초기화돼요.\nXで記録をシェア|Share score on X|在 X 分享成绩|在 X 分享成績|X에 기록 공유\nXでシェア|Share on X|在 X 分享|在 X 分享|X에 공유\n順位は未集計|No ranking yet|暂无排名|暫無排名|아직 순위가 없어요\n順位を確認中…|Checking rank…|正在查询排名…|正在查詢排名…|순위 확인 중…\n順位を集計中（%d件）|Gathering scores (%d)|统计中（%d 条）|統計中（%d 筆）|순위 집계 중 (%d건)\n自己ベスト %d個 ・ 上位 %d%（%d件）|Best: %d · Top %d% (%d scores)|个人最佳 %d 个 · 前 %d%（%d 条）|個人最佳 %d 個 · 前 %d%（%d 筆）|최고 %d개 · 상위 %d% (%d건)\n順位を取得できませんでした|Couldn't load your rank|未能获取排名|無法取得排名|순위를 불러오지 못했어요\n自己ベスト %d個|Best: %d|个人最佳 %d 个|個人最佳 %d 個|최고 %d개\nもう一度挑戦|Try again|再来一次|再玩一次|다시 도전\n3手チャレンジ|3-Move Challenge|三次挑战|三次挑戰|3회 챌린지\n%d個|%d|%d 个|%d 個|%d개\n自己ベスト更新！|New personal best!|刷新个人纪录！|刷新個人紀錄！|최고 기록 경신!\n3手で落とした景品|Prizes won in three moves|三次打下的奖品|三次打下的獎品|세 번에 떨어뜨린 경품\n%d手目|Move %d|第 %d 次|第 %d 次|%d번째\n3手チャレンジで景品を%d個落としました！🕹️|I knocked %d prizes into the chute in just 3 moves! 🕹️|三次挑战，我打下了 %d 个奖品！🕹️|三次挑戰，我打下了 %d 個獎品！🕹️|3회 챌린지에서 경품 %d개를 떨어뜨렸어요! 🕹️\n3面クリア！🕹️|I cleared all 3 stages! 🕹️|我通关了全部三关！🕹️|我闖過了全部三關！🕹️|세 스테이지 모두 클리어! 🕹️\n保存を読み取れず、この画面だけで遊べます|Can't read the save. Progress stays in this tab only.|无法读取存档，进度只保留在本页。|無法讀取存檔，進度只保留在本頁。|기록을 읽지 못해요. 이 탭에서만 저장돼요.\n記録を確認できませんでした。前の手から読み直してください。|We couldn't verify your save. Reload to return to your previous move.|无法确认存档。请重新加载，回到上一步。|無法確認存檔。請重新載入，回到上一步。|저장 기록을 확인할 수 없어요. 다시 로드해 이전 차례로 돌아가세요.\n別の画面で記録が進みました。読み直すと続きから遊べます。|Your game progressed in another tab. Reload to continue.|另一页面已有新进度。请重新加载以继续。|另一分頁已有新進度。請重新載入以繼續。|다른 탭에 새 기록이 있어요. 다시 로드하면 이어서 할 수 있어요.\nSCORE ATTACK|SCORE ATTACK|得分挑战|得分挑戰|점수 도전\n第 %d 面 / 全 %d 面|Stage %d / %d|第 %d 关 / 共 %d 关|第 %d 關 / 共 %d 關|%d / %d 스테이지\n残り%d手|%d moves left|剩余 %d 次|剩餘 %d 次|남은 횟수 %d\n合計 %d個|Total: %d|共 %d 个|共 %d 個|합계 %d개\n手数制限なし|Unlimited|不限次数|不限次數|무제한\n景品 %d / %d|%d / %d prizes|奖品 %d / %d|獎品 %d / %d|경품 %d / %d\n達成済|Done|已完成|已完成|완료\nミッション|Mission|任务|任務|미션\nいま下ろせ！|Drop now!|现在下爪！|現在下爪！|지금 내려요!\n長押し|Hold|长按|長按|길게 누르기\n前のプレイの結果|Previous results|上次成绩|上次成績|이전 결과\n第 %d 面|Stage %d|第 %d 关|第 %d 關|%d스테이지\nこの面でもう一度|Play this stage again|再玩本关|再玩本關|이 스테이지 다시 하기\nこの面に再挑戦|Retry this stage|重试本关|重試本關|이 스테이지 재도전\n全3面クリア！|All stages clear!|三关全部通关！|三關全部通關！|모두 클리어!\n%d面クリア！|Stage %d clear!|第 %d 关通关！|第 %d 關過關！|%d스테이지 클리어!\nもう一度！|Try again!|再来一次！|再來一次！|다시 해 봐요!\nあと %d 個！|%d more to go!|还差 %d 个！|還差 %d 個！|%d개만 더!\n猫を無事保護|Cat rescued|猫咪获救|貓咪獲救|고양이 구조 성공\nちゃぶ台返し成功|Table flipped|掀桌成功|翻桌成功|밥상 뒤집기 성공\nラーメンを水平に回収|No noodles spilled|拉面没洒|拉麵沒灑|라멘을 쏟지 않았어요\n景品 %d個|%d prizes|奖品 %d 个|獎品 %d 個|경품 %d개\nミッション %d面|%d missions|任务 %d 关|任務 %d 關|미션 %d개\n次は6種類から、また別の3面。|Get a new set of three stages.|从六种关卡中再抽三关。|從六種關卡中再抽三關。|여섯 종류 중 새로운 세 스테이지에 도전하세요.\n次の筐体へ！|On to the next machine!|去下一台！|前往下一台！|다음 기계로!\n新しい順番であそぶ|Play a new set|换个顺序再玩|換個順序再玩|새 순서로 시작\n次の面へ|Next stage|下一关|下一關|다음 스테이지\nチャレンジモードが開放されました|Challenge mode unlocked!|挑战模式已解锁！|挑戰模式已解鎖！|챌린지 모드가 열렸어요!\nタイトルから3手チャレンジも遊べます|Play the 3-Move Challenge from the title screen.|可从标题画面进入三次挑战。|可從標題畫面進入三次挑戰。|시작 화면에서 3회 챌린지도 즐길 수 있어요.\nゲームを続けられません|Game interrupted|无法继续游戏|無法繼續遊戲|게임을 계속할 수 없어요\nゲームの読み込みに失敗しました。通信を確認して読み直してください。|Couldn't load the game. Check your connection and reload.|游戏加载失败。请检查网络并重新加载。|遊戲載入失敗。請檢查網路並重新載入。|게임을 불러오지 못했어요. 연결을 확인하고 다시 로드하세요.\n3D表示には WebGL 2 が必要です。グラフィックの高速化を有効にするか、対応ブラウザーで開いてください。|This game needs WebGL 2. Turn on hardware acceleration or try another browser.|3D 显示需要 WebGL 2。请启用硬件加速或换用支持的浏览器。|3D 顯示需要 WebGL 2。請啟用硬體加速或改用支援的瀏覽器。|3D 화면에 WebGL 2가 필요해요. 하드웨어 가속을 켜거나 지원하는 브라우저에서 열어 주세요.\n3Dデータを読み込めませんでした。通信とブラウザーの設定を確認してください。|Couldn't load the 3D data. Check your connection and browser settings.|无法加载 3D 数据。请检查网络和浏览器设置。|無法載入 3D 資料。請檢查網路和瀏覽器設定。|3D 데이터를 불러오지 못했어요. 연결과 브라우저 설정을 확인하세요.\n3D表示が中断されました。読み直して再開してください。|The 3D view stopped. Reload to resume.|3D 显示中断。请重新加载以继续。|3D 顯示中斷。請重新載入以繼續。|3D 화면이 중단됐어요. 다시 로드해 주세요.\nこの画面を閉じるまでの保存です|Saved only until you close this tab|进度只保留到本页关闭|進度只保留到此分頁關閉|탭을 닫으면 기록이 사라져요\n素材クレジット|Credits|素材来源|素材來源|제작 정보\nゲーム内で配置とモーションを調整|Layout and animation adapted for this game|已为本游戏调整布局与动画|已為本遊戲調整配置與動畫|게임에 맞게 배치 및 동작 조정\n音|SFX|音效|音效|소리\n効果音|Sound effects|音效|音效|효과음\n最初から（別の順番）|Restart with new stages|从头开始（新顺序）|從頭開始（新順序）|새 순서로 처음부터\nやり直す|Retry|重试|重試|다시 하기\n超回転|Spin|超旋转|超旋轉|초회전\nレバーで移動|Move with joystick|摇杆移动|搖桿移動|조이스틱으로 이동\nガラスをなぞって見回す|Swipe to look around|滑动查看四周|滑動查看四周|밀어서 둘러보기\nタイトルへ|Title screen|回到标题|回到標題|시작 화면\n続ける|Continue|继续|繼續|계속하기\n読み直す|Reload|重新加载|重新載入|다시 로드\n%d連鎖！|%d× combo!|%d 连击！|%d 連擊！|%d연쇄!\n口から手が！　景品を狙っている|A hand! It's after your prizes!|洞口伸出手了！它要抢奖品！|洞口伸出手了！它要搶獎品！|출구에서 손이! 경품을 노려요!\n盗品%d個！　手袋の真上で「おろす」|%d stolen! Drop above the glove.|被偷了 %d 个！对准手套下爪|被偷了 %d 個！對準手套下爪|%d개를 뺏겼어요! 장갑 위로 내려요\n取り出し口|PRIZES|取物口|取物口|출구\n逃げます|MOVING|会移动|會移動|이동 중\n店員|STAFF|店员|店員|직원\n救出成功|SAVED!|获救了|救援成功|구출 성공\n店員「口を直しますね！」|Staff: Let me fix that chute!|店员：我来修好出口！|店員：我來修好出口！|직원: 출구를 고쳐 드릴게요!\n店員「あっ」|Staff: Whoa!|店员：啊！|店員：啊！|직원: 앗!\n店員まで落ちた！|Even the staff fell in!|店员也掉下去了！|店員也掉下去了！|직원까지 떨어졌어요!\n筐体ごと回る|Tilt the machine|整台旋转|整台旋轉|기계째 회전\n回転ハンドル|Twist grip|旋转把手|旋轉把手|회전 손잡이\n赤いハンドルをつかめ。上の箱ごと回る！|Grab the red handle to tilt the box!|抓住红色把手，让上面的箱子转起来！|抓住紅色把手，讓上面的箱子轉起來！|빨간 손잡이를 잡으면 위 상자가 돌아가요!\nエビフライの中身|Inside the shrimp|炸虾里有什么|炸蝦裡有什麼|새우튀김 속\nファスナー|Zipper|拉链|拉鍊|지퍼\nエビフライの白いファスナーをつかめ！|Grab the white zipper on the shrimp!|抓住炸虾上的白色拉链！|抓住炸蝦上的白色拉鍊！|새우튀김의 흰 지퍼를 잡으세요!\n口を引っこ抜け|Pull out the chute|拔掉出口|拔掉出口|출구를 뽑아라\n逃げる口|Moving chute|移动出口|移動出口|움직이는 출구\n黄色いつまみを狙って「おろす」。爪が追いかける|Drop on the yellow knob. The claw follows.|对准黄色旋钮下爪，爪子会跟上|對準黃色旋鈕下爪，爪子會跟上|노란 손잡이에 내리면 집게가 따라가요\n板の下の昼寝|Under the floor|地板下的午睡|地板下的午睡|바닥 밑의 낮잠\n白い床|White floor|白色地板|白色地板|흰 바닥\n床下を調べよう|Look under the floor.|看看地板下面|看看地板下面|바닥 밑을 살펴보세요\nまんなかの丸いもの|What's that lump?|正中的圆球|正中央的圓球|가운데 둥근 건?\n謎の球|Mystery ball|神秘球体|神祕球體|수상한 공\n床の真ん中にある丸いものを、爪でつかんで引く|Grab the round thing in the middle and pull!|抓住地板正中的圆球，往上拉！|抓住地板正中央的圓球，往上拉！|바닥 한가운데 둥근 걸 잡아당겨요!\nうっかりラーメン|Don't spill it!|小心拉面|小心拉麵|라멘 조심!\n熱々の一杯|Piping hot|热腾腾的面|熱騰騰的麵|뜨거운 한 그릇\n丼を水平に取り出せばクリア。こぼしたら景品10個|Keep the bowl level. Spill it? Win 10 prizes.|平稳取出面碗。洒了就要拿到 10 个奖品|平穩取出麵碗。灑了就要拿到 10 個獎品|그릇을 수평으로 꺼내요. 쏟으면 경품 10개!\nちゃぶ台返し|Flip the table|掀桌子|翻桌子|밥상 뒤집기\nちいさな食卓|Tea table|小餐桌|小餐桌|작은 밥상\nひっくり返せ|Flip it over!|把它掀翻！|把它掀翻！|뒤집으세요!\n保護|Rescue|救援|救援|구조\n水平に取り出す|Keep level|平稳取出|平穩取出|수평으로 꺼내기\nまず店員をつかもう！　救出は手数外|Grab the staff first. It costs no move!|先救出店员！这次不计次数|先救出店員！這次不計次數|직원부터 잡으세요! 구조는 횟수 차감 없이!\n3手の結果を発表！|Time for your score!|三次挑战成绩揭晓！|三次挑戰成績揭曉！|3회 도전의 결과는?\n「超回転」を長押しして、おろそう！|Hold Spin, then tap Drop!|长按「超旋转」，再下爪！|長按「超旋轉」，再下爪！|초회전을 길게 누른 후 내려요!\nラスト１手！　山を崩してまとめ取り！|Last move! Topple the stack!|最后一次！推倒奖品堆！|最後一次！推倒獎品堆！|마지막 기회! 탑을 무너뜨려요!\nねらいを変えて、もうひと押し！|Aim again and give it a spin!|换个目标，再来一下！|換個目標，再來一下！|다시 조준해서 한 번 더!\nノルマ達成！|Goal reached!|目标达成！|目標達成！|목표 달성!\n猫のかごをつかみ、取り出し口へ運んで保護|Grab the cat's basket and carry it to the chute.|抓起猫篮，送到出口救出猫咪|抓起貓籃，送到出口救出貓咪|고양이 바구니를 집어 출구로 옮겨요\nつかむか、超回転でまとめ取り！|Grab one or spin to win a bunch!|抓一个，或用超旋转卷走一堆！|抓一個，或用超旋轉捲走一堆！|하나씩 집거나 초회전으로 싹쓸이!\nこぼしたので、景品を10個取ればクリア！|Spilled! Win 10 prizes to clear.|洒了！拿到 10 个奖品即可通关！|灑了！拿到 10 個獎品即可過關！|쏟았어요! 경품 10개면 클리어!\n口が左右に往復中。青い矢印の列へ先回り|The chute moves. Aim ahead at the blue arrows.|出口在左右移动。提前对准蓝色箭头那一列|出口在左右移動。提前對準藍色箭頭那一列|출구가 움직여요. 파란 화살표 줄을 먼저 노려요\nあと%d個！　奥の箱もつかめるよ|%d left! Try the boxes at the back.|还差 %d 个！后面的箱子也能抓|還差 %d 個！後面的箱子也能抓|%d개 남았어요! 뒤쪽 상자도 잡을 수 있어요\n手前の真ん中で「超回転」を長押し！|Aim front and center, then hold Spin!|瞄准前排中间，长按「超旋转」！|瞄準前排中間，長按「超旋轉」！|앞줄 가운데에서 초회전을 길게 눌러요!\n壁ぎわのタワーを超回転で倒そう！|Spin to topple the stacks by the walls!|用超旋转推倒靠墙的奖品堆！|用超旋轉推倒靠牆的獎品堆！|초회전으로 벽 쪽 탑을 무너뜨려요!\nおしい！ もう一度狙ってみよう|So close! Try aiming again.|差一点！再瞄准一次|差一點！再瞄準一次|아깝네요! 다시 조준해 봐요\n空振り。緑の照準を景品の真上へ|Missed! Put the green target over a prize.|没抓到。把绿色准星对准奖品|沒抓到。把綠色準星對準獎品|놓쳤어요. 녹색 조준점을 경품 위에 맞춰요\n口「お先に！」|Chute: See you later!|出口：先走一步！|出口：先走一步！|출구: 먼저 갈게요!\nおしい！　手前に戻ります|So close! Back to the front.|差一点！回到前方|差一點！回到前方|아깝네요! 앞쪽으로 돌아가요\nつかんだ！　筐体に注目|Got it! Watch the machine!|抓到了！看好机器！|抓到了！看好機台！|잡았어요! 기계를 보세요!\nつかんだ！|Got it!|抓到了！|抓到了！|잡았어요!\nおろす|Drop|下爪|下爪|내리기\n下降中|Down|下降中|下降中|하강 중\nつかむ|Grab|抓取|夾取|잡기\n上昇中|Up|上升中|上升中|상승 중\n運搬中|Carry|运送中|運送中|이동 중\n復帰中|Return|返回中|返回中|복귀 중\n判定中|Tallying|计数中|計數中|집계 중\n結果|Results|结果|結果|결과\nかぶせる|Cover|盖住|蓋住|덮기\n落下中|Falling|掉落中|掉落中|낙하 중\n落下中の景品を確認中|Counting falling prizes…|正在统计掉落的奖品…|正在統計掉落的獎品…|떨어지는 경품을 세고 있어요…\n＋%d 個！|+%d prizes!|＋%d 个！|＋%d 個！|＋%d개!\nあと%d個|%d left|还差 %d 个|還差 %d 個|%d개 남음\n達成！|Cleared!|达成！|達成！|달성!\n特別ルール：10個|Win 10|目标 10 个|目標 10 個|목표 10개\n角 %d / 4|Corners %d/4|四角 %d/4|四角 %d/4|모서리 %d/4\nぐるぐるぐるっ！|Round and round!|转起来！|轉起來！|빙글빙글!\n超回転！|Power spin!|超旋转！|超旋轉！|초회전!\nつかめるか？|Will it grab?|能抓到吗？|能夾到嗎？|잡을 수 있을까요?\n最後の景品まで集計中…|Counting every last prize…|正在统计最后掉落的奖品…|正在統計最後掉落的獎品…|마지막 경품까지 집계 중…\n判定中…|Counting…|统计中…|統計中…|집계 중…\n丼を口の手前へ。水平になってから落とそう|Move to the chute. Wait for the bowl to level.|把碗移到出口前，等它放平再松爪|把碗移到出口前，等它放平再鬆爪|출구 앞으로 옮겨 수평이 되면 놓아요\n猫はかごの中。そっと「保護する」を押す|Cat in the basket! Tap Rescue.|猫咪在篮里。轻点「救出」|貓咪在籃裡。輕點「救出」|고양이가 바구니에 있어요. 구조를 눌러요\n猫をかごごと保護します|Taking the cat to safety!|连篮子一起救出猫咪！|連籃子一起救出貓咪！|바구니째로 구조해요!\n口を景品の山にかぶせる！|Cover the stack with the chute!|把出口盖在奖品堆上！|把出口蓋在獎品堆上！|출구로 경품 더미를 덮어요!\n丼を水平のまま下ろす|Lowering the bowl, nice and level.|保持碗水平，慢慢放下|保持碗水平，慢慢放下|수평을 잡고 내려요\nこぼれてしまった。他の景品も汚れてる…|Spilled! Now the other prizes are soaked…|洒了，其他奖品也弄脏了…|灑了，其他獎品也弄髒了…|쏟았어요. 다른 경품까지 젖었어요…\n角を叩いた　%d / 4|Corner hit! %d / 4|击中角落 %d / 4|擊中角落 %d / 4|모서리 명중 %d / 4\n保護する|Rescue|救出|救出|구조\nそっと落とす|Release|轻放|輕放|살짝 놓기\nいま落とすとこぼれる。傾きが戻るまで待とう|It'll spill! Wait until the bowl is level.|现在放会洒。等碗放平|現在放會灑。等碗放平|지금 놓으면 쏟아요. 수평이 될 때까지 기다려요\n口の手前にゆっくり運ぶ。傾きが戻ったら落とす|Move to the chute. Release when level.|慢慢移到出口前，等碗放平再松爪|慢慢移到出口前，等碗放平再鬆爪|출구 앞으로 천천히 옮기고 수평일 때 놓아요\n水平になった！ 「そっと落とす」で取り出す|It's level! Tap Release.|放平了！点「轻放」取出|放平了！點「輕放」取出|수평이에요! 살짝 놓기를 누르세요\n口を抜いた！　景品の山へ動かして「かぶせる」|Move the chute over the stack and tap Cover.|移到奖品堆上方，点「盖住」|移到獎品堆上方，點「蓋住」|출구를 경품 더미 위로 옮겨 덮기를 눌러요\n上の箱が回る！　景品がなだれこむ！|The box tips! Here come the prizes!|箱子翻转！奖品要涌过来了！|箱子翻轉！獎品要湧過來了！|상자가 돌아가요! 경품이 쏟아져요!\n開いた！　小エビフライが飛び出した！|It's open! Tiny shrimp are flying out!|打开了！小炸虾飞出来了！|打開了！小炸蝦飛出來了！|열렸어요! 작은 새우튀김이 튀어나와요!\n口が食べた景品は、通り抜けた分だけ取れる|Only prizes that pass through the chute count.|只有穿过出口的奖品才算数|只有穿過出口的獎品才算數|출구를 통과한 경품만 인정돼요\n床下に猫。すやすや寝てる…|A cat's asleep under the floor…|地板下面有只熟睡的猫…|地板下面有隻熟睡的貓…|바닥 밑에서 고양이가 새근새근…\n親父「……見えた？」　両手で景品を取り出し口へ！|“See that?” He's pushing prizes to the chute!|大叔：看见了吧？双手把奖品推向出口！|大叔：看到了吧？雙手把獎品推向出口！|“봤어?” 두 손으로 경품을 출구로 밀어요!\n器だけ飛んだ。ひとりはまだお茶を飲んでる|Only the dishes flew. Someone's still having tea.|只有碗飞了，还有人在喝茶|只有碗飛了，還有人在喝茶|그릇만 날아갔어요. 아직 한 명은 차를 마시네요\n猫は無傷。今度はかごをつかんで保護する|The cat's fine. Grab the basket to rescue it.|猫咪没受伤。抓起篮子救它|貓咪沒受傷。抓起籃子救牠|고양이는 무사해요. 바구니를 잡아 구조해요\nTILT|TILT|旋转|翻轉|회전\nGO!|GO!|开始|開始|출발!\nZIP|ZIP|拉链|拉鍊|지퍼\nEBI|SHRIMP|虾|蝦|새우\nRUN|RUN|快跑|快跑|달려\nCATCH|CATCH|抓住|夾住|잡아\nCAT|CAT|猫|貓|고양이\nNAP|NAP|午睡|午睡|낮잠\nODD|ODD|奇怪|奇怪|이상한\nBALL|BALL|球|球|공\nRAMEN|RAMEN|拉面|拉麵|라멘\nHOT!|HOT!|烫！|燙！|뜨거워!\nTEA|TEA|茶|茶|차\nTIME|TIME|时光|時光|시간\nMAX|MAX|极限|極限|최고\nWIN|WIN|挑战|挑戰|도전\nCORNER|CORNER|四角|四角|모서리\nTURN|TURN|旋转|旋轉|돌려\nCHOMP|CHOMP|咬|咬|냠냠\n参考：上位 %d%（%d件）|Estimated top %d% (%d scores)|参考排名：前 %d%（%d 条）|參考排名：前 %d%（%d 筆）|참고: 상위 %d% (%d건)\n端末から送信された記録|Based on scores reported by players’ devices|根据各设备提交的成绩统计|依各裝置回報的成績統計|각 기기에서 전송한 기록 기준\n猫モデル：Vuena|Cat by Vuena|猫模型：Vuena|貓模型：Vuena|고양이 모델: Vuena\n鳴き声：Joseph Sardin|Meow cat #3 by Joseph Sardin|猫叫声：Joseph Sardin|貓叫聲：Joseph Sardin|고양이 소리: Joseph Sardin\n3手で景品をいくつ落とせる？|How many prizes in three moves?|三次能打下多少个奖品？|三次能打下幾個獎品？|세 번에 경품 몇 개를 떨어뜨릴 수 있을까요?\n自己ベスト|Best|个人最佳|個人最佳|최고 기록".split('\n')) {
+  for(const line of "クレーンゲームが下手なので回して解決しました|I’m bad at claw machines, so I made the claw spin|我不擅长抓娃娃，干脆让爪子转起来了|我不擅長夾娃娃，乾脆讓爪子轉起來了|인형 뽑기를 못해서 집게를 돌려 봤어요\n自動|Auto|自动|自動|자동\n言語|Language|语言|語言|언어\nWebGL 2 が必要です。|This game needs WebGL 2.|本游戏需要 WebGL 2。|本遊戲需要 WebGL 2。|WebGL 2가 필요합니다.\n左右にスワイプして見回す|Swipe left or right to look around|左右滑动查看四周|左右滑動查看四周|좌우로 밀어 둘러보세요\n全方向レバー。矢印キーでも移動|Joystick. You can also use the arrow keys.|摇杆。也可用方向键移动。|搖桿。也可用方向鍵移動。|조이스틱. 방향키로도 이동할 수 있어요.\n長押しで超回転|Hold for a power spin|长按启动超旋转|長按啟動超旋轉|길게 눌러 초회전\n手ごとの獲得数|Prizes per move|每次获得的奖品|每次獲得的獎品|시도별 획득 수\nXでシェア（別タブで投稿を作成）|Share on X (opens a draft in a new tab)|在 X 分享（在新标签页起草帖子）|在 X 分享（在新分頁撰寫貼文）|X에 공유하기(새 탭에서 게시물 작성)\nスタート|Start|开始|開始|시작\n通常モードであそぶ|Play regular mode|普通模式|一般模式|일반 모드\nゲームスタート|Start game|开始游戏|開始遊戲|게임 시작\nチャレンジモード|Challenge mode|挑战模式|挑戰模式|챌린지 모드\n3手で何個落とせる？|How many in three moves?|三次能打下多少个？|三次能打下幾個？|세 번에 몇 개를 떨어뜨릴 수 있을까요?\n筐体を準備中|Setting up the machine…|正在准备机器…|正在準備機台…|기계를 준비 중이에요…\n3手をやり直す|Restart the challenge|重试三次挑战|重玩三次挑戰|챌린지 다시 시작\n3手をやり直す？|Restart the challenge?|重新挑战三次？|重玩三次挑戰？|챌린지를 다시 시작할까요?\n自己ベストは残ります。|Your personal best will be kept.|个人最佳纪录会保留。|個人最佳紀錄會保留。|최고 기록은 유지돼요.\nXで記録をシェア|Share score on X|在 X 分享成绩|在 X 分享成績|X에 기록 공유\nXでシェア|Share on X|在 X 分享|在 X 分享|X에 공유\n順位は未集計|No ranking yet|暂无排名|暫無排名|아직 순위가 없어요\n順位を確認中…|Checking rank…|正在查询排名…|正在查詢排名…|순위 확인 중…\n順位を集計中（%d件）|Gathering scores (%d)|统计中（%d 条）|統計中（%d 筆）|순위 집계 중 (%d건)\n自己ベスト %d個 ・ 上位 %d%（%d件）|Best: %d · Top %d% (%d scores)|个人最佳 %d 个 · 前 %d%（%d 条）|個人最佳 %d 個 · 前 %d%（%d 筆）|최고 %d개 · 상위 %d% (%d건)\n順位を取得できませんでした|Couldn't load your rank|未能获取排名|無法取得排名|순위를 불러오지 못했어요\n自己ベスト %d個|Best: %d|个人最佳 %d 个|個人最佳 %d 個|최고 %d개\nもう一度挑戦|Try again|再来一次|再玩一次|다시 도전\n3手チャレンジ|3-Move Challenge|三次挑战|三次挑戰|3회 챌린지\n%d個|%d|%d 个|%d 個|%d개\n自己ベスト更新！|New personal best!|刷新个人纪录！|刷新個人紀錄！|최고 기록 경신!\n3手で落とした景品|Prizes won in three moves|三次打下的奖品|三次打下的獎品|세 번에 떨어뜨린 경품\n%d手目|Move %d|第 %d 次|第 %d 次|%d번째\n3手チャレンジで景品を%d個落としました！🕹️|I knocked %d prizes into the chute in just 3 moves! 🕹️|三次挑战，我打下了 %d 个奖品！🕹️|三次挑戰，我打下了 %d 個獎品！🕹️|3회 챌린지에서 경품 %d개를 떨어뜨렸어요! 🕹️\n保存を読み取れず、この画面だけで遊べます|Can't read the save. Progress stays in this tab only.|无法读取存档，进度只保留在本页。|無法讀取存檔，進度只保留在本頁。|기록을 읽지 못해요. 이 탭에서만 저장돼요.\n記録を確認できませんでした。前の手から読み直してください。|We couldn't verify your save. Reload to return to your previous move.|无法确认存档。请重新加载，回到上一步。|無法確認存檔。請重新載入，回到上一步。|저장 기록을 확인할 수 없어요. 다시 로드해 이전 차례로 돌아가세요.\n別の画面で記録が進みました。読み直すと続きから遊べます。|Your game progressed in another tab. Reload to continue.|另一页面已有新进度。请重新加载以继续。|另一分頁已有新進度。請重新載入以繼續。|다른 탭에 새 기록이 있어요. 다시 로드하면 이어서 할 수 있어요.\nSCORE ATTACK|SCORE ATTACK|得分挑战|得分挑戰|점수 도전\n残り%d手|%d moves left|剩余 %d 次|剩餘 %d 次|남은 횟수 %d\n合計 %d個|Total: %d|共 %d 个|共 %d 個|합계 %d개\n手数制限なし|Unlimited|不限次数|不限次數|무제한\n景品 %d / %d|%d / %d prizes|奖品 %d / %d|獎品 %d / %d|경품 %d / %d\n達成済|Done|已完成|已完成|완료\nミッション|Mission|任务|任務|미션\nいま下ろせ！|Drop now!|现在下爪！|現在下爪！|지금 내려요!\n長押し|Hold|长按|長按|길게 누르기\n前のプレイの結果|Previous results|上次成绩|上次成績|이전 결과\nもう一度！|Try again!|再来一次！|再來一次！|다시 해 봐요!\nあと %d 個！|%d more to go!|还差 %d 个！|還差 %d 個！|%d개만 더!\n猫を無事保護|Cat rescued|猫咪获救|貓咪獲救|고양이 구조 성공\nちゃぶ台返し成功|Table flipped|掀桌成功|翻桌成功|밥상 뒤집기 성공\nラーメンを水平に回収|No noodles spilled|拉面没洒|拉麵沒灑|라멘을 쏟지 않았어요\n景品 %d個|%d prizes|奖品 %d 个|獎品 %d 個|경품 %d개\nチャレンジモードが開放されました|Challenge mode unlocked!|挑战模式已解锁！|挑戰模式已解鎖！|챌린지 모드가 열렸어요!\nタイトルから3手チャレンジも遊べます|Play the 3-Move Challenge from the title screen.|可从标题画面进入三次挑战。|可從標題畫面進入三次挑戰。|시작 화면에서 3회 챌린지도 즐길 수 있어요.\nゲームを続けられません|Game interrupted|无法继续游戏|無法繼續遊戲|게임을 계속할 수 없어요\nゲームの読み込みに失敗しました。通信を確認して読み直してください。|Couldn't load the game. Check your connection and reload.|游戏加载失败。请检查网络并重新加载。|遊戲載入失敗。請檢查網路並重新載入。|게임을 불러오지 못했어요. 연결을 확인하고 다시 로드하세요.\n3D表示には WebGL 2 が必要です。グラフィックの高速化を有効にするか、対応ブラウザーで開いてください。|This game needs WebGL 2. Turn on hardware acceleration or try another browser.|3D 显示需要 WebGL 2。请启用硬件加速或换用支持的浏览器。|3D 顯示需要 WebGL 2。請啟用硬體加速或改用支援的瀏覽器。|3D 화면에 WebGL 2가 필요해요. 하드웨어 가속을 켜거나 지원하는 브라우저에서 열어 주세요.\n3Dデータを読み込めませんでした。通信とブラウザーの設定を確認してください。|Couldn't load the 3D data. Check your connection and browser settings.|无法加载 3D 数据。请检查网络和浏览器设置。|無法載入 3D 資料。請檢查網路和瀏覽器設定。|3D 데이터를 불러오지 못했어요. 연결과 브라우저 설정을 확인하세요.\n3D表示が中断されました。読み直して再開してください。|The 3D view stopped. Reload to resume.|3D 显示中断。请重新加载以继续。|3D 顯示中斷。請重新載入以繼續。|3D 화면이 중단됐어요. 다시 로드해 주세요.\nこの画面を閉じるまでの保存です|Saved only until you close this tab|进度只保留到本页关闭|進度只保留到此分頁關閉|탭을 닫으면 기록이 사라져요\n素材クレジット|Credits|素材来源|素材來源|제작 정보\nゲーム内で配置とモーションを調整|Layout and animation adapted for this game|已为本游戏调整布局与动画|已為本遊戲調整配置與動畫|게임에 맞게 배치 및 동작 조정\n音|SFX|音效|音效|소리\n効果音|Sound effects|音效|音效|효과음\nやり直す|Retry|重试|重試|다시 하기\n超回転|Spin|超旋转|超旋轉|초회전\nレバーで移動|Move with joystick|摇杆移动|搖桿移動|조이스틱으로 이동\nガラスをなぞって見回す|Swipe to look around|滑动查看四周|滑動查看四周|밀어서 둘러보기\nタイトルへ|Title screen|回到标题|回到標題|시작 화면\n続ける|Continue|继续|繼續|계속하기\n読み直す|Reload|重新加载|重新載入|다시 로드\n%d連鎖！|%d× combo!|%d 连击！|%d 連擊！|%d연쇄!\n口から手が！　景品を狙っている|A hand! It's after your prizes!|洞口伸出手了！它要抢奖品！|洞口伸出手了！它要搶獎品！|출구에서 손이! 경품을 노려요!\n盗品%d個！　手袋の真上で「おろす」|%d stolen! Drop above the glove.|被偷了 %d 个！对准手套下爪|被偷了 %d 個！對準手套下爪|%d개를 뺏겼어요! 장갑 위로 내려요\n取り出し口|PRIZES|取物口|取物口|출구\n逃げます|MOVING|会移动|會移動|이동 중\n店員|STAFF|店员|店員|직원\n救出成功|SAVED!|获救了|救援成功|구출 성공\n店員「口を直しますね！」|Staff: Let me fix that chute!|店员：我来修好出口！|店員：我來修好出口！|직원: 출구를 고쳐 드릴게요!\n店員「あっ」|Staff: Whoa!|店员：啊！|店員：啊！|직원: 앗!\n店員まで落ちた！|Even the staff fell in!|店员也掉下去了！|店員也掉下去了！|직원까지 떨어졌어요!\n筐体ごと回る|Tilt the machine|整台旋转|整台旋轉|기계째 회전\n回転ハンドル|Twist grip|旋转把手|旋轉把手|회전 손잡이\n赤いハンドルをつかめ。上の箱ごと回る！|Grab the red handle to tilt the box!|抓住红色把手，让上面的箱子转起来！|抓住紅色把手，讓上面的箱子轉起來！|빨간 손잡이를 잡으면 위 상자가 돌아가요!\nエビフライの中身|Inside the shrimp|炸虾里有什么|炸蝦裡有什麼|새우튀김 속\nファスナー|Zipper|拉链|拉鍊|지퍼\nエビフライの白いファスナーをつかめ！|Grab the white zipper on the shrimp!|抓住炸虾上的白色拉链！|抓住炸蝦上的白色拉鍊！|새우튀김의 흰 지퍼를 잡으세요!\n口を引っこ抜け|Pull out the chute|拔掉出口|拔掉出口|출구를 뽑아라\n逃げる口|Moving chute|移动出口|移動出口|움직이는 출구\n黄色いつまみを狙って「おろす」。爪が追いかける|Drop on the yellow knob. The claw follows.|对准黄色旋钮下爪，爪子会跟上|對準黃色旋鈕下爪，爪子會跟上|노란 손잡이에 내리면 집게가 따라가요\n板の下の昼寝|Under the floor|地板下的午睡|地板下的午睡|바닥 밑의 낮잠\n白い床|White floor|白色地板|白色地板|흰 바닥\n床下を調べよう|Look under the floor.|看看地板下面|看看地板下面|바닥 밑을 살펴보세요\nまんなかの丸いもの|What's that lump?|正中的圆球|正中央的圓球|가운데 둥근 건?\n謎の球|Mystery ball|神秘球体|神祕球體|수상한 공\n床の真ん中にある丸いものを、爪でつかんで引く|Grab the round thing in the middle and pull!|抓住地板正中的圆球，往上拉！|抓住地板正中央的圓球，往上拉！|바닥 한가운데 둥근 걸 잡아당겨요!\nうっかりラーメン|Don't spill it!|小心拉面|小心拉麵|라멘 조심!\n熱々の一杯|Piping hot|热腾腾的面|熱騰騰的麵|뜨거운 한 그릇\n丼を水平に取り出せばクリア。こぼしたら景品10個|Keep the bowl level. Spill it? Win 10 prizes.|平稳取出面碗。洒了就要拿到 10 个奖品|平穩取出麵碗。灑了就要拿到 10 個獎品|그릇을 수평으로 꺼내요. 쏟으면 경품 10개!\nちゃぶ台返し|Flip the table|掀桌子|翻桌子|밥상 뒤집기\nちいさな食卓|Tea table|小餐桌|小餐桌|작은 밥상\nひっくり返せ|Flip it over!|把它掀翻！|把它掀翻！|뒤집으세요!\n保護|Rescue|救援|救援|구조\n水平に取り出す|Keep level|平稳取出|平穩取出|수평으로 꺼내기\nまず店員をつかもう！　救出は手数外|Grab the staff first. It costs no move!|先救出店员！这次不计次数|先救出店員！這次不計次數|직원부터 잡으세요! 구조는 횟수 차감 없이!\n3手の結果を発表！|Time for your score!|三次挑战成绩揭晓！|三次挑戰成績揭曉！|3회 도전의 결과는?\n「超回転」を長押しして、おろそう！|Hold Spin, then tap Drop!|长按「超旋转」，再下爪！|長按「超旋轉」，再下爪！|초회전을 길게 누른 후 내려요!\nラスト１手！　山を崩してまとめ取り！|Last move! Topple the stack!|最后一次！推倒奖品堆！|最後一次！推倒獎品堆！|마지막 기회! 탑을 무너뜨려요!\nねらいを変えて、もうひと押し！|Aim again and give it a spin!|换个目标，再来一下！|換個目標，再來一下！|다시 조준해서 한 번 더!\nノルマ達成！|Goal reached!|目标达成！|目標達成！|목표 달성!\n猫のかごをつかみ、取り出し口へ運んで保護|Grab the cat's basket and carry it to the chute.|抓起猫篮，送到出口救出猫咪|抓起貓籃，送到出口救出貓咪|고양이 바구니를 집어 출구로 옮겨요\nつかむか、超回転でまとめ取り！|Grab one or spin to win a bunch!|抓一个，或用超旋转卷走一堆！|抓一個，或用超旋轉捲走一堆！|하나씩 집거나 초회전으로 싹쓸이!\nこぼしたので、景品を10個取ればクリア！|Spilled! Win 10 prizes to clear.|洒了！拿到 10 个奖品即可通关！|灑了！拿到 10 個獎品即可過關！|쏟았어요! 경품 10개면 클리어!\n口が左右に往復中。青い矢印の列へ先回り|The chute moves. Aim ahead at the blue arrows.|出口在左右移动。提前对准蓝色箭头那一列|出口在左右移動。提前對準藍色箭頭那一列|출구가 움직여요. 파란 화살표 줄을 먼저 노려요\nあと%d個！　奥の箱もつかめるよ|%d left! Try the boxes at the back.|还差 %d 个！后面的箱子也能抓|還差 %d 個！後面的箱子也能抓|%d개 남았어요! 뒤쪽 상자도 잡을 수 있어요\n手前の真ん中で「超回転」を長押し！|Aim front and center, then hold Spin!|瞄准前排中间，长按「超旋转」！|瞄準前排中間，長按「超旋轉」！|앞줄 가운데에서 초회전을 길게 눌러요!\n壁ぎわのタワーを超回転で倒そう！|Spin to topple the stacks by the walls!|用超旋转推倒靠墙的奖品堆！|用超旋轉推倒靠牆的獎品堆！|초회전으로 벽 쪽 탑을 무너뜨려요!\nおしい！ もう一度狙ってみよう|So close! Try aiming again.|差一点！再瞄准一次|差一點！再瞄準一次|아깝네요! 다시 조준해 봐요\n空振り。緑の照準を景品の真上へ|Missed! Put the green target over a prize.|没抓到。把绿色准星对准奖品|沒抓到。把綠色準星對準獎品|놓쳤어요. 녹색 조준점을 경품 위에 맞춰요\n口「お先に！」|Chute: See you later!|出口：先走一步！|出口：先走一步！|출구: 먼저 갈게요!\nおしい！　手前に戻ります|So close! Back to the front.|差一点！回到前方|差一點！回到前方|아깝네요! 앞쪽으로 돌아가요\nつかんだ！　筐体に注目|Got it! Watch the machine!|抓到了！看好机器！|抓到了！看好機台！|잡았어요! 기계를 보세요!\nつかんだ！|Got it!|抓到了！|抓到了！|잡았어요!\nおろす|Drop|下爪|下爪|내리기\n下降中|Down|下降中|下降中|하강 중\nつかむ|Grab|抓取|夾取|잡기\n上昇中|Up|上升中|上升中|상승 중\n運搬中|Carry|运送中|運送中|이동 중\n復帰中|Return|返回中|返回中|복귀 중\n判定中|Tallying|计数中|計數中|집계 중\n結果|Results|结果|結果|결과\nかぶせる|Cover|盖住|蓋住|덮기\n落下中|Falling|掉落中|掉落中|낙하 중\n落下中の景品を確認中|Counting falling prizes…|正在统计掉落的奖品…|正在統計掉落的獎品…|떨어지는 경품을 세고 있어요…\n＋%d 個！|+%d prizes!|＋%d 个！|＋%d 個！|＋%d개!\nあと%d個|%d left|还差 %d 个|還差 %d 個|%d개 남음\n達成！|Cleared!|达成！|達成！|달성!\n特別ルール：10個|Win 10|目标 10 个|目標 10 個|목표 10개\n角 %d / 4|Corners %d/4|四角 %d/4|四角 %d/4|모서리 %d/4\nぐるぐるぐるっ！|Round and round!|转起来！|轉起來！|빙글빙글!\n超回転！|Power spin!|超旋转！|超旋轉！|초회전!\nつかめるか？|Will it grab?|能抓到吗？|能夾到嗎？|잡을 수 있을까요?\n最後の景品まで集計中…|Counting every last prize…|正在统计最后掉落的奖品…|正在統計最後掉落的獎品…|마지막 경품까지 집계 중…\n判定中…|Counting…|统计中…|統計中…|집계 중…\n丼を口の手前へ。水平になってから落とそう|Move to the chute. Wait for the bowl to level.|把碗移到出口前，等它放平再松爪|把碗移到出口前，等它放平再鬆爪|출구 앞으로 옮겨 수평이 되면 놓아요\n猫はかごの中。そっと「保護する」を押す|Cat in the basket! Tap Rescue.|猫咪在篮里。轻点「救出」|貓咪在籃裡。輕點「救出」|고양이가 바구니에 있어요. 구조를 눌러요\n猫をかごごと保護します|Taking the cat to safety!|连篮子一起救出猫咪！|連籃子一起救出貓咪！|바구니째로 구조해요!\n口を景品の山にかぶせる！|Cover the stack with the chute!|把出口盖在奖品堆上！|把出口蓋在獎品堆上！|출구로 경품 더미를 덮어요!\n丼を水平のまま下ろす|Lowering the bowl, nice and level.|保持碗水平，慢慢放下|保持碗水平，慢慢放下|수평을 잡고 내려요\nこぼれてしまった。他の景品も汚れてる…|Spilled! Now the other prizes are soaked…|洒了，其他奖品也弄脏了…|灑了，其他獎品也弄髒了…|쏟았어요. 다른 경품까지 젖었어요…\n角を叩いた　%d / 4|Corner hit! %d / 4|击中角落 %d / 4|擊中角落 %d / 4|모서리 명중 %d / 4\n保護する|Rescue|救出|救出|구조\nそっと落とす|Release|轻放|輕放|살짝 놓기\nいま落とすとこぼれる。傾きが戻るまで待とう|It'll spill! Wait until the bowl is level.|现在放会洒。等碗放平|現在放會灑。等碗放平|지금 놓으면 쏟아요. 수평이 될 때까지 기다려요\n口の手前にゆっくり運ぶ。傾きが戻ったら落とす|Move to the chute. Release when level.|慢慢移到出口前，等碗放平再松爪|慢慢移到出口前，等碗放平再鬆爪|출구 앞으로 천천히 옮기고 수평일 때 놓아요\n水平になった！ 「そっと落とす」で取り出す|It's level! Tap Release.|放平了！点「轻放」取出|放平了！點「輕放」取出|수평이에요! 살짝 놓기를 누르세요\n口を抜いた！　景品の山へ動かして「かぶせる」|Move the chute over the stack and tap Cover.|移到奖品堆上方，点「盖住」|移到獎品堆上方，點「蓋住」|출구를 경품 더미 위로 옮겨 덮기를 눌러요\n上の箱が回る！　景品がなだれこむ！|The box tips! Here come the prizes!|箱子翻转！奖品要涌过来了！|箱子翻轉！獎品要湧過來了！|상자가 돌아가요! 경품이 쏟아져요!\n開いた！　小エビフライが飛び出した！|It's open! Tiny shrimp are flying out!|打开了！小炸虾飞出来了！|打開了！小炸蝦飛出來了！|열렸어요! 작은 새우튀김이 튀어나와요!\n口が食べた景品は、通り抜けた分だけ取れる|Only prizes that pass through the chute count.|只有穿过出口的奖品才算数|只有穿過出口的獎品才算數|출구를 통과한 경품만 인정돼요\n床下に猫。すやすや寝てる…|A cat's asleep under the floor…|地板下面有只熟睡的猫…|地板下面有隻熟睡的貓…|바닥 밑에서 고양이가 새근새근…\n親父「……見えた？」　両手で景品を取り出し口へ！|“See that?” He's pushing prizes to the chute!|大叔：看见了吧？双手把奖品推向出口！|大叔：看到了吧？雙手把獎品推向出口！|“봤어?” 두 손으로 경품을 출구로 밀어요!\n器だけ飛んだ。ひとりはまだお茶を飲んでる|Only the dishes flew. Someone's still having tea.|只有碗飞了，还有人在喝茶|只有碗飛了，還有人在喝茶|그릇만 날아갔어요. 아직 한 명은 차를 마시네요\n猫は無傷。今度はかごをつかんで保護する|The cat's fine. Grab the basket to rescue it.|猫咪没受伤。抓起篮子救它|貓咪沒受傷。抓起籃子救牠|고양이는 무사해요. 바구니를 잡아 구조해요\nTILT|TILT|旋转|翻轉|회전\nGO!|GO!|开始|開始|출발!\nZIP|ZIP|拉链|拉鍊|지퍼\nEBI|SHRIMP|虾|蝦|새우\nRUN|RUN|快跑|快跑|달려\nCATCH|CATCH|抓住|夾住|잡아\nCAT|CAT|猫|貓|고양이\nNAP|NAP|午睡|午睡|낮잠\nODD|ODD|奇怪|奇怪|이상한\nBALL|BALL|球|球|공\nRAMEN|RAMEN|拉面|拉麵|라멘\nHOT!|HOT!|烫！|燙！|뜨거워!\nTEA|TEA|茶|茶|차\nTIME|TIME|时光|時光|시간\nMAX|MAX|极限|極限|최고\nWIN|WIN|挑战|挑戰|도전\nCORNER|CORNER|四角|四角|모서리\nTURN|TURN|旋转|旋轉|돌려\nCHOMP|CHOMP|咬|咬|냠냠\n参考：上位 %d%（%d件）|Estimated top %d% (%d scores)|参考排名：前 %d%（%d 条）|參考排名：前 %d%（%d 筆）|참고: 상위 %d% (%d건)\n端末から送信された記録|Based on scores reported by players’ devices|根据各设备提交的成绩统计|依各裝置回報的成績統計|각 기기에서 전송한 기록 기준\n猫モデル：Vuena|Cat by Vuena|猫模型：Vuena|貓模型：Vuena|고양이 모델: Vuena\n鳴き声：Joseph Sardin|Meow cat #3 by Joseph Sardin|猫叫声：Joseph Sardin|貓叫聲：Joseph Sardin|고양이 소리: Joseph Sardin\n3手で景品をいくつ落とせる？|How many prizes in three moves?|三次能打下多少个奖品？|三次能打下幾個獎品？|세 번에 경품 몇 개를 떨어뜨릴 수 있을까요?\n自己ベスト|Best|个人最佳|個人最佳|최고 기록\n全6種からランダムに登場するクレーンを1台クリアして、3手チャレンジに挑戦。|Clear one of six randomly drawn claw machines to unlock the 3-Move Challenge.|随机抽到六种娃娃机中的一台，过关就能解锁三次挑战。|隨機抽到六種夾娃娃機中的一台，過關就能解鎖三次挑戰。|6종 중 무작위로 나온 기계 한 대를 클리어하고 3회 챌린지에 도전하세요.\n全6種からランダム。1台クリアで3手チャレンジ！|Six machines, one random draw. Clear it to unlock the 3-Move Challenge!|六种娃娃机随机出场，过一台就能解锁三次挑战！|六種夾娃娃機隨機出場，過一台就能解鎖三次挑戰！|6종 중 한 대가 무작위로 등장! 클리어하면 3회 챌린지가 열려요.\nクリアしました！🕹️|I cleared the claw machine! 🕹️|我通关了娃娃机！🕹️|我闖過了夾娃娃機！🕹️|뽑기 게임 클리어! 🕹️\nクリア！|Cleared!|通关！|過關！|클리어!\nランダム筐体|Random machine|随机娃娃机|隨機夾娃娃機|무작위 기계\n全6種からランダム|One of 6 machines, at random|六种娃娃机，随机抽一台|六種夾娃娃機，隨機抽一台|6종 중 한 대가 무작위로\nもう一度ランダムで遊ぶ|Draw a machine again|再随机抽一台|再隨機抽一台|다시 무작위로 뽑기\nつづきからあそぶ|Continue|继续游戏|繼續遊戲|이어서 하기\n同じ筐体でもう一度|Replay this machine|再玩这台|再玩這台|같은 기계 다시 하기\n同じ筐体に再挑戦|Retry this machine|重试这台|重試這台|같은 기계에 재도전\nこの筐体をやり直す|Restart this machine|重玩这台|重玩這台|이 기계 다시 하기\nこの筐体をやり直す？|Restart this machine?|重玩这台？|重玩這台？|이 기계를 다시 할까요?\n同じ筐体で最初からやり直します。|Start this same machine over.|从头重玩这一台。|從頭重玩這一台。|같은 기계를 처음부터 다시 해요.\n筐体を引き直す|Draw a machine instead|重新抽一台|重新抽一台|기계 다시 뽑기".split('\n')) {
     const row=line.split('|');
     strings.set(row[0],row);
     if(row[0].includes('%d')) {
@@ -582,7 +585,7 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
       const intent=new URL('https://x.com/intent/tweet');
       const game=new URL(GAME);
       const isPublic=location.origin===game.origin && location.pathname===game.pathname;
-      const SHARE_TEXT=t(TITLE)+'\n\n'+t('3面クリア！🕹️');
+      const SHARE_TEXT=t(TITLE)+'\n\n'+t('クリアしました！🕹️');
       intent.searchParams.set('text',isPublic?[SHARE_TEXT,game.href,POST].join('\n\n'):SHARE_TEXT);
       share.href=intent.href;
     }
@@ -594,13 +597,11 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
       if(Number.isSafeInteger(score) && score>best && score<=111)best=score;
     } catch {}
   }
-  // A completed, settled third stage or a validated legacy final archive.
-  // Merely arriving at the last machine, being mid-drop or holding a best
-  // record from the standalone prototype is never an unlock.
+  // A validated, settled cabinet ends the run. A previously cleared cabinet
+  // in a legacy run unlocks challenge without replacing the current cabinet.
   function completeRun(d) {
-    return d?.stage===rules.count && d.history?.length===rules.count-1 &&
-      (d.archive ? validateRound(d.archive,d.stage,rules.retired,true) :
-        d.flight===false && validateRound(d,d.stage,d.theme,true));
+    return !!d?.stage && (d.archive ? validateRound(d.archive,d.stage,rules.retired,true) :
+      d.flight===false && validateRound(d,d.stage,d.theme,true));
   }
   function unlock() {
     if(unlocked)return;
@@ -619,9 +620,9 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
     try { unlocked=unlocked || localStorage.getItem(UNLOCK_KEY)==='1'; } catch {}
     const record=JSON.parse(driver.read());
     const complete=completeRun(record);
-    if(complete)unlock();
+    if(complete || record.history?.length)unlock();
     $('ordinary').textContent=complete?t('通常モードであそぶ'):
-      record.stage?t('第%d面からつづける',record.stage):t('ゲームスタート');
+      record.stage?t('つづきからあそぶ'):t('ゲームスタート');
     $('ordinary').hidden=false;
     $('challenge').hidden=!unlocked;
     $('loading').hidden=true;
@@ -646,11 +647,12 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
     newIfCleared=!attack;
     if(attack)readBest();
     document.body.classList.toggle('attack',attack);
-    $('menu').setAttribute('aria-label',attack?t('3手をやり直す'):t('この面をやり直す'));
-    $('confirm-title').textContent=attack?t('3手をやり直す？'):t('この面をやり直す？');
-    $('reset-help').textContent=attack?t('自己ベストは残ります。'):t('この面の記録だけがリセットされます。');
+    $('menu').setAttribute('aria-label',attack?t('3手をやり直す'):t('この筐体をやり直す'));
+    $('confirm-title').textContent=attack?t('3手をやり直す？'):t('この筐体をやり直す？');
+    $('reset-help').textContent=attack?t('自己ベストは残ります。'):t('同じ筐体で最初からやり直します。');
     $('restart-all').hidden=attack;
     $('rounds').hidden=$('standing').hidden=!attack;
+    $('draw-note').hidden=true;
     $('share-x').textContent=attack?t('Xで記録をシェア'):t('Xでシェア');
     $('hands').classList.remove('last');
     $('voice').classList.remove('warn');
@@ -846,7 +848,7 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
       activeTheme=rules.themes[theme];
       $('room').dataset.stage=stage;
       $('room').dataset.theme=activeTheme.key;
-      $('round').textContent=t('第 %d 面 / 全 %d 面',stage,rules.count);
+      $('round').textContent=t('ランダム筐体');
       $('title').textContent=t(activeTheme.title);
       if(document.activeElement!==document.body) document.activeElement.blur();
     },
@@ -901,33 +903,30 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
       $('feedback').hidden=false;
       toast=setTimeout(hideFlash,760);
     },
-    finish(stage,n,all,cleared,outcome,missions,mission,archive=false) {
+    finish(stage,n,_all,cleared,outcome,_missions,mission,archive=false) {
       if(fatal || !loaded || switching)return;
       if(attack)return finishAttack(stage,n);
-      const final=stage===rules.count;
       hideFlash();
       $('confirm').hidden=true;
-      $('result-title').textContent=archive?t('前のプレイの結果'):t('第 %d 面',stage)+'　'+t(activeTheme.title);
+      $('result-title').textContent=archive?t('前のプレイの結果'):t(activeTheme.title);
       $('result').classList.toggle('missed',!cleared);
+      $('result').classList.toggle('unlocked',cleared);
       $('next').hidden=!cleared;
-      $('again').textContent=cleared?t('この面でもう一度'):t('この面に再挑戦');
-      $('result-score').textContent=cleared ? (final?t('全3面クリア！'):t('%d面クリア！',stage)) : (mission?t('もう一度！'):t('あと %d 個！',Math.max(0,rules.goal-n)));
+      $('again').textContent=cleared?t('同じ筐体でもう一度'):t('同じ筐体に再挑戦');
+      $('result-score').textContent=cleared ? t('クリア！') : (mission?t('もう一度！'):t('あと %d 個！',Math.max(0,rules.goal-n)));
       const did={cat_safe:'猫を無事保護',table_flipped:'ちゃぶ台返し成功',ramen_level:'ラーメンを水平に回収'}[outcome];
       const sep=locale===0?'・':' · ';
-      $('record').textContent=final&&cleared ? t('景品 %d個',all)+(missions?sep+t('ミッション %d面',missions):'')
-        : did ? t(did)+(n?sep+t('景品 %d個',n):'') : t(mission) || (cleared?t('景品 %d個',n):t('景品 %d / %d',n,rules.goal));
-      showShare(final&&cleared);
-      $('comment').textContent=cleared?(final?t('次は6種類から、また別の3面。'):t('次の筐体へ！')):t(activeTheme.guide);
-      $('next').textContent=final?t('新しい順番であそぶ'):t('次の面へ');
-      const passed=cleared && final;
-      $('result').classList.toggle('unlocked',passed);
-      if(passed) {
-        const fresh=!unlocked;
-        unlock();
-        $('comment').textContent=fresh?t('チャレンジモードが開放されました'):t('タイトルから3手チャレンジも遊べます');
-      }
+      $('record').textContent=did ? t(did)+(n?sep+t('景品 %d個',n):'')
+        : t(mission) || (cleared?t('景品 %d個',n):t('景品 %d / %d',n,rules.goal));
+      showShare(cleared);
+      $('draw-note').hidden=!cleared;
+      const newlyUnlocked=cleared&&!unlocked;
+      if(cleared)unlock();
+      $('comment').textContent=cleared
+        ? t(newlyUnlocked?'チャレンジモードが開放されました':'タイトルから3手チャレンジも遊べます')
+        : t(activeTheme.guide);
       $('result').hidden=false;
-      (passed?$('to-title'):cleared?$('next'):$('again')).focus({preventScroll:true});
+      (cleared?(newlyUnlocked?$('to-title'):$('next')):$('again')).focus({preventScroll:true});
     }
   };
   const action=(type,arg=0)=>driver.action?.(type,arg);
@@ -972,7 +971,7 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
     if (typeof Engine === 'undefined') return problem(t('ゲームの読み込みに失敗しました。通信を確認して読み直してください。'));
     if (!Engine.isWebGLAvailable(2)) return problem(t('3D表示には WebGL 2 が必要です。グラフィックの高速化を有効にするか、対応ブラウザーで開いてください。'));
     const exe = './index';
-    engine = new Engine({...godotConfig, executable:exe, mainPack:'index-v55.pck',
+    engine = new Engine({...godotConfig, executable:exe, mainPack:'index-v56.pck',
       fileSizes:{...godotConfig.fileSizes,[exe+'.wasm']:godotConfig.fileSizes['index.wasm']},
       persistentPaths: [],canvas,focusCanvas:false});
     engine.startGame({onProgress:(done,all)=>{
@@ -1159,7 +1158,7 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
   const soundCredit=document.createElement('p');
   function refreshCredits(){
     creditTitle.textContent=t('素材クレジット');
-    reroll.textContent=t('最初から（別の順番）');
+    reroll.textContent=t('筐体を引き直す');
     catCredit.replaceChildren(creditLink(t('猫モデル：Vuena'),'models.popyca.com','low-poly-cat-3d-model/'),' · ',
       creditLink('CC0 1.0','creativecommons.org','publicdomain/zero/1.0/'),' · '+t('ゲーム内で配置とモーションを調整'));
     soundCredit.replaceChildren(creditLink(t('鳴き声：Joseph Sardin'),'bigsoundbank.com','meow-cat-3-s1891.html'),' · ',
@@ -1180,7 +1179,7 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
   const reroll=document.createElement('button');
   reroll.type='button';
   reroll.id='restart-all';
-  reroll.textContent=t('最初から（別の順番）');
+  reroll.textContent=t('筐体を引き直す');
   reroll.className='reroll';
   $('reset').after(reroll);
   reroll.addEventListener('click',()=>replace('restart'));
