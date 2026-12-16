@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preload" href="./index.wasm" as="fetch" crossorigin fetchpriority="high">
-<link rel="preload" href="index-v56.pck" as="fetch" crossorigin>
+<link rel="preload" href="index-v57.pck" as="fetch" crossorigin>
 <link rel="preload" href="./index.js" as="script">
 <title>クレーンゲームが下手なので回して解決しました</title>
 <link rel="canonical" href="https://games.escape-safari.com/crane-story/">
@@ -242,6 +242,20 @@ body.attack #rank-panel {order:5;display:grid;justify-items:center;gap:1.5cqw;wi
 #rank-panel #rank-delete,#rank-lobby-delete {min-height:44px;text-decoration:underline;text-underline-offset:.2em;background:transparent;border:none;box-shadow:none;color:#59444b;font:500 clamp(12px,3.1cqw,14px)/1.2 var(--font-body);padding:.45em;touch-action:manipulation}
 #rank-lobby-delete {z-index:2;position:absolute;top:3.5cqw;left:2.25cqw;max-width:45cqw;text-align:left}
 #rank-lobby-status {z-index:2;position:absolute;top:17cqw;left:2.25cqw;max-width:60cqw;pointer-events:none}
+#impact-speech {
+  position:absolute; z-index:3; pointer-events:none; max-width:74%; padding:.26em .65em;
+  border:2px solid var(--ink); border-radius:.78em; background:var(--cream); color:var(--ink);
+  box-shadow:0 3px var(--ink); transform:translate(-50%,-100%);
+  font:900 clamp(18px,4.8cqw,26px)/1.23 var(--font-body),system-ui,sans-serif; text-align:center;
+}
+#impact-speech::after {
+  content:""; position:absolute; top:100%; left:50%; transform:translateX(-50%);
+  border:.36em solid transparent; border-top-color:var(--ink);
+}
+@media (prefers-reduced-motion:no-preference) {
+  #impact-speech:not([hidden]) {animation:impact-speak .14s ease-out}
+  @keyframes impact-speak {from {transform:translate(-50%,-80%) scale(.88)}}
+}
 </style>
 <link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
@@ -251,6 +265,7 @@ body.attack #rank-panel {order:5;display:grid;justify-items:center;gap:1.5cqw;wi
 <main id="room" aria-label="クレーンゲームが下手なので回して解決しました">
   <div id="cabinet">
     <canvas id="canvas" width="390" height="760">WebGL 2 が必要です。</canvas>
+    <div id="impact-speech" role="status" aria-live="polite" hidden></div>
     <div id="view-surface" aria-label="左右にスワイプして見回す"></div>
     <div id="panel">
     <section id="lobby" role="dialog" aria-modal="true" aria-labelledby="game-name">
@@ -339,7 +354,7 @@ body.attack #rank-panel {order:5;display:grid;justify-items:center;gap:1.5cqw;wi
 </main>
 <script defer src="./index.js"></script>
 <script>
-const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index-v56.pck":834736,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index-v57.pck":835536,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -356,7 +371,7 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
   let ready3D=false, earlyMode=null;
   let rules, activeTheme, loaded = false, fatal = false, enabled = false, switching = false;
   let pointer = null, motorOwner = null, viewOwner = null, viewX = 0, audio = false;
-  let toast, fallback, saved = null, persistent = true, cargoMode = false;
+  let impactTimer, toast, fallback, saved = null, persistent = true, cargoMode = false;
   const arrows = new Set();
   const share = $('share-x');
   // The same catalog covers the DOM, X drafts, Godot hints and 3D labels.
@@ -382,6 +397,11 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
     }
   }
   for (const line of 'この端末の自己ベストを初回送信から7日間保存します。送信は任意です。|This browser’s best score is kept for 7 days after the first submission. Submitting is optional.|首次提交后，保留此浏览器的最高纪录 7 天。你可以选择不提交。|首次送出後，保留此瀏覽器的最高紀錄 7 天。你可以選擇不送出。|첫 전송 후 이 브라우저의 최고 기록을 7일간 저장합니다. 전송은 선택 사항입니다.\n記録の扱い|About your score data|关于纪录数据|關於紀錄資料|기록 처리 안내\n氏名は集めません。端末が申告した結果の参考順位です。公開集計からは7日で消え、サービスの復旧用バックアップには最長30日残る場合があります。|No names are collected. Rankings are based on scores reported by browsers, not independently verified. Scores leave the public standings after 7 days and may remain in recovery backups for up to 30 days.|不收集姓名。排名基于浏览器提交的成绩，仅供参考。纪录 7 天后退出公开统计，可能在恢复备份中保留最多 30 天。|不收集姓名。排名依瀏覽器送出的成績，僅供參考。紀錄 7 天後自公開統計移除，可能於復原備份保留最多 30 天。|이름은 수집하지 않습니다. 참고 순위는 브라우저가 보낸 기록으로 산정합니다. 공개 집계에서는 7일 후 삭제되며 복구 백업에는 최대 30일간 남을 수 있습니다.\n送信して参考順位を見る|Submit and see my ranking|提交并查看参考排名|送出並查看參考排名|기록을 보내고 참고 순위 보기\n送信済みの記録を消す|Delete my submitted score|删除已提交的纪录|刪除已送出的紀錄|전송한 기록 삭제\n送信済みの記録を削除しました|Your submitted score was deleted|已删除提交的纪录|已刪除送出的紀錄|전송한 기록을 삭제했습니다\n記録を削除できませんでした|Couldn’t delete your score|无法删除纪录|無法刪除紀錄|기록을 삭제하지 못했습니다\n集計中（%d端末）|Collecting scores (%d browsers)|统计中（%d 个浏览器）|統計中（%d 個瀏覽器）|집계 중 (브라우저 %d개)\n参考：上位 %d%（%d端末）|Unofficial: top %d% (%d browsers)|参考：前 %d%（%d 个浏览器）|參考：前 %d%（%d 個瀏覽器）|참고: 상위 %d% (브라우저 %d개)\nただいま混み合っています。少し待ってから試してください。|Ranking is busy. Please try again in a moment.|排名暂时繁忙，请稍后重试。|排名暫時忙碌，請稍後再試。|순위 집계 요청이 많습니다. 잠시 후 다시 시도해 주세요.'.split('\n')) {const row=line.split('|'); strings.set(row[0], row);}
+  for (const row of [
+    ['いてっ！','Ow!','哎哟！','哎唷！','아야!'],
+    ['行儀が悪いぞ！','Where are your manners?!','太没规矩了！','太沒規矩了！','버릇없이!'],
+    ['うわーー','Whoa!','哇啊——','哇啊——','으아아!']
+  ]) strings.set(row[0],row);
   function detect(candidates) {
     for(const tag of candidates) {
       const [family,...parts]=String(tag).toLowerCase().split(/[-_]/);
@@ -664,6 +684,8 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
       $('lobby').setAttribute('aria-busy','true');
       return;
     }
+    clearTimeout(impactTimer);
+    $('impact-speech').hidden=true;
     attack=isAttack;
     newIfCleared=!attack;
     if(attack)readBest();
@@ -687,6 +709,8 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
     if(switching || !loaded || fatal || ($('result').hidden && $('confirm').hidden))return;
     switching=true;
     generation++;
+    clearTimeout(impactTimer);
+    $('impact-speech').hidden=true;
     releaseAll('switch');
     hideFlash();
     showShare(false);
@@ -984,6 +1008,16 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
       motor.classList.toggle('charged',charged);
       $('spin-label').textContent=charged?t('いま下ろせ！'):t('長押し');
     },
+    impactSpeech(line,x,y) {
+      if(!loaded || fatal || $('lobby').hidden===false || attack || !Number.isFinite(x) || !Number.isFinite(y))return;
+      const speech=$('impact-speech');
+      speech.style.left=Math.max(21,Math.min(x*100,79))+'%';
+      speech.style.top=Math.max(18,Math.min(y*100-2.4,72))+'%';
+      speech.textContent=t(line);
+      speech.hidden=false;
+      clearTimeout(impactTimer);
+      impactTimer=setTimeout(()=>{speech.hidden=true;},1280);
+    },
     flash(text) {
       hideFlash();
       $('feedback').textContent=caption(text);
@@ -1031,6 +1065,8 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
     if(switching || fatal || (stageAction==='next' && $('next').hidden))return;
     switching=true;
     generation++;
+    clearTimeout(impactTimer);
+    $('impact-speech').hidden=true;
     releaseAll('switch');
     hideFlash();
     $('result').hidden=true;
@@ -1058,7 +1094,7 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
     if (typeof Engine === 'undefined') return problem(t('ゲームの読み込みに失敗しました。通信を確認して読み直してください。'));
     if (!Engine.isWebGLAvailable(2)) return problem(t('3D表示には WebGL 2 が必要です。グラフィックの高速化を有効にするか、対応ブラウザーで開いてください。'));
     const exe = './index';
-    engine = new Engine({...godotConfig, executable:exe, mainPack:'index-v56.pck',
+    engine = new Engine({...godotConfig, executable:exe, mainPack:'index-v57.pck',
       fileSizes:{...godotConfig.fileSizes,[exe+'.wasm']:godotConfig.fileSizes['index.wasm']},
       persistentPaths: [],canvas,focusCanvas:false});
     engine.startGame({onProgress:(done,all)=>{
