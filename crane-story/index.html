@@ -396,7 +396,7 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
       if(!rest.length)numeric.push([row[0],prefix,suffix]);
     }
   }
-  for (const line of 'この端末の自己ベストを初回送信から7日間保存します。送信は任意です。|This browser’s best score is kept for 7 days after the first submission. Submitting is optional.|首次提交后，保留此浏览器的最高纪录 7 天。你可以选择不提交。|首次送出後，保留此瀏覽器的最高紀錄 7 天。你可以選擇不送出。|첫 전송 후 이 브라우저의 최고 기록을 7일간 저장합니다. 전송은 선택 사항입니다.\n記録の扱い|About your score data|关于纪录数据|關於紀錄資料|기록 처리 안내\n氏名は集めません。端末が申告した結果の参考順位です。公開集計からは7日で消え、サービスの復旧用バックアップには最長30日残る場合があります。|No names are collected. Rankings are based on scores reported by browsers, not independently verified. Scores leave the public standings after 7 days and may remain in recovery backups for up to 30 days.|不收集姓名。排名基于浏览器提交的成绩，仅供参考。纪录 7 天后退出公开统计，可能在恢复备份中保留最多 30 天。|不收集姓名。排名依瀏覽器送出的成績，僅供參考。紀錄 7 天後自公開統計移除，可能於復原備份保留最多 30 天。|이름은 수집하지 않습니다. 참고 순위는 브라우저가 보낸 기록으로 산정합니다. 공개 집계에서는 7일 후 삭제되며 복구 백업에는 최대 30일간 남을 수 있습니다.\n送信して参考順位を見る|Submit and see my ranking|提交并查看参考排名|送出並查看參考排名|기록을 보내고 참고 순위 보기\n送信済みの記録を消す|Delete my submitted score|删除已提交的纪录|刪除已送出的紀錄|전송한 기록 삭제\n送信済みの記録を削除しました|Your submitted score was deleted|已删除提交的纪录|已刪除送出的紀錄|전송한 기록을 삭제했습니다\n記録を削除できませんでした|Couldn’t delete your score|无法删除纪录|無法刪除紀錄|기록을 삭제하지 못했습니다\n集計中（%d端末）|Collecting scores (%d browsers)|统计中（%d 个浏览器）|統計中（%d 個瀏覽器）|집계 중 (브라우저 %d개)\n参考：上位 %d%（%d端末）|Unofficial: top %d% (%d browsers)|参考：前 %d%（%d 个浏览器）|參考：前 %d%（%d 個瀏覽器）|참고: 상위 %d% (브라우저 %d개)\nただいま混み合っています。少し待ってから試してください。|Ranking is busy. Please try again in a moment.|排名暂时繁忙，请稍后重试。|排名暫時忙碌，請稍後再試。|순위 집계 요청이 많습니다. 잠시 후 다시 시도해 주세요.'.split('\n')) {const row=line.split('|'); strings.set(row[0], row);}
+  for (const line of 'この端末の自己ベストを初回送信から7日間保存します。送信は任意です。|This browser’s best score is kept for 7 days after the first submission. Submitting is optional.|首次提交后，保留此浏览器的最高纪录 7 天。你可以选择不提交。|首次送出後，保留此瀏覽器的最高紀錄 7 天。你可以選擇不送出。|첫 전송 후 이 브라우저의 최고 기록을 7일간 저장합니다. 전송은 선택 사항입니다.\n記録の扱い|About your score data|关于纪录数据|關於紀錄資料|기록 처리 안내\n氏名は集めません。端末が申告した結果の参考順位です。公開集計からは7日で消え、サービスの復旧用バックアップには最長30日残る場合があります。|No names are collected. Rankings are based on scores reported by browsers, not independently verified. Scores leave the public standings after 7 days and may remain in recovery backups for up to 30 days.|不收集姓名。排名基于浏览器提交的成绩，仅供参考。纪录 7 天后退出公开统计，可能在恢复备份中保留最多 30 天。|不收集姓名。排名依瀏覽器送出的成績，僅供參考。紀錄 7 天後自公開統計移除，可能於復原備份保留最多 30 天。|이름은 수집하지 않습니다. 참고 순위는 브라우저가 보낸 기록으로 산정합니다. 공개 집계에서는 7일 후 삭제되며 복구 백업에는 최대 30일간 남을 수 있습니다.\n送信して参考順位を見る|Submit and see my ranking|提交并查看参考排名|送出並查看參考排名|기록을 보내고 참고 순위 보기\n送信済みの記録を消す|Delete my submitted score|删除已提交的纪录|刪除已送出的紀錄|전송한 기록 삭제\n送信済みの記録を削除しました|Your submitted score was deleted|已删除提交的纪录|已刪除送出的紀錄|전송한 기록을 삭제했습니다\n記録を削除できませんでした|Couldn’t delete your score|无法删除纪录|無法刪除紀錄|기록을 삭제하지 못했습니다\n集計中|Collecting scores|统计中|統計中|집계 중\n参考：上位 %d%|Unofficial: top %d%|参考：前 %d%|參考：前 %d%|참고: 상위 %d%\nただいま混み合っています。少し待ってから試してください。|Ranking is busy. Please try again in a moment.|排名暂时繁忙，请稍后重试。|排名暫時忙碌，請稍後再試。|순위 집계 요청이 많습니다. 잠시 후 다시 시도해 주세요.'.split('\n')) {const row=line.split('|'); strings.set(row[0], row);}
   for (const row of [
     ['いてっ！','Ow!','哎哟！','哎唷！','아야!'],
     ['行儀が悪いぞ！','Where are your manners?!','太没规矩了！','太沒規矩了！','버릇없이!'],
@@ -781,10 +781,10 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
       round.complete=true;
       if(!freshRank(round))return;
       $('rank-send').hidden=true;
-      if(total<20) row.textContent=t('集計中（%d端末）',total);
+      if(total<20) row.textContent=t('集計中');
       else {
         row.classList.add('ranked');
-        row.textContent=t('参考：上位 %d%（%d端末）',percentile,total);
+        row.textContent=t('参考：上位 %d%',percentile);
         const note=document.createElement('small');
         note.textContent=t('自己ベスト %d個',record);
         row.append(note);
@@ -1094,7 +1094,7 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
     if (typeof Engine === 'undefined') return problem(t('ゲームの読み込みに失敗しました。通信を確認して読み直してください。'));
     if (!Engine.isWebGLAvailable(2)) return problem(t('3D表示には WebGL 2 が必要です。グラフィックの高速化を有効にするか、対応ブラウザーで開いてください。'));
     const exe = './index';
-    engine = new Engine({...godotConfig, executable:exe, mainPack:'index-v57.pck',
+    engine = new Engine({...godotConfig, executable:exe, mainPack:'index-v58.pck',
       fileSizes:{...godotConfig.fileSizes,[exe+'.wasm']:godotConfig.fileSizes['index.wasm']},
       persistentPaths: [],canvas,focusCanvas:false});
     engine.startGame({onProgress:(done,all)=>{
@@ -1154,8 +1154,7 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
   lever.addEventListener('pointermove',e=>{
     if(pointer!==e.pointerId)return;
     const [x,y]=gamePoint(e);
-    if(Math.hypot(x-68,y-660)>75) endLever('outside');
-    else driver.receiver?.('move',pointer,x,y,'');
+    driver.receiver?.('move',pointer,x,y,'');
   });
   motor.addEventListener('pointerdown',e=>{
     if(!enabled || !begin(motor,e))return;
