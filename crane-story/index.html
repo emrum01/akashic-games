@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>景品タワー</title>
+<title>クレーンゲームが下手なので回して解決しました</title>
 <meta name="description" content="超回転のクレーンで景品をまとめ取り。6種類から選ばれる3面に挑む、スマホで遊べる3Dクレーンゲーム。">
 <link rel="canonical" href="https://games.escape-safari.com/crane-story/">
-<meta property="og:title" content="景品タワー">
+<meta property="og:title" content="クレーンゲームが下手なので回して解決しました">
 <meta property="og:description" content="超回転のクレーンで景品をまとめ取り。6種類から選ばれる3面に挑む、スマホで遊べる3Dクレーンゲーム。">
 <meta property="og:url" content="https://games.escape-safari.com/crane-story/">
 <meta property="og:type" content="website">
@@ -139,7 +139,7 @@ button:disabled {cursor:default}
 
 </head>
 <body>
-<main id="room" aria-label="景品タワー 連続3面">
+<main id="room" aria-label="クレーンゲームが下手なので回して解決しました">
   <div id="cabinet">
     <canvas id="canvas" width="390" height="760">WebGL 2 が必要です。</canvas>
     <div id="view-surface" aria-label="左右にスワイプして見回す"></div>
@@ -189,7 +189,7 @@ button:disabled {cursor:default}
 </main>
 <script src="./index.js"></script>
 <script>
-const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":2630024,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":2630056,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -200,7 +200,7 @@ const godotConfig = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"en
   let toast, fallback, saved = null, persistent = true, cargoMode = false;
   const arrows = new Set();
   const share = $('share-x');
-  const SHARE_TEXT = '景品タワー、3面クリア！🕹️'; // No private link, account data or mutable game values.
+  const SHARE_TEXT = 'クレーンゲームが下手なので回して解決しました\n3面クリア！🕹️'; // No private link, account data or mutable game values.
   const prefs = matchMedia('(prefers-reduced-motion: reduce)');
   const integer = n => Number.isSafeInteger(n) && n >= 0;
   const vector = (v, size) => Array.isArray(v) && v.length===size && v.every(x=>Number.isFinite(x) && Math.abs(x)<1000);
