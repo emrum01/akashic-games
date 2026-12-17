@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#39d7ab" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>隣のレジのほうが早そう</title>
+    <link rel="icon" href="data:," />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #0c1c2b;
+        --paper: #fff2d6;
+        --jade: #00bd94;
+        --gold: #ffdc33;
+      }
+      body {
+        margin: 0;
+        background: #dbe6df;
+        color: var(--ink);
+        font-family:
+          "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+        min-height: var(--visible-height, 100svh);
+        display: grid;
+        place-items: center;
+        padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+          env(safe-area-inset-left);
+      }
+      #game {
+        position: relative;
+        width: min(
+          100vw,
+          calc(
+            (
+              var(--visible-height, 100svh) - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+            )*0.555
+          ),
+          580px
+        );
+        min-width: min(300px, 100vw);
+        height: min(
+          calc(
+            var(--visible-height, 100svh) - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+          ),
+          220vw,
+          1044px
+        );
+        min-height: min(540px, 180vw);
+        isolation: isolate;
+        container-type: size;
+        background: #fff1d5;
+        box-shadow: 0 4px 45px #0d244529;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      #control {
+        position: absolute;
+        inset: 23.5% 0 8.7%;
+        touch-action: pinch-zoom;
+        overscroll-behavior: contain;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        cursor: pointer;
+      }
+      button,
+      a {
+        color: inherit;
+        font: inherit;
+        font-weight: 900;
+        text-decoration: none;
+        cursor: pointer;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 4px solid #4b57fa;
+        outline-offset: 3px;
+      }
+      #control[data-drag]::after {
+        content: "";
+        position: absolute;
+        left: var(--finger-x);
+        top: var(--finger-y);
+        width: 32px;
+        height: 32px;
+        transform: translate(-50%, -50%);
+        border: 3px solid white;
+        border-radius: 50%;
+        box-shadow: 0 0 0 2px #16233377;
+        pointer-events: none;
+      }
+      .gap {
+        position: absolute;
+        left: 0;
+        top: 0;
+        margin: 0;
+        padding: 0;
+        width: 28%;
+        height: max(14%, 46px);
+        transform: translate(-50%, -50%);
+        background: none;
+        border: 0;
+        border-radius: 16px;
+        touch-action: pinch-zoom;
+      }
+      .round {
+        position: absolute;
+        top: 4.55%;
+        transform: translateY(-50%);
+        width: 11.6%;
+        min-width: 44px;
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border: 3px solid var(--ink);
+        border-radius: 50%;
+        background: #fff6de;
+        box-shadow: 0 3px var(--ink);
+      }
+      .round:active {
+        transform: translateY(calc(-50% + 2px));
+        box-shadow: 0 1px var(--ink);
+      }
+      .round svg {
+        width: 62%;
+        fill: var(--ink);
+      }
+      #mute {
+        left: 4.5%;
+      }
+      #pause {
+        right: 4.5%;
+      }
+      #mute[aria-pressed="true"] #muted,
+      #mute[aria-pressed="false"] #waves {
+        display: none;
+      }
+      #resume,
+      #retry,
+      .completion-retry,
+      .completion-share,
+      #result {
+        background: var(--gold);
+        border: 3px solid var(--ink);
+        padding: 0.65em 1em;
+        display: block;
+        min-height: 46px;
+        min-width: 180px;
+        width: 100%;
+        max-width: 300px;
+        border-radius: 12px;
+        box-shadow: 0 4px var(--ink);
+        margin: auto;
+      }
+      dialog {
+        color: var(--ink);
+        background: var(--paper);
+        border: 4px solid;
+        border-radius: 23px;
+        width: min(88vw, 375px);
+        text-align: center;
+        font-size: 17px;
+        font-weight: 800;
+        box-shadow: 0 6px var(--ink);
+        padding: 22px;
+        max-height: calc(var(--visible-height, 100svh) * 0.86);
+        position: fixed;
+        inset-block: calc(var(--visible-height, 100svh)*0.5 + var(--viewport-offset-top, 0px)) auto;
+        transform: translateY(-50%);
+        overflow: auto;
+      }
+      dialog::backdrop {
+        background: #0b172c87;
+      }
+      dialog h2 {
+        font-size: 22px;
+        margin: 0 0 18px;
+        font-weight: 1000;
+      }
+      dialog p {
+        font-size: 16px;
+        line-height: 1.7;
+        margin: 0 0 20px;
+        white-space: pre-line;
+      }
+      #retry,
+      .completion-share {
+        margin: 15px auto;
+        background: var(--ink);
+        color: white;
+        box-shadow: 0 4px #00a886;
+      }
+      #retry {
+        background: #fff;
+        color: var(--ink);
+        box-shadow: 0 4px var(--ink);
+        margin-bottom: 4px;
+      }
+      #resume:active,
+      #retry:active,
+      .completion-share:active,
+      .completion-retry:active {
+        transform: translateY(2px);
+      }
+      .completion-announcement {
+        clear: both;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .completion-seal {
+        width: 46px;
+        stroke: var(--ink);
+        fill: var(--gold);
+        stroke-width: 5;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+        margin: 2px auto 12px;
+      }
+      .completion-announcement p {
+        font-size: 18px;
+        line-height: 1.5;
+        margin-bottom: 7px;
+      }
+      .completion-announcement h2 {
+        font:
+          1000 34px/1.2 ui-rounded,
+          "Arial Black",
+          sans-serif;
+        letter-spacing: -0.5px;
+        margin: 0 auto 12px;
+      }
+      .completion-close {
+        position: absolute;
+        right: 8px;
+        top: 10px;
+        background: transparent;
+        border: 0;
+        min-height: 44px;
+        padding-inline: 12px;
+        font-size: 14px;
+      }
+      #result {
+        position: absolute;
+        bottom: 13%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60%;
+      }
+      #status {
+        position: absolute;
+        bottom: 10%;
+        left: 6%;
+        width: 88%;
+        text-align: center;
+        line-height: 1.5;
+        font-weight: 800;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      [hidden] {
+        display: none !important;
+      }
+
+      @container (max-height: 550px) {
+        dialog {
+          padding: 14px 20px;
+        }
+        .completion-seal {
+          display: none;
+        }
+        .completion-announcement h2 {
+          margin-top: 32px;
+          font-size: 25px;
+        }
+        .completion-announcement p {
+          font-size: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="game" aria-label="隣のレジのほうが早そう">
+      <img hidden id="shoppers" src="./shoppers.webp?v=d2c1bb0a5fbf6416fb9d9ecd863144ffe318d1adaa08b5f9e4458a2eb5a89ba5" fetchpriority="high" alt="" />
+      <img hidden id="store" src="./store.webp?v=d2c1bb0a5fbf6416fb9d9ecd863144ffe318d1adaa08b5f9e4458a2eb5a89ba5" fetchpriority="high" alt="" />
+      <canvas width="420" height="756" aria-hidden="true"></canvas>
+      <div
+        id="control"
+        role="group"
+        aria-label="隣の列のすき間をタップか左右にスワイプ。赤い視線に注意。矢印キーか1〜3キーでも遊べます。"
+      >
+        <button type="button" hidden class="gap"></button>
+        <button type="button" hidden class="gap"></button>
+        <button type="button" hidden class="gap"></button>
+      </div>
+      <button class="round" id="mute" type="button" aria-label="効果音" aria-pressed="false">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M2 10h6l9-8v28l-9-8H2z" />
+          <g stroke="currentColor" stroke-width="3.7" stroke-linecap="round" fill="none">
+            <path id="muted" d="m22 12 8 8m0-8-8 8" />
+            <path id="waves" d="M22 11q4 5 0 10M26 6q8 10 0 20" />
+          </g>
+        </svg>
+      </button>
+      <button class="round" id="pause" type="button" aria-label="一時停止・遊び方">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="5" y="4" width="8" height="24" rx="2" />
+          <rect x="19" y="4" width="8" height="24" rx="2" />
+        </svg>
+      </button>
+      <div id="status" role="status">レジを開けています…</div>
+      <span id="scoreText" class="sr"></span><span id="notice" class="sr" role="status"></span>
+      <button type="button" hidden id="result">結果を見る</button>
+      <dialog id="help" aria-labelledby="how">
+        <h2 id="how">隣のレジのほうが早そう</h2>
+        <p>
+          30秒で何人抜ける？<br />矢印をタップか、左右にスワイプ。<br />赤い視線に入るとバレる！
+        </p>
+        <p>続けて成功するとコンボ。<br />振り向く直前の横入りは得点2倍！</p>
+        <button id="resume" type="button">つづける</button>
+        <button id="retry" type="button">最初から</button>
+      </dialog>
+      <div id="complete"></div>
+    </main>
+    <script type="module" src="./game.js"></script>
+  </body>
+</html>
