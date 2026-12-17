@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101635" />
+    <title>チンするな</title>
+    <meta name="description" content="残り1秒で電子レンジの扉を開けて、壁ドンを避けよう。" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./book-controls.css">
+    <link rel="stylesheet" href="./scene-tokens.css" />
+    <link rel="stylesheet" href="./game.css" />
+    <link rel="preload" as="image" href="./assets/oven.webp?v=ae49f2d330f6e429e6f563775de72b8e9ca549ff37a2b3b61aaacc3f16b1c16c" />
+    <link rel="preload" as="image" href="./assets/kitchen.jpg" />
+  </head>
+  <body>
+    <main id="scene" data-state="menu">
+      <div id="night" aria-hidden="true"></div>
+      <h1>チンするな</h1>
+      <header>
+        <button class="book-button" id="home" aria-label="タイトルに戻る" hidden>
+          <svg viewBox="0 0 32 32"><path d="M4 15 16 5l12 10v12h-8v-9h-8v9H4Z" /></svg>
+        </button>
+        <div id="score" hidden><strong>0</strong><span> / 1台</span></div>
+        <button class="book-button" id="sound" aria-label="効果音" aria-pressed="false">
+          <svg viewBox="0 0 32 32">
+            <path d="M2 11h6l8-7v24l-8-7H2Z" />
+            <g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+              <path class="muted" d="m21 12 8 8m-8 0 8-8" />
+              <path class="loud" d="M21 10q6 6 0 12m4-17q11 11 0 22" />
+            </g>
+          </svg>
+        </button>
+      </header>
+      <div id="status" class="sr-only" role="status"></div>
+      <template id="oven-button"><button type="button" class="book-button oven"></button></template>
+      <div id="board" role="group" aria-label="電子レンジ"></div>
+      <canvas id="models" aria-hidden="true"></canvas>
+      <div id="block" role="img" aria-label="右隣から始まり、周囲の8部屋から壁ドン" hidden>
+        <div id="cutaway" aria-hidden="true"></div>
+        <div id="middle" aria-hidden="true">
+          <img id="oven-skin" src="./assets/oven.webp?v=ae49f2d330f6e429e6f563775de72b8e9ca549ff37a2b3b61aaacc3f16b1c16c" alt="" /><b>チン！</b>
+        </div>
+      </div>
+      <div id="impact-banner" aria-hidden="true" hidden>めちゃくちゃ壁ドンされた</div>
+      <footer>
+        <p id="line">残り1秒で、扉を開ける。</p>
+        <p id="best" hidden></p>
+        <div class="result-actions">
+          <button id="action" class="book-button push">はじめる</button>
+          <a id="share" class="book-button push" target="_blank" rel="noopener noreferrer" hidden
+            >Xで共有</a
+          >
+        </div>
+      </footer>
+    </main>
+    <script type="module" src="./play.js"></script>
+  </body>
+</html>

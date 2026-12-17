@@ -1,0 +1,41 @@
+/* Nighttime kitchen colors; canonical for this standalone game. */
+:root {
+  --color-silent-night: #0b1023;
+  --color-silent-room: #111944;
+  --color-silent-lit: #1d2845;
+  --color-silent-shadow: #080c16;
+  --color-silent-shadow-soft: #070912ac;
+  --color-silent-light: #f3e4c7;
+  --color-silent-muted: #c9bca6;
+  --color-silent-warm: #d3ae7e;
+  --color-silent-timer: #abf5b1;
+  --color-silent-amber: #e4c47e;
+  --color-silent-gold: #f9df84;
+  --color-silent-wood: #80573c;
+  --color-silent-wood-hi: #ad8e70;
+  --color-silent-shell: #d2b690;
+  --color-silent-edge: #382134;
+  --color-silent-impact: #b05237;
+  --color-silent-ray: #e99e42;
+  --silent-type-normal: 600;
+  --silent-type-strong: 800;
+  --silent-type-head: 900;
+  --silent-type-caption: 1.4;
+  --silent-type-tall: 1.15;
+  --silent-type-close: 1;
+  --silent-letter-head: -0.055em;
+  --silent-letter-clock: -0.08em;
+  --silent-mono: ui-monospace, "Menlo", monospace;
+  --silent-type-cue: 19px;
+  --silent-heat-text: 17px;
+  --silent-type-large: 24px;
+  --silent-stroke-small: 2px;
+  --silent-stroke-medium: 3px;
+  --silent-cue-outline: 3.5px;
+  --silent-em: 1em;
+  --silent-type-min: 1rem;
+  --silent-type-max: 1.25rem;
+  --silent-stove-rise: 16%;
+  --silent-space-unit: 1px;
+  --silent-turn-layer: 14px;
+}

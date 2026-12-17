@@ -1,0 +1,716 @@
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+:root {
+  color-scheme: dark;
+  background: var(--color-silent-night);
+  color: var(--color-silent-light);
+  font-family: var(--font-body);
+  font-weight: var(--silent-type-normal);
+}
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overscroll-behavior: none;
+}
+body {
+  display: grid;
+  place-items: center;
+  background: var(--color-silent-night);
+}
+button {
+  font: inherit;
+  line-height: var(--silent-type-close);
+  cursor: pointer;
+  color: inherit;
+  border: 0;
+  appearance: none;
+  background: transparent;
+  padding: 0;
+  touch-action: manipulation;
+}
+[hidden] {
+  display: none !important;
+}
+button:focus-visible {
+  outline: calc(var(--silent-space-unit) * 2) solid var(--color-silent-warm);
+  outline-offset: 2px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+#scene {
+  width: min(100vw, 72vh);
+  width: min(100vw, 72dvh);
+  height: 100vh;
+  height: 100dvh;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  container-type: size;
+  background: var(--color-silent-room);
+}
+#night,
+#models {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#night {
+  background: url("./assets/kitchen.jpg") center/100% 100% no-repeat;
+  z-index: -1;
+}
+h1 {
+  margin: 0;
+  position: absolute;
+  left: 0;
+  width: 100%;
+  top: 16%;
+  font-size: min(12cqw, 8.5cqh);
+  font-weight: var(--silent-type-head);
+  line-height: var(--silent-type-tall);
+  letter-spacing: var(--silent-letter-head);
+  text-align: center;
+  color: var(--color-silent-light);
+  text-shadow: 0 calc(var(--silent-em) * 0.045) var(--color-silent-wood);
+  pointer-events: none;
+}
+#scene:not([data-state="menu"]) h1 {
+  visibility: hidden;
+}
+header {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  left: 0;
+  right: 0;
+  top: max(2cqh, env(safe-area-inset-top));
+  height: max(44px, 10cqw);
+  z-index: 5;
+}
+#home,
+#sound {
+  position: absolute;
+  width: max(44px, 10cqw);
+  height: max(44px, 10cqw);
+  display: grid;
+  place-items: center;
+  color: var(--color-silent-light);
+}
+#home svg,
+#sound svg {
+  width: 56%;
+  fill: currentColor;
+}
+#home {
+  left: 3cqw;
+}
+#sound {
+  right: 3cqw;
+}
+#sound[aria-pressed="true"] .muted,
+#sound[aria-pressed="false"] .loud {
+  display: none;
+}
+#score {
+  display: flex;
+  align-items: baseline;
+  gap: 1.25cqw;
+  font-size: 4.4cqw;
+  line-height: var(--silent-type-close);
+  color: var(--color-silent-muted);
+  font-variant-numeric: tabular-nums;
+}
+#score strong {
+  color: var(--color-silent-light);
+  font-size: 6.8cqw;
+  font-weight: var(--silent-type-strong);
+}
+#board {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  isolation: isolate;
+}
+#board .oven {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  container-type: size;
+  cursor: pointer;
+}
+#board .oven:disabled {
+  cursor: default;
+}
+#board .oven::after {
+  content: "";
+  position: absolute;
+  left: 7%;
+  width: 88%;
+  bottom: 7%;
+  height: 11%;
+  background: var(--color-silent-shadow-soft);
+  filter: blur(3px);
+  border-radius: 50%;
+  z-index: -1;
+}
+.oven .food,
+.oven .chime {
+  display: none;
+}
+.oven.ringing .chime {
+  display: block;
+  position: absolute;
+  z-index: 3;
+  right: -5%;
+  top: -12%;
+  color: var(--color-silent-light);
+  font-size: clamp(calc(var(--silent-space-unit) * 17), 32cqw, calc(var(--silent-space-unit) * 38));
+  transform: rotate(-9deg);
+  font-weight: var(--silent-type-strong);
+  white-space: nowrap;
+  text-shadow: 0 calc(var(--silent-em) * 0.07) calc(var(--silent-em) * 0.07)
+    var(--color-silent-room);
+}
+#scene:not([data-state="menu"]) #night {
+  filter: brightness(0.64);
+}
+#scene[data-state="knock"] #models,
+#scene[data-state="knock"] #board {
+  visibility: hidden;
+}
+#scene[data-state="knock"] #night {
+  background: radial-gradient(
+    ellipse at center,
+    var(--color-silent-lit),
+    var(--color-silent-night) 75%
+  );
+  filter: none;
+}
+#models.ring {
+  animation: shudder 0.21s ease-out;
+}
+#block {
+  position: absolute;
+  width: min(96cqw, 57cqh);
+  aspect-ratio: 354/351;
+  left: 50%;
+  top: 47%;
+  transform: translate(-50%, -50%);
+  transform-origin: 68% 50%;
+  container-type: inline-size;
+  animation: pullback 0.62s cubic-bezier(0.15, 0.78, 0.28, 1) both;
+}
+#cutaway {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0.7cqw 1.5cqw 0 var(--color-silent-shadow));
+}
+#cutaway svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.room:not(.near) .room-light,
+.room:not(.near) .room-interior {
+  animation: lights 0.18s 0.43s both;
+}
+.neighbor {
+  animation: neighbor-in 0.11s calc(var(--puzzle-hit) - 160ms) both;
+}
+.contact,
+.plaster {
+  fill: none;
+  stroke: var(--color-silent-gold);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0;
+  animation: contact 0.49s var(--puzzle-hit) forwards;
+}
+.plaster {
+  stroke: var(--color-silent-warm);
+  stroke-width: 3;
+  opacity: 0;
+  animation: wall-flex 0.4s var(--puzzle-hit) forwards;
+}
+.knock-word {
+  font-weight: var(--silent-type-head);
+  font-size: calc(var(--silent-space-unit) * 19);
+  pointer-events: none;
+  letter-spacing: var(--silent-letter-head);
+  fill: var(--color-silent-gold);
+  stroke: var(--color-silent-edge);
+  stroke-width: calc(var(--silent-space-unit) * 3.5);
+  paint-order: stroke fill;
+  opacity: 0;
+  animation: knock-word 0.67s var(--puzzle-hit) forwards;
+}
+@keyframes knock-word {
+  0%,
+  16%,
+  32%,
+  56% {
+    opacity: 1;
+  }
+  25% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+#middle {
+  position: absolute;
+  top: 36.47%;
+  left: 34.75%;
+  width: 28.8%;
+  height: 25.93%;
+  display: grid;
+  place-items: center;
+  background: url("./assets/kitchen.jpg") center 61%/100% 133% no-repeat;
+  box-shadow: inset 0 0 0 calc(var(--silent-space-unit) * 1) var(--color-silent-room);
+}
+#middle img {
+  width: 59%;
+  margin-top: var(--silent-stove-rise);
+  filter: drop-shadow(1px 2px 2px var(--color-silent-shadow));
+}
+#middle b {
+  position: absolute;
+  top: 9%;
+  right: 5%;
+  font-size: 4.7cqw;
+  color: var(--color-silent-light);
+  transform: rotate(-8deg);
+  text-shadow: 0 calc(var(--silent-em) * 0.09) var(--color-silent-room);
+  animation: cutaway-chime 0.55s ease-out both;
+}
+footer {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: min(2.2cqh, 4.3cqw);
+  bottom: max(8cqh, calc(env(safe-area-inset-bottom) + 4.4cqh));
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+footer p {
+  font-size: clamp(
+    calc(var(--silent-space-unit) * 14),
+    4.8cqw,
+    calc(var(--silent-space-unit) * 24)
+  );
+  line-height: var(--silent-type-caption);
+  text-align: center;
+  margin: 0;
+  color: var(--color-silent-light);
+  text-shadow: 0 calc(var(--silent-em) * 0.12) calc(var(--silent-em) * 0.25)
+    var(--color-silent-shadow);
+}
+footer p span {
+  color: var(--color-silent-timer);
+}
+.push {
+  width: min(68%, 340px);
+  height: min(16cqw, 9cqh);
+  min-height: 44px;
+  border-radius: var(--radius-control);
+  font-size: clamp(
+    calc(var(--silent-space-unit) * 17),
+    5.8cqw,
+    calc(var(--silent-space-unit) * 24)
+  );
+  font-weight: var(--silent-type-strong);
+  color: var(--color-silent-night);
+  background: var(--color-silent-warm);
+  box-shadow: 0 calc(var(--silent-space-unit) * 3) var(--color-silent-wood);
+  pointer-events: auto;
+}
+.push:active {
+  transform: translateY(2px);
+  box-shadow: 0 calc(var(--silent-space-unit) * 1) var(--color-silent-wood);
+}
+#scene[data-state="knock"] footer {
+  bottom: max(7.6cqh, calc(env(safe-area-inset-bottom) + 4cqh));
+}
+@keyframes pullback {
+  0%,
+  48% {
+    transform: translate(-50%, -50%) scale(1.4);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@keyframes shudder {
+  0%,
+  100% {
+    transform: none;
+  }
+  34% {
+    transform: translateX(2px);
+  }
+  68% {
+    transform: translateX(-1px);
+  }
+}
+@keyframes lights {
+  from {
+    opacity: 0.28;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes neighbor-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes contact {
+  0%,
+  12%,
+  35%,
+  49% {
+    opacity: 1;
+  }
+  28%,
+  59% {
+    opacity: 0.12;
+  }
+  100% {
+    opacity: 0.6;
+  }
+}
+@keyframes wall-flex {
+  0%,
+  13%,
+  42.5%,
+  56% {
+    transform: translateX(3px);
+    opacity: 1;
+  }
+  26%,
+  70% {
+    transform: none;
+    opacity: 0.3;
+  }
+  100% {
+    transform: none;
+    opacity: 0.52;
+  }
+}
+@keyframes cutaway-chime {
+  0%,
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #block,
+  #models.ring,
+  .room-light,
+  .room-interior,
+  #middle b,
+  .neighbor,
+  .contact,
+  .plaster,
+  .knock-word {
+    animation: none !important;
+  }
+  #middle b,
+  .contact,
+  .plaster,
+  .knock-word {
+    opacity: 1;
+  }
+  #middle {
+    transform: none !important;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #scene {
+    width: 100vw;
+  }
+  #night {
+    background-size: cover;
+    background-position: center 58%;
+  }
+  h1 {
+    width: 43%;
+    left: 2%;
+    top: 24%;
+    font-size: 13cqh;
+  }
+  #score {
+    font-size: 5.5cqh;
+  }
+  #score strong {
+    font-size: 8cqh;
+  }
+  #home,
+  #sound {
+    width: max(44px, 11cqh);
+    height: max(44px, 11cqh);
+  }
+  #scene footer {
+    width: 46%;
+    bottom: 14%;
+    left: 0;
+    gap: 4cqh;
+  }
+  footer p {
+    font-size: max(calc(var(--silent-space-unit) * 14), 4.5cqh);
+  }
+  .push {
+    height: 14cqh;
+    font-size: max(calc(var(--silent-space-unit) * 17), 5.5cqh);
+  }
+  #scene[data-state="play"] footer,
+  #scene[data-state="next"] footer {
+    bottom: 31%;
+  }
+  #block {
+    width: min(48cqw, 80cqh);
+    left: 72%;
+    top: 52%;
+  }
+}
+.fallback .food {
+  display: block;
+  position: relative;
+  width: 85%;
+  height: 72%;
+  background: var(--color-silent-wood);
+  border-radius: var(--radius-control);
+  transform: perspective(500px) rotateY(-12deg) rotateX(5deg);
+  transform-style: preserve-3d;
+  box-shadow: 1cqw -1cqw var(--color-silent-wood-hi);
+}
+.food > span {
+  position: absolute;
+  inset: 0;
+  background:
+    url("./assets/oven.webp?v=ae49f2d330f6e429e6f563775de72b8e9ca549ff37a2b3b61aaacc3f16b1c16c") center/100% 100%,
+    var(--color-silent-shell);
+  border-radius: var(--radius-control);
+  transform-origin: left center;
+  transition: transform 0.18s;
+}
+.open .food > span {
+  transform: rotateY(-63deg);
+}
+.food > b {
+  position: absolute;
+  left: 12%;
+  top: 20%;
+  width: 53%;
+  font: var(--silent-type-head) 20cqw/1 var(--silent-mono);
+  color: var(--color-silent-amber);
+  letter-spacing: var(--silent-letter-clock);
+}
+.active .food > b {
+  color: var(--color-silent-timer);
+}
+.open .food > b {
+  display: none;
+}
+.food > i {
+  display: none;
+}
+.active .food > i {
+  display: block;
+  position: absolute;
+  height: 2.5%;
+  top: 65%;
+  left: 18%;
+  width: calc(44% * var(--puzzle-second, 1));
+  background: var(--color-silent-timer);
+}
+@media (prefers-reduced-motion: reduce) {
+  .food > span {
+    transition: none;
+  }
+}
+
+#impact-banner {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: max(10.3cqh, calc(env(safe-area-inset-top) + 54px));
+  transform: translateX(-50%) rotate(-4deg);
+  width: 100%;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  color: var(--color-silent-gold);
+  font-size: min(7.4cqw, 5.3cqh);
+  font-weight: var(--silent-type-head);
+  letter-spacing: var(--silent-letter-head);
+  line-height: var(--silent-type-tall);
+  -webkit-text-stroke: 0.1em var(--color-silent-edge);
+  paint-order: stroke fill;
+  text-shadow:
+    0 calc(var(--silent-em) * 0.13) 0 var(--color-silent-impact),
+    0 calc(var(--silent-em) * 0.22) calc(var(--silent-em) * 0.25) var(--color-silent-shadow);
+  animation: banner-slam 0.42s cubic-bezier(0.16, 0.82, 0.26, 1) both;
+}
+#impact-banner:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -55% -8%;
+  opacity: 0.58;
+  pointer-events: none;
+  background: repeating-conic-gradient(
+    from 11deg,
+    var(--color-silent-ray) 0deg 2deg,
+    transparent 2deg 18deg
+  );
+  mask-image: radial-gradient(
+    ellipse,
+    transparent 0 27%,
+    var(--color-silent-shadow) 44%,
+    transparent 72%
+  );
+  animation: banner-rays 0.54s ease-out both;
+}
+@keyframes banner-slam {
+  0% {
+    opacity: 0.25;
+    transform: translateX(-50%) rotate(-8deg) scale(1.33);
+  }
+  46% {
+    opacity: 1;
+    transform: translateX(-50%) rotate(-4deg) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) rotate(-4deg) scale(1);
+  }
+}
+@keyframes banner-rays {
+  from {
+    opacity: 0.78;
+  }
+  to {
+    opacity: 0.28;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #impact-banner,
+  #impact-banner:before {
+    animation: none;
+  }
+}
+
+/* Host bars can cover the page without changing CSS viewport dimensions. */
+footer,
+#scene[data-state="knock"] footer,
+#scene[data-state="play"] footer,
+#scene[data-state="next"] footer {
+  z-index: 6;
+  top: var(--puzzle-safe-limit, calc(70cqh - 14px));
+  bottom: auto;
+  transform: translateY(-100%);
+  padding: 0 calc(var(--silent-space-unit) * 8);
+  gap: calc(var(--silent-space-unit) * 8);
+}
+.result-actions {
+  display: flex;
+  width: min(96%, 440px);
+  gap: calc(var(--silent-space-unit) * 8);
+  justify-content: center;
+}
+.result-actions .push {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  width: auto;
+  min-height: 44px;
+  height: auto;
+  padding: calc(var(--silent-space-unit) * 6) calc(var(--silent-space-unit) * 8);
+  text-align: center;
+  line-height: var(--silent-type-tall);
+  font-size: clamp(var(--silent-type-min), 4.2cqw, var(--silent-type-max));
+  text-decoration: none;
+}
+#share {
+  background: var(--color-cafe-green);
+  color: var(--color-paper-raised);
+  box-shadow: 0 calc(var(--silent-space-unit) * 3) var(--color-cafe-green-hover);
+}
+#share:focus-visible {
+  outline: calc(var(--silent-space-unit) * 2) solid var(--color-silent-warm);
+  outline-offset: 2px;
+}
+#best {
+  font-weight: var(--silent-type-strong);
+}
+#scene[data-state="knock"] #block {
+  top: 37%;
+}
+:lang(en) #impact-banner {
+  white-space: normal;
+  font-size: min(5.4cqw, 5cqh);
+}
+:lang(en) h1 {
+  font-size: min(8.4cqw, 8cqh);
+  padding-inline: calc(var(--silent-space-unit) * 8);
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #scene footer {
+    width: 46%;
+    top: var(--puzzle-safe-limit, calc(70cqh - 14px));
+    bottom: auto;
+    gap: calc(var(--silent-space-unit) * 8);
+  }
+  #scene[data-state="knock"] #block {
+    top: 39%;
+  }
+}
+
+#scene {
+  --puzzle-safe-limit: calc(70cqh - var(--silent-turn-layer));
+  --puzzle-hit: 0ms;
+  --puzzle-second: 1;
+}
+
+#board .oven,
+#board .oven:disabled {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  min-height: 0;
+}
+#home,
+#sound {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
