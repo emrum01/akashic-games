@@ -1,0 +1,12 @@
+俺の缶詰だ / 素材クレジット
+
+柴犬 Taiki: Roberto Vasarri 撮影「Shiba inu taiki.jpg」（Public domain）。
+https://commons.wikimedia.org/wiki/File:Shiba_inu_taiki.jpg
+背景を除去し、座り姿の体と尻尾を補ってゲーム用に加工しています。
+残りの柴犬と豆缶はこの作品用に制作した実写風画像。既存のミーム画像・GIFは複製していません。
+
+段を抜くときのエフェクトは Maneki VFX の impact_3d から一部移植しました。
+Copyright (c) 2026 Pluh Inc. / MIT License （全文は maneki-impact.mjs 冒頭）
+https://github.com/francosae/maneki-vfx/tree/38e2a71403ebbf30bab5836360419b0c7c5a9a32
+
+効果音は Web Audio で合成しています。Splice 等の外部音源は含みません。
