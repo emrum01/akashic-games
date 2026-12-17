@@ -8,6 +8,7 @@ import {render} from './scene.mjs';
 import {make3D} from './scene-3d.mjs';
 import {impactDuration} from './maneki-impact.mjs';
 import {installPlayfieldTouchGuard} from './playfield-touch.mjs';
+import {createGameAudio,eventSound} from './game-audio.mjs';
 
 const PUBLIC_GAME_URL='https://games.escape-safari.com/hammer-daruma/';
 const $=id=>document.getElementById(id);
@@ -38,7 +39,8 @@ const ui={cabinet:$('cabinet'),pause:$('pause'),score:$('score'),health:$('healt
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function getSaved(k,d){try{return localStorage.getItem('daruma-spin:'+k)??d;}catch{return d;}}
 function save(k,v){try{localStorage.setItem('daruma-spin:'+k,v);}catch{/* Storage is optional. */}}
-let audible=getSaved('sound','no')==='yes',audio=null;
+let audible=getSaved('sound','no')==='yes';
+const audio=createGameAudio(audible);
 let game=newGame(),camera=cameraTarget(game.p),pointer=null,scale=1,bounds={w:0,h:0,x:0,y:0},last=0,dirty=true;
 let effects=[],announcement='';
 const keys=new Set();
@@ -81,25 +83,13 @@ function updateSound(){
   ui.sound.setAttribute('aria-pressed',String(audible));
   ui.sound.setAttribute('aria-label',audible?'音をオフにする':'音をオンにする');
 }
-function unlock(){if(!audible)return;
-  try{audio??=new AudioContext();if(audio.state!=='running')audio.resume().catch(()=>{});}catch{/* Audio is optional. */}
-}
-function beep(type){
-  if(!audible||audio?.state!=='running')return;
-  const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
-  const map={hit:[236,86,.11],pickup:[470,970,.16],clear:[430,710,.21],attack:[175,64,.28],lost:[150,52,.28]}[type];
-  if(!map)return;
-  const [start,end,len]=map;o.type=type==='hit'?'triangle':'sine';
-  o.frequency.setValueAtTime(start,t);o.frequency.exponentialRampToValueAtTime(end,t+len*.78);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(type==='hit'?.105:.115,t+.012);
-  g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+len);
-}
-ui.sound.addEventListener('click',()=>{audible=!audible;save('sound',audible?'yes':'no');updateSound();unlock();});
+ui.sound.addEventListener('click',()=>{audible=!audible;save('sound',audible?'yes':'no');updateSound();audio.setEnabled(audible);});
 updateSound();
 
 function eventLoop(){
   for(const e of game.events.splice(0)){
-    beep(e.type);
+    const sound=eventSound(e);
+    if(sound)audio.play(sound);
     switch(e.type){
       case 'hit':{
         if(!reduced.matches)ui.score.animate([{transform:'scale(1)'},{transform:'scale(1.13)'},{transform:'scale(1)'}],{duration:180,easing:'ease-out'});
@@ -146,7 +136,7 @@ function clearPointer(e){
   stop(game);
 }
 function togglePlay(){
-  unlock();
+  audio.unlock();
   const resume=game.mode==='paused';
   if(resume)game.mode='playing';
   else{

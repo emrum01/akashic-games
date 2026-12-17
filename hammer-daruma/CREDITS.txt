@@ -10,3 +10,8 @@ Copyright (c) 2026 Pluh Inc. / MIT License （全文は maneki-impact.mjs 冒頭
 https://github.com/francosae/maneki-vfx/tree/38e2a71403ebbf30bab5836360419b0c7c5a9a32
 
 効果音は Web Audio で合成しています。Splice 等の外部音源は含みません。
+
+Sound design: original game mixes with three licensed Splice Sounds.
+- PSE: The Producer's Library / Wood Shots: SPLC-1323 Wood Impact Hit and SPLC-1291 Wood Bedframe Collapse.
+- Epic Stock Media / Battle Royale Game: Quick Shing Positive Boost 2 Short.
+Game-integrated audio only; original samples are not distributed.
