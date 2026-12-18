@@ -7,8 +7,8 @@
 <link rel="canonical" href="https://games.escape-safari.com/principal-podium-3d/">
 <title>校長に話させるな</title>
 <link rel="stylesheet" href="./book-controls.css">
-<link rel="stylesheet" href="./style.css?v=94b1e911288542fb">
-<script type="module" src="./game.js?v=64c8cd92738632f5"></script>
+<link rel="stylesheet" href="./style.css?v=7f2d93fce819e9eb">
+<script type="module" src="./game.js?v=dd00237e6454b55c"></script>
 </head>
 <body>
 <main id="game" class="cabinet" data-phase="ready" data-threat="read">
@@ -16,8 +16,14 @@
     <h1 data-copy="title">校長に話させるな</h1>
     <div class="utility">
       <button type="button" class="book-button icon" id="help-btn" aria-haspopup="dialog" aria-label="遊び方">?</button>
-      <button type="button" class="book-button icon sound" id="sound" aria-pressed="false" aria-label="音">
-        <span class="speaker" aria-hidden="true"></span>
+      <button type="button" class="book-button icon sound" id="sound" aria-pressed="false" aria-label="ゲーム音">
+        <svg class="sound-icon" width="24" height="24" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+              aria-hidden="true" focusable="false">
+              <path d="M11 5 6 9H3v6h3l5 4z"/>
+              <path class="sound-waves" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>
+              <path class="sound-slash" d="m4 20 16-16"/>
+            </svg>
       </button>
     </div>
   </header>
@@ -46,7 +52,7 @@
     </div>
     <div id="opening" class="overlay opening">
       <div class="opening-paper">
-        <p data-principal-intro="openingGoal">バレずに騒げ。</p>
+        <p data-principal-intro="openingGoal">校長に話を始めさせないために、静まるまでの時間を伸ばせ</p>
         <button type="button" id="start" class="book-button decisive" data-copy="start">はじめる</button>
       </div>
     </div>

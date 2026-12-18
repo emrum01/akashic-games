@@ -37,9 +37,10 @@ button,a{-webkit-tap-highlight-color:transparent}
 button:not(:disabled),a{cursor:pointer}
 .book-button{display:inline-grid;place-items:center}
 .book-button.icon{width:46px;height:46px;min-height:46px;padding:0;font-size:1.08rem;border:1px solid #a5adc0;background:#fff3d7;box-shadow:0 2px #c1b69a;color:#294b68}
-.speaker{position:relative;width:19px;height:17px;display:inline-block;background:currentColor;clip-path:polygon(0 33%,30% 33%,59% 7%,59% 92%,30% 67%,0 67%);}
-.sound[aria-pressed=false]::after{content:"";width:19px;height:2px;background:#a65346;transform:rotate(-46deg);position:absolute}
-.sound[aria-pressed=true]::after{content:"";width:10px;height:13px;border:2px solid currentColor;border-width:0 2px 0 0;border-radius:50%;position:absolute;transform:translateX(6px)}
+.sound[aria-pressed="false"] .sound-waves,
+.sound[aria-pressed="true"] .sound-slash {
+  display: none;
+}
 .board{position:relative;overflow:hidden;isolation:isolate;display:grid;border:3px solid #877e9a;border-color:#c5bad0 #928baa #80799a; border-radius:18px;background:#c0b299; min-height:0;box-shadow:0 2px #53647f5c,0 6px 15px #50475a27}
 #gym,.glaze{width:100%;height:100%;position:absolute;inset:0;display:block}
 .glaze{pointer-events:none;box-shadow:inset 0 0 15px #182e6742,inset 0 1px 4px #fff6dc70}
