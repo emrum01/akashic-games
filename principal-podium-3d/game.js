@@ -34,6 +34,6 @@ addEventListener("pageshow", queueSync);
 visible?.addEventListener("resize", queueSync);
 visible?.addEventListener("scroll", queueSync);
 
-const prompts={"ja":{"openingGoal":"校長がよそ見した隙に、体育館をざわつかせよう。","openingControls":"「噂」でこっそり、「奇声」で一気に。見つかるとボルテージが下がる。","openingScore":"制限は30秒。静かになるまでの記録をどこまで伸ばせる？"},"en":{"openingGoal":"Make the gym noisy while the principal looks away.","openingControls":"Spread a rumour or risk a yell. Get caught and the noise drops.","openingScore":"Keep the gym noisy. You have 30 seconds."}}[(document.documentElement.lang==="en"?"en":"ja")];
+const prompts={"ja":{"openingGoal":"バレずに騒ぎを続けろ。"},"en":{"openingGoal":"Stay loud, stay unseen."}}[(document.documentElement.lang==="en"?"en":"ja")];
 for(const e of document.querySelectorAll("[data-principal-intro]")) e.textContent=prompts[e.dataset.principalIntro];
 })();
