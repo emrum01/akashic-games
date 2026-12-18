@@ -112,6 +112,8 @@ const akashicCompletionSharePosts = /* BEGIN VERIFIED X POSTS */ {
     "https://x.com/nazotoki_cafe/status/2133140128671596958",
   "https://games.escape-safari.com/games/nazo-20261104-open-interval/":
     "https://x.com/nazotoki_cafe/status/2125137348518420569",
+  "https://games.escape-safari.com/hammer-daruma/":
+    "https://x.com/nazotoki_cafe/status/2133502512603005214",
   "https://games.escape-safari.com/kobako/":
     "https://x.com/nazotoki_cafe/status/2117889641483489451",
   "https://games.escape-safari.com/last-bridge/":

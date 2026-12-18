@@ -256,12 +256,12 @@ function readout() {
   if (game.mode === "lost" && game.time - game.lostAt > 0.52 && ui.overlay.hidden) {
     setText(ui.final, game.score);
     ui.result.hidden = false;
-    ui.share.href = globalThis.AkashicCompletion.createShareIntent(
+    ui.share.href = globalThis.AkashicCompletion.appendVerifiedPostToIntent(globalThis.AkashicCompletion.createShareIntent(
       "『俺の缶詰だ』で、ダルマを" + game.score + "段ぶっ飛ばした！",
       PUBLIC_GAME_URL,
       "",
       false
-    );
+    ), PUBLIC_GAME_URL);
     ui.share.hidden = false;
     setText(ui.action, "もう一回");
     ui.overlay.hidden = false;
