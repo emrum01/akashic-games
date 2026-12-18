@@ -86,10 +86,6 @@ a {
   box-shadow: var(--elevation-utility-icon);
   color: var(--color-utility-icon-ink);
 }
-.sound[aria-pressed="false"] .sound-waves,
-.sound[aria-pressed="true"] .sound-slash {
-  display: none;
-}
 .board {
   position: relative;
   overflow: hidden;

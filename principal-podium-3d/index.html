@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="./book-controls.css" />
     <link rel="stylesheet" href="./style.css" />
     <link rel="stylesheet" href="./mobile-controls.css" />
-    <script type="module" src="./game.js?v=96d08672a5e97aa2"></script>
+    <script type="module" src="./game.js?v=658b3299ba22026e"></script>
   </head>
   <body>
     <main id="game" class="cabinet" data-phase="ready" data-threat="read">
@@ -33,12 +33,11 @@
             aria-pressed="false"
             aria-label="ゲーム音"
           >
-            <svg class="sound-icon" width="24" height="24" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            <svg class="sound-icon" data-sound-state="off" width="24" height="24" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
               aria-hidden="true" focusable="false">
               <path d="M11 5 6 9H3v6h3l5 4z"/>
-              <path class="sound-waves" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>
-              <path class="sound-slash" d="m4 20 16-16"/>
+              <path class="sound-slash" d="M15 8l6 8"/>
             </svg>
           </button>
         </div>
@@ -111,6 +110,14 @@
         結果を見る
       </button>
     </main>
+    <template id="sound-on-icon">
+      <svg class="sound-icon" data-sound-state="on" width="24" height="24" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true" focusable="false">
+        <path d="M11 5 6 9H3v6h3l5 4z"/>
+        <path class="sound-waves" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>
+      </svg>
+    </template>
     <template id="help">
       <h2 id="help-title" data-copy="help">遊び方</h2>
       <p data-copy="howNoise"></p>
