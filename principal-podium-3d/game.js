@@ -34,6 +34,6 @@ addEventListener("pageshow", queueSync);
 visible?.addEventListener("resize", queueSync);
 visible?.addEventListener("scroll", queueSync);
 
-const prompts={"ja":{"openingGoal":"バレずに騒ぎを続けろ。"},"en":{"openingGoal":"Stay loud, stay unseen."}}[(document.documentElement.lang==="en"?"en":"ja")];
+const prompts={"ja":{"openingGoal":"バレずに騒げ。"},"en":{"openingGoal":"Be loud. Stay unseen."}}[(document.documentElement.lang==="en"?"en":"ja")];
 for(const e of document.querySelectorAll("[data-principal-intro]")) e.textContent=prompts[e.dataset.principalIntro];
 })();

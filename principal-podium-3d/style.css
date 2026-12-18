@@ -1,7 +1,8 @@
 :root {
   font: 700 16px/1.4 ui-rounded, "Avenir Next", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Segoe UI", sans-serif;
   color:#142842;
-  background:#f0eadc;
+  --color-assembly-exterior-fill: #f0eadc;
+  background:var(--color-assembly-exterior-fill);
   color-scheme:light;
   --color-cafe-line:#b0bbd2;
   --radius-control:12px;
@@ -21,8 +22,9 @@ html:has(.cabinet[data-phase=assembly]){overscroll-behavior-y:none}
 .cabinet[data-phase=assembly] .board,
 .noise-controls .book-button{touch-action:pinch-zoom}
 .cabinet[data-phase=assembly] .board{-webkit-touch-callout:none}
-body{display:grid;justify-items:center;background:linear-gradient(#fff6df,#e8ddc6);user-select:none;-webkit-user-select:none}
+body{display:grid;justify-items:center;background:var(--color-assembly-exterior-fill);user-select:none;-webkit-user-select:none}
 .cabinet{
+  background:var(--color-assembly-exterior-fill);
   display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;
   gap:10px;width:min(1120px,100%);height:100vh;height:100dvh;min-height:0;
   padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right))
