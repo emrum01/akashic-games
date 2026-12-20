@@ -166,6 +166,8 @@ const akashicCompletionSharePosts = /* BEGIN VERIFIED X POSTS */ {
     "https://x.com/nazotoki_cafe/status/2126254710395117592",
   "https://games.escape-safari.com/weight-of-wind/":
     "https://x.com/nazotoki_cafe/status/2128429041732694191",
+  "https://games.escape-safari.com/silent-range/":
+    "https://x.com/nazotoki_cafe/status/2134564139318325758",
 }; /* END VERIFIED X POSTS */
 const akashicCompletionShareUrl = (publicUrl) => {
   if (typeof publicUrl !== "string") {

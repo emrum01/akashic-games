@@ -248,8 +248,7 @@ function result(caption) {
   share.href = globalThis.AkashicCompletion.createShareIntent(
     text.shareText(best, game.count, game.target),
     publicUrl,
-    "",
-    false
+    ""
   );
   display(share, true);
   position();
