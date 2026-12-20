@@ -9,22 +9,18 @@ import {
   shift,
   criticalFraction,
 } from "./rules.js";
-import { copy, localeFor } from "./locale.js";
-import "./completion-record.js";
+import { copy, localeFor } from "./locale.js?v=languages-1";
+import "./completion-record.js?v=69cad914a3a2";
 import { emitGameTelemetry, initializeGameTelemetry } from "./game-telemetry-client.js";
 const telemetryId = "silent-range-r1";
 initializeGameTelemetry(telemetryId);
 function track(type, stage, step) {
   emitGameTelemetry(telemetryId, type, stage === undefined ? undefined : { stage, step });
 }
-const locale = localeFor(navigator.languages);
-const text = copy[locale];
 const publicUrl =
   location.hostname === "games.escape-safari.com"
     ? "https://games.escape-safari.com/silent-range/"
     : "";
-document.documentElement.lang = locale;
-document.title = text.title;
 
 import { makeKitchen } from "./kitchen.js";
 import { effects } from "./audio.js";
@@ -32,6 +28,9 @@ import { apartment, performers } from "./house.js";
 
 const $ = (id) => document.getElementById(id);
 const scene = $("scene"),
+  heading = scene.querySelector("h1"),
+  language = $("language"),
+  languages = $("languages"),
   board = $("board"),
   canvas = $("models"),
   action = $("action"),
@@ -44,6 +43,16 @@ const home = $("home"),
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const sfx = effects();
 const soundPreference = "silent-range:sound:v1";
+const localePreference = "silent-range:locale:v1";
+const automatic = localeFor(navigator.languages ?? [navigator.language]);
+let text,
+  selected = "";
+try {
+  const saved = localStorage.getItem(localePreference);
+  if (saved && Object.hasOwn(copy, saved)) {
+    selected = saved;
+  }
+} catch {}
 try {
   if (localStorage.getItem(soundPreference) === "on") {
     sound.setAttribute("aria-pressed", "true");
@@ -73,15 +82,34 @@ const impactBanner = $("impact-banner"),
   bestLabel = $("best"),
   share = $("share"),
   footer = line.parentElement;
-const hint = text.hint;
-scene.querySelector("h1").textContent = text.title;
-home.setAttribute("aria-label", text.home);
-sound.setAttribute("aria-label", text.sound);
-board.setAttribute("aria-label", text.board);
-block.setAttribute("aria-label", text.knock);
-$("middle").querySelector("b").textContent = text.bell;
-impactBanner.textContent = text.impact;
-share.textContent = text.share;
+function localize() {
+  const locale = selected || automatic;
+  text = copy[locale];
+  document.documentElement.lang = locale;
+  document.title = heading.textContent = text.title;
+  document.querySelector('meta[name="description"]').content = text.description;
+  language.setAttribute("aria-label", text.language + " · " + text.name);
+  language.querySelector("span").textContent = text.name;
+  languages.setAttribute("aria-label", text.language);
+  for (const button of languages.children) {
+    button.setAttribute("aria-pressed", String(button.value === selected));
+    if (!button.value) {
+      button.textContent = text.auto + " (" + copy[automatic].name + ")";
+    }
+  }
+  home.setAttribute("aria-label", text.home);
+  sound.setAttribute("aria-label", text.sound);
+  board.setAttribute("aria-label", text.board);
+  block.setAttribute("aria-label", text.knock);
+  $("middle").querySelector("b").textContent = text.bell;
+  impactBanner.textContent = text.impact;
+  share.textContent = text.share;
+  $("cutaway").replaceChildren(
+    new DOMParser().parseFromString(apartment(text.wall), "image/svg+xml").documentElement
+  );
+  wallFrame = performers($("cutaway"), $("middle"));
+  showMenu();
+}
 
 const display = (element, value) => (element.hidden = !value);
 const status = (state) => {
@@ -101,10 +129,12 @@ function position() {
       : Math.min(height, Math.max(1, visualViewport?.height ?? height));
   const safe = Math.min(height * 0.7, visible) - 14;
   scene.style.setProperty("--puzzle-safe-limit", safe + "px");
-  const upper = Math.max(52, height * 0.11);
+  const upper =
+    mode === "menu" && !wide
+      ? heading.offsetTop + heading.offsetHeight + 8
+      : Math.max(52, height * 0.11);
   // Keep play controls above potential host chrome, but allow the scenery to fill the screen.
-  const resultMode = mode === "early";
-  const lower = mode === "menu" || resultMode ? Math.min(safe, footer.offsetTop - 8) : safe;
+  const lower = !wide && !line.hidden ? safe - footer.offsetHeight - 8 : safe;
   const unitW = wide ? width * 0.51 : width * (count === 1 ? 0.95 : count === 2 ? 0.74 : 0.98);
   const hCap = Math.max(48, lower - upper);
   const ratio = count >= 16 ? 0.86 : count > 2 ? 0.801 : 0.793;
@@ -123,11 +153,7 @@ function position() {
   const cw = Math.min(unitW / cols, hCap / (ratio * rows));
   const ch = cw * ratio;
   const x = width * (wide ? 0.717 : 0.5);
-  const y = wide
-    ? safe * 0.56
-    : mode === "menu"
-      ? Math.min(lower - ch * 0.55, upper + hCap * 0.65)
-      : (upper + lower) * 0.5;
+  const y = wide ? safe * 0.56 : (upper + lower) * 0.5;
   layout = {
     width,
     height,
@@ -207,7 +233,7 @@ function showMenu() {
   ringPlan = null;
   ringStep = 0;
   ringing.clear();
-  line.textContent = hint;
+  line.textContent = text.hint;
   display(bestLabel, false);
   display(share, false);
   share.removeAttribute("href");
@@ -233,7 +259,7 @@ function play(round) {
   display(action, false);
   display(line, round === 0);
   say(text.round(game.target));
-  line.textContent = hint;
+  line.textContent = text.hint;
   score.firstElementChild.textContent = "0";
   score.lastElementChild.textContent = " / " + text.round(game.target);
   buttons();
@@ -272,7 +298,7 @@ function effect(event) {
     track("progress", "wave_cleared", game.round + 1);
     line.textContent = text.next(waveSize(game.round + 1));
     display(line, true);
-    say(text.cleared(best) + "。" + line.textContent);
+    say(text.cleared(best) + " " + line.textContent);
   } else if (event === "early") {
     track("fail", "too_early", game.round + 1);
     say(text.early);
@@ -465,8 +491,41 @@ document.addEventListener("visibilitychange", () => {
 new ResizeObserver(position).observe(scene);
 motion.addEventListener("change", position);
 visualViewport?.addEventListener("resize", position);
-$("cutaway").replaceChildren(
-  new DOMParser().parseFromString(apartment(text.wall), "image/svg+xml").documentElement
-);
-wallFrame = performers($("cutaway"), $("middle"));
-showMenu();
+function toggleLanguages(open) {
+  languages.hidden = !open;
+  language.setAttribute("aria-expanded", String(open));
+  scene.toggleAttribute("data-choosing", open);
+  if (open) {
+    languages.querySelector('[aria-pressed="true"]').focus();
+  } else {
+    language.focus();
+  }
+}
+language.addEventListener("click", () => toggleLanguages(languages.hidden));
+scene.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !languages.hidden) {
+    toggleLanguages(false);
+  }
+});
+for (const code of [...Object.keys(copy), ""]) {
+  const button = $("locale-button").content.firstElementChild.cloneNode(true);
+  button.value = code;
+  if (code) {
+    button.lang = code;
+    button.textContent = copy[code].name;
+  }
+  button.addEventListener("click", () => {
+    selected = code;
+    try {
+      if (code) {
+        localStorage.setItem(localePreference, code);
+      } else {
+        localStorage.removeItem(localePreference);
+      }
+    } catch {}
+    toggleLanguages(false);
+    localize();
+  });
+  languages.append(button);
+}
+localize();
