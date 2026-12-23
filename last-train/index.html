@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ja" data-wait>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
+    />
+    <meta name="theme-color" content="#060a0a" />
+    <title>終電・オブ・ザ・デッド</title>
+    <meta
+      name="description"
+      content="止まらない終電を、最後尾から先頭へ。スマホとPCのブラウザで無料で遊べる3Dシューティングゲームです。ゾンビと流血の表現があります。"
+    />
+    <link rel="canonical" href="https://games.escape-safari.com/last-train/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://games.escape-safari.com/last-train/" />
+    <meta property="og:title" content="終電・オブ・ザ・デッド / LAST TRAIN OF THE DEAD" />
+    <meta property="og:description" content="止まらない終電を、最後尾から先頭へ。ブラウザで無料で遊べる3Dシューティングゲームです。" />
+    <meta property="og:image" content="https://games.escape-safari.com/last-train/assets/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="駅の行先表示の形をした題名「終電・オブ・ザ・デッド」と、夜の列車の車内" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" as="font" type="font/woff2" href="./assets/board.woff2" crossorigin />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <main id="game" data-mode="title">
+      <canvas id="view" aria-hidden="true"></canvas>
+      <div id="surface"></div>
+      <div id="pain" aria-hidden="true"></div>
+      <div id="white" aria-hidden="true"></div>
+      <div class="bar top" aria-hidden="true"></div>
+      <div class="bar bottom" aria-hidden="true"></div>
+      <p id="words" aria-live="polite"></p>
+      <div id="veil" aria-hidden="true"></div>
+      <button type="button" class="book-button" id="skip" hidden><i data-text="skip"></i></button>
+      <!-- Pasteboard tickets, one torn off for every time he is hurt. -->
+      <div id="lives" role="img">
+        <svg viewBox="0 0 64 40" aria-hidden="true">
+          <path class="card" d="M4 4h56v9a7 7 0 0 0 0 14v9H4v-9a7 7 0 0 0 0-14z" />
+          <path class="line" d="M17 7v26M24 13h27M24 20h27M24 27h16" />
+        </svg>
+        <svg viewBox="0 0 64 40" aria-hidden="true">
+          <path class="card" d="M4 4h56v9a7 7 0 0 0 0 14v9H4v-9a7 7 0 0 0 0-14z" />
+          <path class="line" d="M17 7v26M24 13h27M24 20h27M24 27h16" />
+        </svg>
+        <svg viewBox="0 0 64 40" aria-hidden="true">
+          <path class="card" d="M4 4h56v9a7 7 0 0 0 0 14v9H4v-9a7 7 0 0 0 0-14z" />
+          <path class="line" d="M17 7v26M24 13h27M24 20h27M24 27h16" />
+        </svg>
+      </div>
+      <div id="aim" aria-hidden="true">
+        <svg viewBox="-50 -50 100 100">
+          <!-- Six arcs for six rounds. -->
+          <g id="rounds">
+            <g><path class="edge" d="M5.57 -39.61A40 40 0 0 1 31.52 -24.63" /><path class="fill" d="M5.57 -39.61A40 40 0 0 1 31.52 -24.63" /></g>
+            <g><path class="edge" d="M37.09 -14.98A40 40 0 0 1 37.09 14.98" /><path class="fill" d="M37.09 -14.98A40 40 0 0 1 37.09 14.98" /></g>
+            <g><path class="edge" d="M31.52 24.63A40 40 0 0 1 5.57 39.61" /><path class="fill" d="M31.52 24.63A40 40 0 0 1 5.57 39.61" /></g>
+            <g><path class="edge" d="M-5.57 39.61A40 40 0 0 1 -31.52 24.63" /><path class="fill" d="M-5.57 39.61A40 40 0 0 1 -31.52 24.63" /></g>
+            <g><path class="edge" d="M-37.09 14.98A40 40 0 0 1 -37.09 -14.98" /><path class="fill" d="M-37.09 14.98A40 40 0 0 1 -37.09 -14.98" /></g>
+            <g><path class="edge" d="M-31.52 -24.63A40 40 0 0 1 -5.57 -39.61" /><path class="fill" d="M-31.52 -24.63A40 40 0 0 1 -5.57 -39.61" /></g>
+          </g>
+          <path class="edge" d="M-17 0H-7M17 0H7M0-17V-7M0 17V7" />
+          <path class="mark" d="M-17 0H-7M17 0H7M0-17V-7M0 17V7" />
+          <circle class="dot" r="3.4" />
+        </svg>
+      </div>
+      <button type="button" class="book-button" id="reload"><b data-text="load"></b></button>
+      <button type="button" class="book-button" id="fire"><b data-text="fire"></b></button>
+      <button type="button" class="book-button" id="sound" aria-label="音" aria-pressed="false">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path fill="currentColor" d="M3 11h6l8-7v24l-8-7H3Z" />
+          <path class="off" d="m21 12 8 8m0-8-8 8" />
+          <path class="on" d="M21 11q5 5 0 10m4-14q9 9 0 18" />
+        </svg>
+      </button>
+      <section id="card">
+        <button type="button" class="book-button" id="language" aria-controls="languages" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <ellipse cx="12" cy="12" rx="4.5" ry="10" />
+            <path d="M2 12h20" />
+          </svg>
+          <span></span>
+        </button>
+        <div id="languages" role="group" hidden>
+          <button type="button" class="book-button" value="ja" lang="ja"></button>
+          <button type="button" class="book-button" value="en" lang="en"></button>
+          <button type="button" class="book-button" value="zh-Hans" lang="zh-Hans"></button>
+          <button type="button" class="book-button" value="zh-Hant" lang="zh-Hant"></button>
+          <button type="button" class="book-button" value="ko" lang="ko"></button>
+          <button type="button" class="book-button" value="pt-BR" lang="pt-BR"></button>
+          <button type="button" class="book-button" value="es" lang="es"></button>
+          <button type="button" class="book-button" value="fr" lang="fr"></button>
+          <button type="button" class="book-button" value="de" lang="de"></button>
+          <button type="button" class="book-button" value="id" lang="id"></button>
+          <button type="button" class="book-button" value=""></button>
+        </div>
+        <h1>
+          <span class="ja" lang="ja"><b>終電</b><i>・オブ・ザ・デッド</i></span>
+          <span class="all" lang="en"><b>LAST TRAIN</b><i>OF THE DEAD</i></span>
+          <svg viewBox="0 0 300 14" aria-hidden="true">
+            <path d="M7 7H286" />
+            <circle cx="7" cy="7" r="4" />
+            <circle cx="79" cy="7" r="4" />
+            <circle cx="151" cy="7" r="4" />
+            <circle cx="223" cy="7" r="4" />
+            <circle class="last" cx="291" cy="7" r="5.5" />
+          </svg>
+        </h1>
+        <p id="result"></p>
+        <p id="how"><span class="touch" data-text="touch"></span><span class="mouse" data-text="mouse"></span></p>
+        <div id="wait" role="status" hidden>
+          <i></i><span></span
+          ><button type="button" class="book-button" id="again" hidden data-text="again"></button>
+        </div>
+        <div id="load"><i></i></div>
+        <p id="warning" data-text="warning"></p>
+        <div id="choices">
+          <button type="button" class="book-button" id="loud" disabled></button>
+          <button type="button" class="book-button" id="quiet" disabled></button>
+        </div>
+        <div id="foot">
+          <p id="credit" data-text="credit"></p>
+          <a id="notice" href="./NOTICE.txt" target="_blank" rel="noopener" data-text="notice"></a>
+        </div>
+        <div id="ending"></div>
+      </section>
+    </main>
+  </body>
+</html>

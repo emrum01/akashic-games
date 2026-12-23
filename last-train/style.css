@@ -1,0 +1,1112 @@
+.completion-info { color:var(--color-muted); }
+.completion-meta { display:flex; flex-wrap:wrap; gap:4px 16px; align-items:center; }
+.creator-credit { display:inline-flex; align-items:center; min-height:44px; color:inherit; font-size:.875rem; text-underline-offset:3px; }
+.completion-cleared { font-size:.875rem; font-weight:600; }
+.completion-share { display:flex; align-items:center; justify-content:center; min-height:56px; padding:12px 16px; border-radius:var(--radius-control); text-decoration:none; font:inherit; }
+
+.completion-screen { width:min(100%,560px); margin:auto; padding:32px 20px; display:flex; flex-direction:column; gap:20px; align-items:stretch; text-align:center; }
+.completion-screen[hidden] { display:none; }
+.completion-screen h2 { margin:0; font-size:1.75rem; line-height:1.5; }
+.completion-screen .completion-share { background:var(--color-primary,#284637); color:var(--color-paper,#fff8e7); border:1px solid currentColor; font-weight:600; }
+.completion-retry { min-height:48px; padding:10px 16px; font:inherit; border:1px solid currentColor; border-radius:8px; background:transparent; color:inherit; }
+.completion-screen .creator-credit { align-self:center; }
+.completion-screen :focus-visible { outline:3px solid var(--color-focus,#b45b2a); outline-offset:3px; }
+.game-credit { margin-top:16px; }
+
+.completion-host { color:inherit; }
+dialog.completion-dialog { position:fixed; inset:50% auto auto 50%; transform:translate(-50%,-50%); z-index:50; width:min(460px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); margin:0; padding:24px 20px; overflow-y:auto; border:1px solid var(--color-border,#bcb799); border-radius:16px; background:var(--color-paper-raised,#fff9eb); color:var(--color-ink,#284637); box-shadow:0 20px 60px #14261d40; animation:completion-dialog-enter 380ms cubic-bezier(.2,.8,.2,1) both; }
+dialog.completion-dialog:not([open]) { display:none; }
+dialog.completion-dialog::backdrop { background:#14261d66; }
+.completion-close { align-self:flex-end; min-width:44px; min-height:44px; padding:8px 12px; border:1px solid currentColor; border-radius:8px; background:transparent; color:inherit; font:inherit; cursor:pointer; }
+.completion-announcement { text-align:center; }
+.completion-announcement h2 { font-size:clamp(1.25rem,5.5vw,1.5rem); line-height:1.5; overflow-wrap:anywhere; }
+.completion-announcement p { margin:8px 0 0; font-size:1.5rem; line-height:1.5; font-weight:600; }
+.completion-seal { display:block; width:56px; height:56px; margin:0 auto 16px; overflow:visible; }
+.completion-seal circle { fill:none; stroke:var(--color-primary,#284637); stroke-width:2; opacity:.35; }
+.completion-seal path { fill:none; stroke:var(--color-primary,#284637); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:45; animation:completion-check 600ms ease-out both; }
+@keyframes completion-dialog-enter { from { opacity:0; transform:translate(-50%,-46%) scale(.96); } to { opacity:1; transform:translate(-50%,-50%) scale(1); } }
+@keyframes completion-check { from { stroke-dashoffset:45; } to { stroke-dashoffset:0; } }
+@keyframes completion-message-enter { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+@media(prefers-reduced-motion:reduce) { dialog.completion-dialog,.completion-seal path,.chat-completion .completion-announcement { animation:none !important; } }
+
+/* Reading focus stays announced; interactive controls retain visible focus. */
+.completion-announcement h2:focus { outline:none; }
+
+.completion-credits{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 20px}.related-work{display:flex;align-items:center;gap:8px;font-size:14px}.related-work a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-underline-offset:3px}.completion-credits .creator-credit{margin:0}
+/* Every colour, letter and distance of the page. style.css only says where each is used. */
+@font-face {
+  /* Only the letters of the title (OFL, DOTGOTHIC16-LICENSE.txt). */
+  font-family: "Board";
+  src: url("./assets/board.woff2") format("woff2");
+}
+:root {
+  --bone: #eef0e2;
+  --brass: #e8c069;
+  --night: #060a0a;
+  --edge: 0 0 2px #000, 2px 2px 0 #000, -2px 2px 0 #000, 2px -2px 0 #000, -2px -2px 0 #000, 0 3px 6px #000;
+  --sans: "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --mincho: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  --edge-b: env(safe-area-inset-bottom, 0px);
+  --safe-b: max(var(--edge-b), var(--puzzle-under, 0px));
+  --safe-t: env(safe-area-inset-top, 0px);
+  --color-alarm: #ff4a2c;
+  --color-alarm-light: #ff8a64;
+  --color-black: #000;
+  --color-dot: #fff3cf;
+  --color-dot-edge: #120a04;
+  --color-blood: #8d0400cc;
+  --color-blood-clear: #7a000000;
+  --color-blood-dark: #3a0000;
+  --color-clear: #0000;
+  --color-fire: #ffb060;
+  --color-fire-clear: #ffb06000;
+  --color-flash: #fff2b8;
+  --color-glass-white: #f3f6e6;
+  --color-grey: #9aa;
+  --color-ink-deep: #0c0705;
+  --color-ink-warm: #1f0a03;
+  --color-lamp: #ffb52e;
+  --color-lamp-white: #f4f7f2;
+  --color-night-clear: #040a0a00;
+  --color-night-veil: #040a0ae6;
+  --color-panel: #0d1a1be6;
+  --color-panel-solid: #0d1a1bf2;
+  --color-panel-thin: #0b1617d9;
+  --color-plate: #07090bf0;
+  --color-plate-line: #59676a;
+  --color-plate-solid: #07090b;
+  --color-ring: #fff4;
+  --color-route: #2fb39a;
+  --color-rust: #8a3c17;
+  --color-rust-dark: #3c1706;
+  --color-rust-deep: #542008;
+  --color-rust-light: #a4471b;
+  --color-shade: #000a;
+  --color-shade-light: #0006;
+  --color-shade-soft: #0009;
+  --color-shade-thin: #0005;
+  --color-steel-line: #7d9896;
+  --color-teal: #12292b;
+  --color-teal-deep: #061011;
+  --color-teal-ink: #14201f;
+  --color-teal-light: #2f5355;
+  --color-ticket: #f0d9a4;
+  --color-ticket-line: #17100a;
+  --color-ticket-red: #9a3a1e;
+  --color-track: #fff2;
+  --color-white: #fff;
+  --font-board: "Board";
+  --font-narrow: "Avenir Next Condensed", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", sans-serif;
+  --weight-400: 400;
+  --weight-500: 500;
+  --weight-700: 700;
+  --weight-800: 800;
+  --weight-900: 900;
+  --text-11_5: 11.5px;
+  --text-12: 12px;
+  --text-13: 13px;
+  --text-14: 14px;
+  --text-15: 15px;
+  --text-16: 16px;
+  --text-18: 18px;
+  --text-23: 23px;
+  --text-24: 24px;
+  --text-choice-low: clamp(14px, 4.4vw, 16px);
+  --text-result: 1.125rem;
+  --text-result-head-low: 1.5rem;
+  --text-result-low: 1rem;
+  --text-result-title: clamp(26px, 8.4vmin, 56px);
+  --text-said: clamp(19px, 5.3vw, 26px);
+  --text-said-fight: clamp(16px, 4.9vw, 25px);
+  --text-said-wide: clamp(18px, 5.6vh, 26px);
+  --text-subtitle: min(37px, 8.6vw);
+  --text-subtitle-latin: min(38px, 9vw);
+  --text-subtitle-latin-low: min(27px, 7vw);
+  --text-subtitle-low: min(27px, 7.4vw);
+  --text-title: min(112px, 34vw);
+  --text-title-latin: min(62px, 14.4vw);
+  --text-title-latin-low: min(45px, 12vw);
+  --text-title-low: min(68px, 22vw);
+  --text-who: 0.7em;
+  --leading-1: 1;
+  --leading-1_3: 1.3;
+  --leading-1_5: 1.5;
+  --leading-1_7: 1.7;
+  --leading-1_12: 1.12;
+  --leading-1_45: 1.45;
+  --tracking-0_1: 0.1em;
+  --tracking-0_06: 0.06em;
+  --tracking-0_12: 0.12em;
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-5: 5px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-9: 9px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-30: 30px;
+  --space-46: 46px;
+  --space-sky: 3vh;
+  --radius-6: 6px;
+  --radius-8: 8px;
+  --shadow-button: 0 0 0 3px #0a0c0c, 0 6px 14px #000a, inset 0 2px 6px #ffe0a055;
+  --shadow-choice: 0 0 0 2px #0a0c0c, 0 5px 12px #000a;
+  --shadow-plate: 0 0 0 3px #0a0c0c, 0 10px 26px #000c;
+  --glow-note: 0 1px 4px #000;
+  --glow-said: 0 0 14px #000c;
+}
+html:lang(zh-Hans) {
+  --sans: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --mincho: var(--sans);
+}
+html:lang(zh-Hant) {
+  --sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --mincho: var(--sans);
+}
+html:lang(ko) {
+  --sans: "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --mincho: var(--sans);
+}
+#card h1 b {
+  --lamp: 3px;
+}
+[data-low] #card h1 b {
+  --lamp: 2px;
+}
+#ending {
+  --color-primary: #8a3c17;
+  --color-paper: var(--bone);
+  --color-paper-raised: #0a1516f2;
+  --color-ink: var(--bone);
+  --color-border: var(--brass);
+  --color-focus: var(--brass);
+  --radius-control: 8px;
+}
+/* Set by app.mjs, `fit`: how much of the page lies under an app's bar, and how much of it is free. */
+:root {
+  --puzzle-under: 0px;
+  --puzzle-free: 100vh;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+/* Letters of the phone itself, those of the language: nothing is fetched for them, and no character is drawn as in another country. */
+html:lang(ja) h1 .all,
+html:not(:lang(ja)) h1 .ja {
+  display: none;
+}
+/* Until the language is known (a moment) nothing is written in the wrong one. */
+html[data-wait] #card {
+  visibility: hidden;
+}
+[data-text] {
+  white-space: pre-line;
+}
+button i {
+  font-style: normal;
+}
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--night);
+  overscroll-behavior: none;
+}
+#game {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  color: var(--bone);
+  font: var(--weight-700) var(--text-16) / var(--leading-1_5) var(--sans);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#view,
+#surface,
+#pain,
+#white {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#surface {
+  touch-action: none;
+  cursor: none;
+}
+#pain,
+#white {
+  pointer-events: none;
+  opacity: 0;
+}
+#pain {
+  background: radial-gradient(ellipse at 50% 45%, var(--color-blood-clear) 20%, var(--color-blood) 78%, var(--color-blood-dark) 100%);
+}
+#white {
+  background: radial-gradient(ellipse at 50% 50%, var(--color-fire-clear) 42%, var(--color-fire) 118%);
+}
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible {
+  outline: 3px solid var(--brass);
+  outline-offset: 3px;
+}
+
+.bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 9%;
+  background: var(--color-black);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  pointer-events: none;
+}
+.bar.top {
+  top: 0;
+  transform: translateY(-101%);
+}
+.bar.bottom {
+  bottom: 0;
+  transform: translateY(101%);
+}
+[data-mode="watch"] .bar {
+  transform: none;
+}
+
+/* Six arcs are six rounds; the reticle is the whole ammunition display. */
+#aim {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 92px;
+  height: 92px;
+  margin: calc(var(--space-46) * -1) 0 0 calc(var(--space-46) * -1);
+  pointer-events: none;
+  z-index: 1;
+}
+#aim svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+#aim path {
+  fill: none;
+  stroke-linecap: butt;
+}
+#aim .edge {
+  stroke: var(--color-ink-deep);
+  stroke-width: 9;
+}
+#aim #rounds .edge {
+  stroke-width: 10.5;
+}
+#aim .fill {
+  stroke: var(--brass);
+  stroke-width: 6;
+}
+#aim .dot {
+  fill: var(--color-dot);
+  stroke: var(--color-dot-edge);
+  stroke-width: 1.6;
+}
+#aim .mark {
+  stroke: var(--bone);
+  stroke-width: 4;
+}
+#aim g g {
+  transition: opacity 0.1s;
+}
+#aim g.spent {
+  opacity: 0.2;
+}
+#aim g.spent .fill {
+  stroke: var(--color-grey);
+}
+#aim[data-locked] .mark {
+  stroke: var(--color-alarm);
+}
+#aim[data-prize] .mark {
+  stroke: var(--color-white);
+}
+#aim[data-prize] .fill {
+  stroke: var(--color-flash);
+}
+#aim[data-loading] .fill {
+  stroke: var(--color-white);
+}
+#aim[data-empty]:not([data-loading]) #rounds {
+  animation: empty 0.42s steps(2) infinite;
+}
+@keyframes empty {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* Three tickets for three lives, at the upper edge. */
+#lives {
+  position: absolute;
+  left: calc(12px + env(safe-area-inset-left, 0px));
+  top: calc(12px + var(--safe-t));
+  display: flex;
+  gap: var(--space-5);
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px var(--color-shade));
+}
+#lives svg {
+  width: 46px;
+  display: block;
+  transition:
+    opacity 0.4s 0.15s,
+    transform 0.5s cubic-bezier(0.5, 0, 0.9, 0.6);
+}
+#lives .card {
+  fill: var(--color-ticket);
+  stroke: var(--color-ticket-line);
+  stroke-width: 3;
+}
+#lives .line {
+  fill: none;
+  stroke: var(--color-ticket-red);
+  stroke-width: 3;
+}
+#lives .torn {
+  opacity: 0;
+  transform: translateY(34px) rotate(38deg);
+}
+#lives[data-last] svg:not(.torn) .card {
+  fill: var(--color-alarm-light);
+}
+
+#fire,
+#reload {
+  position: absolute;
+  padding: 0;
+  border-radius: 50%;
+  touch-action: none;
+  border: 3px solid var(--brass);
+  box-shadow:
+    var(--shadow-button);
+  font: var(--weight-900) var(--text-24) / var(--leading-1) var(--mincho);
+  letter-spacing: var(--tracking-0_06);
+  text-indent: 0.06em;
+  text-shadow: var(--edge);
+}
+#fire {
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  bottom: calc(20px + var(--safe-b));
+  width: 104px;
+  height: 104px;
+  background: radial-gradient(circle at 38% 30%, var(--color-rust-light), var(--color-rust-deep) 62%, var(--color-ink-warm));
+}
+#reload {
+  /* Beside the trigger, not above it: higher up it would lie on the faces. */
+  right: calc(134px + env(safe-area-inset-right, 0px));
+  bottom: calc(20px + var(--safe-b));
+  width: 64px;
+  height: 64px;
+  font-size: var(--text-18);
+  background: radial-gradient(circle at 38% 30%, var(--color-teal-light), var(--color-teal) 62%, var(--color-teal-deep));
+}
+/* Words of up to seven letters where Japanese has two characters. */
+html:not(:lang(ja), :lang(zh), :lang(ko)) :is(#fire, #reload) {
+  font: var(--weight-800) var(--text-23) / var(--leading-1) var(--font-narrow);
+  letter-spacing: 0;
+  text-indent: 0;
+}
+html:not(:lang(ja), :lang(zh), :lang(ko)) #reload {
+  font-size: var(--text-13);
+}
+#fire::before,
+#reload::before {
+  content: "";
+  position: absolute;
+  inset: -13px;
+  border-radius: 50%;
+}
+#reload::before {
+  inset: -9px;
+}
+#fire[data-held],
+#reload[data-held] {
+  scale: 0.95;
+}
+#fire b {
+  position: relative;
+}
+#reload.need {
+  animation: need 0.36s steps(2) infinite;
+}
+@keyframes need {
+  50% {
+    background: var(--color-glass-white);
+    color: var(--color-teal-ink);
+    text-shadow: none;
+    border-color: var(--color-white);
+  }
+}
+#sound {
+  position: absolute;
+  right: 12px;
+  top: calc(12px + var(--safe-t));
+  width: 46px;
+  height: 46px;
+  padding: var(--space-9);
+  border-radius: var(--radius-8);
+  background: var(--color-shade-soft);
+}
+#sound svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#sound path[class] {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+#sound[aria-pressed="false"] .on,
+#sound[aria-pressed="true"] .off {
+  display: none;
+}
+#lives,
+#fire,
+#reload {
+  transition:
+    opacity 0.25s,
+    visibility 0.25s;
+}
+#game:not([data-mode="fight"]) :is(#fire, #reload, #lives, #aim),
+[data-mode="title"] #sound {
+  opacity: 0;
+  visibility: hidden;
+}
+
+#card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-14);
+  padding: var(--space-24) var(--space-20) calc(var(--space-30) + var(--safe-b));
+  text-align: center;
+  background: linear-gradient(var(--color-shade-light), var(--color-clear) 30%, var(--color-night-veil) 72%);
+}
+#game:not([data-mode="title"], [data-mode="end"]) #card {
+  display: none;
+}
+/* The destination sign of a train: lamps in a dark plate, and under it the line with its last stop. */
+#card h1 {
+  width: min(400px, 100%);
+  margin: var(--space-sky) 0 auto;
+  padding: var(--space-12) var(--space-14) var(--space-10);
+  border: 2px solid var(--color-plate-line);
+  border-radius: var(--radius-6);
+  background: var(--color-plate);
+  box-shadow:
+    var(--shadow-plate);
+  font: var(--weight-400) var(--text-16) / var(--leading-1_12) var(--font-board), var(--sans);
+}
+#card h1 b,
+#card h1 i {
+  display: block;
+  font-weight: var(--weight-400);
+  font-style: normal;
+  white-space: nowrap;
+}
+#card h1 b {
+  color: var(--color-lamp);
+  font-size: var(--text-title);
+  letter-spacing: var(--tracking-0_06);
+  text-indent: 0.06em;
+  -webkit-mask: radial-gradient(circle, var(--color-black) 62%, var(--color-shade-thin) 72%) 0 0 / var(--lamp) var(--lamp);
+  mask: radial-gradient(circle, var(--color-black) 62%, var(--color-shade-thin) 72%) 0 0 / var(--lamp) var(--lamp);
+}
+#card h1 i {
+  color: var(--color-lamp-white);
+  font-size: var(--text-subtitle);
+}
+#card h1 .all b {
+  font-size: var(--text-title-latin);
+}
+#card h1 .all i {
+  font-size: var(--text-subtitle-latin);
+  letter-spacing: var(--tracking-0_12);
+  text-indent: 0.12em;
+}
+#card h1 svg {
+  display: block;
+  width: 100%;
+  margin-top: var(--space-8);
+}
+#card h1 path {
+  stroke: var(--color-route);
+  stroke-width: 3;
+}
+#card h1 circle {
+  fill: var(--color-lamp-white);
+}
+#card h1 .last {
+  fill: var(--color-plate-solid);
+  stroke: var(--color-lamp);
+  stroke-width: 3;
+}
+/* Where words are kept apart by spaces the lines break of themselves; where they are not, at the breath. */
+html:not(:lang(ja), :lang(zh)) #how {
+  text-wrap: balance;
+  word-break: keep-all;
+}
+html:not(:lang(ja), :lang(zh), :lang(ko)) #how span {
+  white-space: normal;
+}
+#language {
+  align-self: flex-end;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 46px;
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-8);
+  background: var(--color-shade-soft);
+  font-size: var(--text-15);
+}
+#language svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+#language::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-top: calc(var(--space-4) * -1);
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  rotate: 45deg;
+}
+[data-choosing] #card > :not(#language, #languages) {
+  display: none !important;
+}
+#languages {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+  width: min(420px, 100%);
+}
+#languages button {
+  min-height: 46px;
+  padding: var(--space-4) var(--space-8);
+  border: 2px solid var(--color-steel-line);
+  background: var(--color-panel-solid);
+  font-size: var(--text-15);
+  line-height: var(--leading-1_3);
+}
+#languages button:last-child {
+  grid-column: 1 / -1;
+}
+#languages button[aria-pressed="true"] {
+  border-color: var(--brass);
+  background: var(--color-rust);
+}
+@media (min-aspect-ratio: 1/1) {
+  #languages {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    width: 100%;
+  }
+  [data-choosing][data-low] #card {
+    display: flex !important;
+    justify-content: flex-start !important;
+  }
+}
+[data-choosing][data-low][data-mode="title"] #card {
+  gap: var(--space-8);
+  padding-top: calc(var(--space-8) + var(--safe-t));
+}
+[data-choosing][data-low] :is(#language, #languages button) {
+  min-height: 44px;
+}
+#notice {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: var(--space-8);
+  padding: 0 var(--space-12);
+  color: inherit;
+  font-size: var(--text-12);
+}
+#warning {
+  padding: var(--space-2) var(--space-12);
+  border-radius: var(--radius-6);
+  background: var(--color-shade-soft);
+  font-size: var(--text-15);
+}
+#card p {
+  text-shadow: var(--glow-note);
+}
+#how .mouse {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  #how .touch {
+    display: none;
+  }
+  #how .mouse {
+    display: inline;
+  }
+}
+#result {
+  font-size: var(--text-18);
+  white-space: pre-line;
+}
+#result:empty {
+  display: none;
+}
+#choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  width: min(320px, 100%);
+}
+#choices button {
+  min-height: 56px;
+  border: 2px solid var(--brass);
+  background: linear-gradient(var(--color-rust), var(--color-rust-dark));
+  font-size: var(--text-18);
+  font-weight: var(--weight-800);
+  box-shadow:
+    var(--shadow-choice);
+}
+#choices #quiet {
+  background: var(--color-panel);
+  border-color: var(--color-steel-line);
+}
+#choices button:disabled {
+  opacity: 0.35;
+}
+#load {
+  width: min(320px, 100%);
+  height: 4px;
+  background: var(--color-track);
+}
+#load i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--brass);
+}
+#load.done {
+  visibility: hidden;
+}
+/* A small phone: the buttons draw back into the corner, off his legs. */
+@media (max-height: 640px) and (max-aspect-ratio: 1/1) {
+  #fire {
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    bottom: calc(14px + var(--safe-b));
+    width: 88px;
+    height: 88px;
+  }
+  #reload {
+    right: calc(114px + env(safe-area-inset-right, 0px));
+    bottom: calc(14px + var(--safe-b));
+    width: 54px;
+    height: 54px;
+  }
+  html:not(:lang(ja), :lang(zh), :lang(ko)) #reload {
+    font-size: var(--text-11_5);
+  }
+}
+@media (min-aspect-ratio: 1/1) {
+  /* A low screen: the two buttons side by side in the corner, below where he stands. */
+  #fire {
+    right: calc(14px + env(safe-area-inset-right, 0px));
+    bottom: calc(14px + var(--safe-b));
+    width: 96px;
+    height: 96px;
+  }
+  #reload {
+    right: calc(126px + env(safe-area-inset-right, 0px));
+    bottom: calc(14px + var(--safe-b));
+    width: 60px;
+    height: 60px;
+  }
+  /* The end card keeps to the left; the open door and its sign stay clear on the right. */
+  [data-mode="end"] #card {
+    right: 46%;
+    align-items: flex-start;
+    text-align: left;
+    background: linear-gradient(90deg, var(--color-night-veil) 55%, var(--color-night-clear));
+  }
+  #choices {
+    flex-direction: row;
+    width: min(520px, 100%);
+  }
+  #choices button {
+    flex: 1;
+  }
+}
+#words {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: max(calc(11.5% + var(--edge-b)), calc(14px + var(--safe-b)));
+  text-align: center;
+  white-space: pre-line;
+  font-size: var(--text-said);
+  font-weight: var(--weight-800);
+  line-height: var(--leading-1_45);
+  text-shadow:
+    var(--edge), var(--glow-said);
+  pointer-events: none;
+}
+/* While there is something to shoot at, the words stand under the ceiling: clear of the two buttons and of what comes. */
+@media (orientation: portrait) {
+  [data-mode="fight"] #words {
+    top: calc(66px + var(--safe-t));
+    bottom: auto;
+    font-size: var(--text-said-fight);
+  }
+}
+#words b {
+  display: block;
+  font-size: var(--text-who);
+  color: var(--brass);
+  letter-spacing: var(--tracking-0_1);
+}
+#veil {
+  position: absolute;
+  inset: 0;
+  background: var(--color-black);
+  opacity: 0;
+  pointer-events: none;
+}
+[hidden] {
+  display: none !important;
+}
+#skip,
+#again {
+  min-width: 84px;
+  min-height: 46px;
+  padding: 0 var(--space-16);
+  border: 2px solid var(--color-steel-line);
+  border-radius: var(--radius-8);
+  background: var(--color-panel-thin);
+  font-size: var(--text-16);
+  font-weight: var(--weight-800);
+}
+#skip {
+  position: absolute;
+  right: 68px;
+  top: calc(12px + var(--safe-t));
+}
+#game:not([data-mode="watch"]) #skip {
+  display: none;
+}
+#wait i {
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--color-ring);
+  border-top-color: var(--brass);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+#wait[data-failed] {
+  flex-direction: column;
+}
+#wait[data-failed] i {
+  display: none;
+}
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+#credit {
+  font-size: var(--text-12);
+  font-weight: var(--weight-500);
+  opacity: 0.8;
+}
+@media (min-aspect-ratio: 1/1) {
+  #words {
+    bottom: max(calc(10.5% + var(--edge-b)), calc(12px + var(--safe-b)));
+    font-size: var(--text-said-wide);
+  }
+}
+
+/*
+ * One column holds whatever is said or offered over the picture: title, result, what is being waited for, buttons. It stands on the
+ * lower edge, and what does not fit is scrolled to, so nothing can lie on anything else however little of the page is seen.
+ */
+#card {
+  z-index: 2;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: none;
+  justify-content: flex-start;
+  padding-top: calc(var(--space-16) + var(--safe-t));
+  padding-bottom: calc(var(--space-24) + var(--safe-b));
+}
+#card > * {
+  flex: none;
+}
+/* Takes up what is left over; `justify-content: flex-end` would push the top out of reach. */
+#card::before {
+  content: "";
+  margin: auto 0 calc(var(--space-14) * -1);
+}
+[data-mode="title"] #card::before {
+  display: none;
+}
+#wait {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  font-size: var(--text-15);
+  text-shadow: var(--edge);
+  white-space: nowrap;
+}
+/* While the game is on, the card is only the line that says a scene is on its way. */
+#game:not([data-mode="title"], [data-mode="end"]) #card {
+  display: flex;
+  background: none;
+  pointer-events: none;
+}
+#game:not([data-mode="title"], [data-mode="end"]) #card > :not(#wait) {
+  display: none;
+}
+#game:not([data-mode="title"], [data-mode="end"]) #wait {
+  pointer-events: auto;
+}
+#game:has(#wait:not([hidden])) #words,
+#card:has(#wait[data-failed]) :is(#how, #warning, #foot) {
+  display: none;
+}
+/* The title is shown once, before it all begins. A loss and the end speak for themselves. */
+[data-mode="end"] :is(h1, #how, #warning, #foot, #language, #languages, #load),
+[data-mode="title"] #ending,
+[data-end="lost"] #ending,
+[data-end="clear"] #choices,
+#ending:not([data-completion-view]) {
+  display: none;
+}
+/* The column begins under the sound button, which can be pressed at any time. */
+[data-mode="end"] #card {
+  top: calc(66px + var(--safe-t));
+  padding-top: var(--space-8);
+  background: linear-gradient(var(--color-night-clear) 20%, var(--color-night-veil) 72%);
+}
+[data-mode="end"] #sound {
+  z-index: 3;
+}
+[data-mode="end"] #result {
+  line-height: var(--leading-1_7);
+}
+[data-mode="end"] #result b {
+  display: block;
+  text-wrap: balance;
+  font: var(--weight-900) var(--text-result-title) / var(--leading-1_5) var(--mincho);
+}
+@media (min-aspect-ratio: 1/1) {
+  /* The tower stands in the middle: words and buttons keep to the left of it. */
+  [data-mode="end"] #card {
+    top: 0;
+    right: 40%;
+    background: linear-gradient(90deg, var(--color-night-veil) 55%, var(--color-night-clear));
+  }
+}
+
+/* The title drawn together, so that the buttons under it are seen at once. */
+[data-low] #card h1 {
+  width: min(300px, 100%);
+  margin-top: var(--space-4);
+  padding: var(--space-8) var(--space-12);
+}
+[data-low] #card h1 b {
+  font-size: var(--text-title-low);
+}
+[data-low] #card h1 i {
+  font-size: var(--text-subtitle-low);
+}
+[data-low] #card h1 .all b {
+  font-size: var(--text-title-latin-low);
+}
+[data-low] #card h1 .all i {
+  font-size: var(--text-subtitle-latin-low);
+}
+[data-low][data-mode="title"] #card {
+  gap: var(--space-8);
+}
+[data-low][data-mode="title"] #foot {
+  min-height: calc(var(--puzzle-under, 0px) - 12px);
+}
+[data-low][data-mode="title"] #choices {
+  flex-direction: row;
+  width: 100%;
+  max-width: 460px;
+}
+[data-low][data-mode="title"] #choices button {
+  flex: 1;
+  padding: 0 var(--space-6);
+  font-size: var(--text-choice-low);
+  text-wrap: balance;
+}
+[data-low][data-mode="title"] #how {
+  font-size: var(--text-14);
+}
+/* The credits are the one thing that may stand where an app puts its bar; the buttons end above it. */
+[data-mode="title"] #card {
+  padding-bottom: calc(var(--space-24) + var(--edge-b));
+}
+[data-mode="title"] #foot {
+  min-height: calc(var(--puzzle-under, 0px) - 20px);
+}
+/* Lying on its side and low: the sign on the left, everything else beside it. */
+@media (min-aspect-ratio: 1/1) {
+  [data-low][data-mode="title"] #card {
+    display: grid;
+    grid-template-columns: minmax(0, 300px) minmax(0, 460px);
+    justify-content: center;
+    align-content: start;
+    grid-auto-rows: max-content;
+    column-gap: var(--space-24);
+  }
+  [data-low][data-mode="title"] #card h1 {
+    grid-row: 1 / span 3;
+    align-self: start;
+  }
+  [data-low][data-mode="title"] #card #language {
+    grid-area: 4 / 1;
+    justify-self: start;
+  }
+  [data-low][data-mode="title"] #card > :not(h1, #language) {
+    grid-column: 2;
+    justify-self: center;
+  }
+  [data-low][data-mode="title"] #card > #foot {
+    grid-column: 1 / -1;
+  }
+  [data-low][data-mode="title"] #card #choices button {
+    min-width: 0;
+  }
+}
+
+/* The shared screen for a finished game (packages/book-ui), in this game's colours. */
+[data-end="clear"] #card:not(:has([data-completion-view])) {
+  background: none;
+}
+/* It says the result itself. The card's own line is for the moment when the first scene is fetched again. */
+[data-end="clear"] #card:has(#wait[hidden]) #result,
+#game:has(dialog[open]) :is(.completion-actions, #sound) {
+  visibility: hidden;
+}
+[data-end="clear"] #card:has([data-completion-view]) #result {
+  display: none;
+}
+#ending {
+  width: min(360px, 100%);
+}
+#ending .completion-seal :is(circle, path) {
+  stroke: var(--brass);
+}
+#ending h2 {
+  font-family: var(--mincho);
+  font-weight: var(--weight-900);
+}
+#ending .completion-announcement p,
+#ending .completion-epilogue p {
+  white-space: pre-line;
+  text-wrap: balance;
+  font-size: var(--text-result);
+}
+#ending .completion-actions {
+  gap: var(--space-12);
+  padding: 0;
+}
+#ending .completion-dialog {
+  top: calc(var(--puzzle-free) / 2);
+  max-height: calc(var(--puzzle-free) - 24px);
+  gap: var(--space-12);
+  padding: var(--space-16) var(--space-20) var(--space-20);
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+#ending .completion-dialog > * {
+  flex: none;
+}
+#ending .completion-credits {
+  gap: var(--space-8) var(--space-20);
+}
+/* Lying on its side a phone is too low for all of it one under another. */
+@media (min-aspect-ratio: 1/1) {
+  [data-low] #ending .completion-dialog[open] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: min(580px, calc(100vw - 32px));
+  }
+  [data-low] #ending .completion-dialog > :is(.completion-close, .completion-announcement) {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+  [data-low] #ending .completion-dialog > .completion-announcement {
+    justify-self: center;
+  }
+  [data-low] #ending .completion-seal {
+    display: none;
+  }
+  [data-low] #ending .completion-announcement p {
+    font-size: var(--text-result-low);
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  [data-low] #ending .completion-seal {
+    width: 36px;
+    height: 36px;
+    margin-bottom: 0;
+  }
+  [data-low] #ending .completion-dialog {
+    gap: var(--space-10);
+    padding-top: var(--space-10);
+  }
+}
+[data-low] #ending .completion-actions {
+  gap: var(--space-8);
+}
+[data-low] #ending .completion-epilogue h2 {
+  font-size: var(--text-result-head-low);
+  line-height: var(--leading-1_5);
+}
+[data-low] #ending .completion-epilogue p {
+  line-height: var(--leading-1_45);
+}
+[data-low][data-mode="end"] #card {
+  background: linear-gradient(var(--color-night-clear), var(--color-night-veil) 16%);
+  padding-bottom: calc(var(--space-14) + var(--safe-b));
+}
+@media (min-aspect-ratio: 1/1) {
+  [data-low][data-mode="end"] #card {
+    padding-top: var(--space-4);
+    background: linear-gradient(90deg, var(--color-night-veil) 60%, var(--color-night-clear));
+  }
+}
+[data-low] #ending :is(.completion-announcement, .completion-epilogue) p {
+  font-size: var(--text-result-low);
+}
