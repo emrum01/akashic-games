@@ -834,6 +834,10 @@ html:is(:lang(ja), :lang(zh)) #choices button {
     font-size: var(--text-13);
     text-wrap: balance;
   }
+  /* Two steps, each on a line of its own. */
+  #ending .shot p[data-steps] {
+    font-size: var(--text-13);
+  }
   /* The picture keeps clear of the longest word for closing. */
   .shot img {
     align-self: flex-start;
