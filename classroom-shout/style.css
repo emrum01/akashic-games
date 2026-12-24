@@ -1,0 +1,804 @@
+.completion-info { color:var(--color-muted); }
+.completion-meta { display:flex; flex-wrap:wrap; gap:4px 16px; align-items:center; }
+.creator-credit { display:inline-flex; align-items:center; min-height:44px; color:inherit; font-size:.875rem; text-underline-offset:3px; }
+.completion-cleared { font-size:.875rem; font-weight:600; }
+.completion-share { display:flex; align-items:center; justify-content:center; min-height:56px; padding:12px 16px; border-radius:var(--radius-control); text-decoration:none; font:inherit; }
+
+.completion-screen { width:min(100%,560px); margin:auto; padding:32px 20px; display:flex; flex-direction:column; gap:20px; align-items:stretch; text-align:center; }
+.completion-screen[hidden] { display:none; }
+.completion-screen h2 { margin:0; font-size:1.75rem; line-height:1.5; }
+.completion-screen .completion-share { background:var(--color-primary,#284637); color:var(--color-paper,#fff8e7); border:1px solid currentColor; font-weight:600; }
+.completion-retry { min-height:48px; padding:10px 16px; font:inherit; border:1px solid currentColor; border-radius:8px; background:transparent; color:inherit; }
+.completion-screen .creator-credit { align-self:center; }
+.completion-screen :focus-visible { outline:3px solid var(--color-focus,#b45b2a); outline-offset:3px; }
+.game-credit { margin-top:16px; }
+
+.completion-host { color:inherit; }
+dialog.completion-dialog { position:fixed; inset:50% auto auto 50%; transform:translate(-50%,-50%); z-index:50; width:min(460px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); margin:0; padding:24px 20px; overflow-y:auto; border:1px solid var(--color-border,#bcb799); border-radius:16px; background:var(--color-paper-raised,#fff9eb); color:var(--color-ink,#284637); box-shadow:0 20px 60px #14261d40; animation:completion-dialog-enter 380ms cubic-bezier(.2,.8,.2,1) both; }
+dialog.completion-dialog:not([open]) { display:none; }
+dialog.completion-dialog::backdrop { background:#14261d66; }
+.completion-close { align-self:flex-end; min-width:44px; min-height:44px; padding:8px 12px; border:1px solid currentColor; border-radius:8px; background:transparent; color:inherit; font:inherit; cursor:pointer; }
+.completion-announcement { text-align:center; }
+.completion-announcement h2 { font-size:clamp(1.25rem,5.5vw,1.5rem); line-height:1.5; overflow-wrap:anywhere; }
+.completion-announcement p { margin:8px 0 0; font-size:1.5rem; line-height:1.5; font-weight:600; }
+.completion-seal { display:block; width:56px; height:56px; margin:0 auto 16px; overflow:visible; }
+.completion-seal circle { fill:none; stroke:var(--color-primary,#284637); stroke-width:2; opacity:.35; }
+.completion-seal path { fill:none; stroke:var(--color-primary,#284637); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:45; animation:completion-check 600ms ease-out both; }
+@keyframes completion-dialog-enter { from { opacity:0; transform:translate(-50%,-46%) scale(.96); } to { opacity:1; transform:translate(-50%,-50%) scale(1); } }
+@keyframes completion-check { from { stroke-dashoffset:45; } to { stroke-dashoffset:0; } }
+@keyframes completion-message-enter { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+@media(prefers-reduced-motion:reduce) { dialog.completion-dialog,.completion-seal path,.chat-completion .completion-announcement { animation:none !important; } }
+
+/* Reading focus stays announced; interactive controls retain visible focus. */
+.completion-announcement h2:focus { outline:none; }
+
+.completion-credits{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 20px}.related-work{display:flex;align-items:center;gap:8px;font-size:14px}.related-work a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-underline-offset:3px}.completion-credits .creator-credit{margin:0}
+/* Every colour, letter and distance of the page. style.css only says where each is used. */
+:root {
+  --color-ink: #1d1420;
+  --color-ink-soft: #1d1420d9;
+  --color-ink-thin: #1d142099;
+  --color-ink-none: #1d142000;
+  --color-chalk: #fffdf4;
+  --color-chalk-dim: #fffdf48c;
+  --color-scream: #ea3b2e;
+  --color-scream-deep: #a81f1c;
+  --color-alarm: #ffd23c;
+  --color-tongue: #ff8d86;
+  --color-throat: #4a0d18;
+  --color-navy: #2b3f6b;
+  --color-board: #2c5546;
+  --sans: "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: max(env(safe-area-inset-bottom, 0px), var(--puzzle-under, 0px));
+  --weight-600: 600;
+  --weight-900: 900;
+  --text-12: 12px;
+  --text-14: 14px;
+  --text-16: 16px;
+  --text-18: 18px;
+  --text-22: 22px;
+  --text-stamp: clamp(40px, 15vw, 92px);
+  --text-stamp-word: clamp(22px, 7vw, 40px);
+  --text-stamp-weak: 26px;
+  --text-room: clamp(30px, 10vw, 56px);
+  --leading-1: 1;
+  --leading-1_2: 1.2;
+  --leading-1_5: 1.5;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-card: calc(72px + var(--safe-t)) var(--space-20) calc(var(--safe-b) + var(--space-16));
+  --radius-10: 10px;
+  --radius-round: 999px;
+  --shadow-text: 0 2px 0 var(--color-ink), 0 4px 14px var(--color-ink-thin);
+  --shadow-ring: 0 0 0 3px var(--color-ink), inset 0 0 0 3px var(--color-ink);
+  --shadow-button: 0 4px 0 var(--color-ink);
+}
+/* These are worked out where the measure they depend on is set. */
+#stamp {
+  /* So that the word for what no meter can show goes on one line. */
+  --text-stamp-beyond: min(15vmin, 86vmin / var(--puzzle-letters, 6));
+}
+h1 {
+  --text-title: min(var(--puzzle-title, 60px), 116px);
+  --text-title-low: min(var(--puzzle-title, 60px), 48px);
+}
+h1 span {
+  /* Each letter of the title is larger than the one before. */
+  --text-louder: calc(0.5em + var(--puzzle-i, 0) * 0.62em);
+}
+html:lang(zh-Hans) {
+  --sans: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+}
+html:lang(zh-Hant) {
+  --sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+}
+html:lang(ko) {
+  --sans: "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+#ending {
+  --color-ink: var(--color-chalk);
+  --color-primary: var(--color-scream);
+  --color-paper: var(--color-chalk);
+  --color-paper-raised: var(--color-board);
+  --color-border: var(--color-chalk);
+  --color-focus: var(--color-alarm);
+  --radius-control: 10px;
+}
+/* Each title has its own light behind it: the louder, the hotter. */
+#game {
+  --color-night: #1d1420;
+  --color-title: var(--color-alarm);
+  --color-ray: #ea3b2e;
+  --color-ray-deep: #a81f1c;
+}
+#game[data-rank="3"] {
+  --color-ray: #c8562a;
+  --color-ray-deep: #8a2f22;
+}
+#game[data-rank="2"] {
+  --color-ray: #38589c;
+  --color-ray-deep: #2b3f6b;
+}
+#game[data-rank="1"] {
+  --color-ray: #2d7a78;
+  --color-ray-deep: #1f5658;
+}
+#game[data-rank="0"] {
+  --color-ray: #7a4a8f;
+  --color-ray-deep: #58346b;
+}
+#ending h2 {
+  --text-fanfare: min(34px, 7vh);
+}
+.loud {
+  /* The longest line fills the width; a short name does not outgrow the page. */
+  --text-loud: min(
+    58px,
+    19.4vh / var(--puzzle-lines, 2),
+    145px / var(--puzzle-lines, 2),
+    100cqi / var(--puzzle-letters, 8)
+  );
+}
+/* Set by app.mjs, `fit`: how much of the page lies under an app's bar, and how much of it is free. */
+:root {
+  --puzzle-under: 0px;
+  --puzzle-free: 100vh;
+  --puzzle-title: 60px;
+  --puzzle-breath: 0;
+  --puzzle-ring: 1;
+  --puzzle-letters: 6;
+  --puzzle-lines: 2;
+  --puzzle-i: 0;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-ink);
+  overscroll-behavior: none;
+}
+/* Until the language is known (a moment) nothing is written in the wrong one. */
+html[data-wait] main {
+  visibility: hidden;
+}
+#game {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  color: var(--color-chalk);
+  font: var(--weight-600) var(--text-16) / var(--leading-1_5) var(--sans);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+[data-text] {
+  white-space: pre-line;
+}
+#view,
+#surface {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#surface {
+  touch-action: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--color-alarm);
+  outline-offset: 3px;
+}
+
+/* ---- the day: five lessons, and how loud each was ---- */
+#day {
+  position: absolute;
+  top: calc(var(--space-16) + var(--safe-t));
+  left: var(--space-16);
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-8);
+  height: 36px;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+#day li {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-round);
+  background: var(--color-chalk-dim);
+  transition: height 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+#day li[data-now] {
+  background: var(--color-chalk);
+}
+#day li[data-grade="weak"] {
+  height: 14px;
+  background: var(--color-chalk);
+}
+#day li[data-grade="mid"] {
+  height: 24px;
+  background: var(--color-alarm);
+}
+#day li[data-grade="max"] {
+  height: 36px;
+  background: var(--color-scream);
+}
+[data-mode="title"] #day,
+[data-mode="end"] #day {
+  display: none;
+}
+#sound {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--space-12) + var(--safe-t));
+  right: var(--space-12);
+  width: 48px;
+  height: 48px;
+  padding: var(--space-12);
+  border-radius: var(--radius-round);
+  background: var(--color-ink-thin);
+}
+#sound svg {
+  display: block;
+}
+#sound path[class] {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+#sound[aria-pressed="true"] .off,
+#sound[aria-pressed="false"] .on {
+  display: none;
+}
+
+/* ---- words that appear over the picture ---- */
+#room,
+#stamp {
+  position: absolute;
+  left: var(--space-16);
+  right: var(--space-16);
+  pointer-events: none;
+  opacity: 0;
+  text-shadow: var(--shadow-text);
+  -webkit-text-stroke: 7px var(--color-ink);
+  paint-order: stroke fill;
+}
+#room {
+  top: calc(var(--safe-t) + var(--puzzle-free) * 0.13);
+}
+#room b,
+#stamp b {
+  display: block;
+  font-weight: var(--weight-900);
+  line-height: var(--leading-1_2);
+}
+#room b {
+  font-size: var(--text-22);
+}
+#room span {
+  display: block;
+  font-size: var(--text-room);
+  font-weight: var(--weight-900);
+  line-height: var(--leading-1_2);
+}
+#stamp {
+  top: calc(var(--safe-t) + var(--puzzle-free) * 0.1);
+  text-align: center;
+}
+#stamp b {
+  font-size: var(--text-stamp);
+  line-height: var(--leading-1);
+}
+#stamp span {
+  display: block;
+  margin-top: var(--space-8);
+  font-size: var(--text-stamp-word);
+  font-weight: var(--weight-900);
+  line-height: var(--leading-1_2);
+}
+#stamp[data-grade="max"] {
+  color: var(--color-alarm);
+}
+#stamp[data-grade="weak"] {
+  --text-stamp: var(--text-stamp-weak);
+  --text-stamp-word: var(--text-18);
+}
+#stamp[data-beyond] {
+  --text-stamp: var(--text-stamp-beyond);
+}
+
+/* ---- the one button ---- */
+#shout {
+  position: absolute;
+  z-index: 2;
+  left: calc(50% - 66px);
+  top: calc(var(--puzzle-free) - 156px - max(0px, var(--space-20)));
+  width: 132px;
+  height: 132px;
+  padding: 0;
+  border-radius: var(--radius-round);
+}
+#shout svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#shout .edge {
+  fill: var(--color-ink);
+}
+#shout .face {
+  fill: var(--color-scream);
+}
+/* The rim fills by a third with each breath; the ring closes on it. */
+#shout .third {
+  fill: none;
+  stroke: var(--color-chalk-dim);
+  stroke-width: 5;
+}
+#shout .third[data-on] {
+  stroke: var(--color-alarm);
+}
+#shout .hole {
+  fill: var(--color-throat);
+}
+#shout .tongue {
+  fill: var(--color-tongue);
+}
+#mouth {
+  transform-origin: 60px 46px;
+  transform: scale(calc(0.45 + var(--puzzle-breath, 0) * 0.24));
+  transition: transform 0.12s ease-out;
+}
+#shout b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 26px;
+  font-size: var(--text-18);
+  font-weight: var(--weight-900);
+  line-height: var(--leading-1);
+  text-align: center;
+}
+html:not(:lang(ja), :lang(zh), :lang(ko)) #shout b {
+  font-size: var(--text-14);
+}
+#ring {
+  position: absolute;
+  inset: 0;
+  border: 7px solid var(--color-alarm);
+  border-radius: var(--radius-round);
+  box-shadow: var(--shadow-ring);
+  transform: scale(calc(1 + var(--puzzle-ring, 1) * 1.1));
+  pointer-events: none;
+}
+#shout[data-now] .face {
+  fill: var(--color-alarm);
+}
+#shout[data-now] b {
+  color: var(--color-ink);
+}
+/* ---- the first page ---- */
+#card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-12);
+  padding: var(--space-card);
+  overflow-y: auto;
+  text-align: center;
+  background: linear-gradient(var(--color-ink-none) 22%, var(--color-ink-soft) 62%);
+}
+#game:not([data-mode="title"]) #card {
+  display: none;
+}
+/* It gets louder as it is read. */
+h1 {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  margin-top: auto;
+  font-size: var(--text-title);
+  font-weight: var(--weight-900);
+  line-height: var(--leading-1);
+  white-space: pre;
+  -webkit-text-stroke: 0.16em var(--color-ink);
+  paint-order: stroke fill;
+}
+h1 span {
+  font-size: var(--text-louder);
+}
+h1 span:last-child {
+  color: var(--color-alarm);
+}
+#how {
+  max-width: 34em;
+}
+#choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-12);
+  width: min(100%, 460px);
+}
+#choices button,
+#again {
+  flex: 1 1 200px;
+  min-height: 52px;
+  padding: var(--space-8) var(--space-16);
+  border: 3px solid var(--color-ink);
+  border-radius: var(--radius-10);
+  background: var(--color-chalk);
+  color: var(--color-ink);
+  font-weight: var(--weight-900);
+  box-shadow: var(--shadow-button);
+}
+/* With sound is how it is meant to be played, and it looks like it. */
+#choices #loud {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 3 1 230px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4) var(--space-8);
+  min-height: 64px;
+  background: var(--color-scream);
+  color: var(--color-chalk);
+}
+#loud svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+#loud small {
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-round);
+  background: var(--color-alarm);
+  color: var(--color-ink);
+  font-size: var(--text-12);
+}
+#choices #quiet {
+  flex: 1 1 150px;
+  min-height: 44px;
+  border-color: var(--color-chalk);
+  background: var(--color-ink-thin);
+  color: var(--color-chalk);
+  font-size: var(--text-14);
+  box-shadow: none;
+}
+#choices button:disabled {
+  opacity: 0.45;
+}
+#load {
+  width: min(100%, 220px);
+  height: 8px;
+  border-radius: var(--radius-round);
+  background: var(--color-chalk-dim);
+  overflow: hidden;
+}
+#load i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--color-alarm);
+  transition: width 0.3s;
+}
+#load[data-done] {
+  visibility: hidden;
+}
+#language {
+  position: absolute;
+  top: calc(var(--space-12) + var(--safe-t));
+  left: var(--space-12);
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 48px;
+  padding: 0 var(--space-16) 0 var(--space-12);
+  border-radius: var(--radius-round);
+  background: var(--color-ink-thin);
+}
+#language svg {
+  width: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+#care,
+#foot {
+  font-size: var(--text-12);
+}
+#foot a {
+  display: inline-block;
+  padding: var(--space-12) var(--space-4);
+  color: inherit;
+}
+#languages {
+  position: absolute;
+  z-index: 4;
+  top: calc(68px + var(--safe-t));
+  left: var(--space-12);
+  right: var(--space-12);
+  max-width: 420px;
+  max-height: calc(var(--puzzle-free) - 80px - var(--safe-t));
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  overflow-y: auto;
+  border-radius: var(--radius-10);
+  background: var(--color-ink);
+}
+#languages button {
+  min-height: 46px;
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-10);
+  background: var(--color-navy);
+}
+#languages button:last-child {
+  grid-column: 1 / -1;
+}
+#languages button[aria-pressed="true"] {
+  background: var(--color-alarm);
+  color: var(--color-ink);
+}
+#wait {
+  position: absolute;
+  z-index: 3;
+  left: var(--space-20);
+  right: var(--space-20);
+  top: calc(var(--puzzle-free) * 0.4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-12);
+  text-align: center;
+  text-shadow: var(--shadow-text);
+}
+#wait i {
+  width: 34px;
+  height: 34px;
+  border: 5px solid var(--color-chalk-dim);
+  border-top-color: var(--color-alarm);
+  border-radius: var(--radius-round);
+  animation: turn 0.9s linear infinite;
+}
+#wait[data-failed] i {
+  display: none;
+}
+#wait button {
+  flex: none;
+}
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* ---- afterwards ---- */
+#game:not([data-mode="end"]) #ending {
+  display: none;
+}
+#ending .completion-actions {
+  container-type: inline-size;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--safe-b);
+  max-height: var(--puzzle-free);
+  gap: var(--space-12);
+  padding: var(--space-24) var(--space-20) var(--space-12);
+  width: min(100%, 460px);
+  margin: 0 auto;
+  overflow-y: auto;
+}
+#ending .completion-actions .completion-retry,
+#ending .creator-credit {
+  background: var(--color-ink-soft);
+}
+#ending .creator-credit {
+  gap: var(--space-8);
+  padding: 0 var(--space-16);
+  border-radius: var(--radius-10);
+}
+#ending dialog.completion-dialog {
+  /* It stands on the line above which no app lays its bar, however tall its title makes it: so all of its buttons are free, and the face too. */
+  top: calc(min(var(--puzzle-free), 70vh) - var(--space-8));
+  transform: translate(-50%, -100%);
+  max-height: calc(min(var(--puzzle-free), 70vh) - var(--space-16));
+  padding: var(--space-16) var(--space-20);
+  gap: var(--space-12);
+}
+/* The two ways on stand side by side, each as wide as its words ask for. */
+#ending dialog[open].completion-dialog,
+#game[data-low] #ending .completion-actions:not([hidden]) {
+  display: grid;
+  grid-template-columns: auto auto;
+}
+#ending dialog .completion-announcement,
+#game[data-low] #ending .completion-actions > :is(h2, p, .creator-credit) {
+  grid-column: 1 / -1;
+}
+#ending dialog :is(.completion-share, .completion-retry),
+#game[data-low] #ending .completion-actions :is(.completion-share, .completion-retry) {
+  min-height: 56px;
+  padding: var(--space-8);
+  line-height: var(--leading-1_2);
+  white-space: normal;
+}
+#ending dialog .completion-announcement p {
+  font-size: var(--text-18);
+}
+#ending dialog .completion-seal {
+  display: none;
+}
+/* ---- the title that was earned: the largest thing there, and the one that moves ---- */
+@property --puzzle-turn {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+#ending dialog.completion-dialog {
+  border: 4px solid var(--color-title);
+  background: repeating-conic-gradient(
+    from var(--puzzle-turn) at 50% 42%,
+    var(--color-ray) 0deg 9deg,
+    var(--color-ray-deep) 9deg 18deg
+  );
+  animation:
+    arrive 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both,
+    rays 26s linear infinite;
+}
+#ending dialog.completion-dialog::backdrop {
+  background: var(--color-ink-none);
+}
+#ending .completion-announcement {
+  container-type: inline-size;
+}
+#ending dialog .completion-share {
+  background: var(--color-night);
+}
+#ending dialog .completion-close {
+  position: absolute;
+  top: var(--space-8);
+  right: var(--space-8);
+  background: var(--color-ink-soft);
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -100%) scale(0.7) rotate(-3deg);
+  }
+}
+#ending h2 {
+  margin: 0;
+  line-height: var(--leading-1);
+}
+.fanfare {
+  display: block;
+  margin-bottom: var(--space-8);
+  font-size: var(--text-fanfare);
+  font-style: normal;
+  line-height: var(--leading-1_2);
+}
+.loud {
+  display: block;
+  color: var(--color-title);
+  font-size: var(--text-loud);
+  font-weight: var(--weight-900);
+  line-height: var(--leading-1_2);
+  -webkit-text-stroke: 0.2em var(--color-night);
+  paint-order: stroke fill;
+}
+.loud .line {
+  display: block;
+  white-space: pre;
+}
+.loud b {
+  display: inline-block;
+  white-space: pre;
+  animation: slam 420ms cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  animation-delay: calc(var(--puzzle-i) * 14ms);
+}
+#game[data-rank="3"] .loud,
+#game[data-rank="4"] .loud {
+  animation: rumble 620ms 260ms linear;
+}
+#game[data-rank="4"] .loud .line:nth-child(even) {
+  color: var(--color-chalk);
+}
+#ending dialog .completion-announcement p {
+  text-shadow: var(--shadow-text);
+}
+@keyframes slam {
+  from {
+    opacity: 0;
+    transform: translateY(-0.6em) scale(3.4) rotate(-14deg);
+  }
+  45% {
+    opacity: 1;
+  }
+}
+@keyframes rumble {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translate(-5px, 3px) rotate(-1.4deg);
+  }
+  40% {
+    transform: translate(5px, -3px) rotate(1.2deg);
+  }
+  60% {
+    transform: translate(-3px, -2px) rotate(-0.8deg);
+  }
+  80% {
+    transform: translate(2px, 2px) rotate(0.5deg);
+  }
+}
+@keyframes rays {
+  to {
+    --puzzle-turn: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loud,
+  .loud b {
+    animation: none !important;
+  }
+}
+#game[data-low] #card {
+  justify-content: flex-start;
+  gap: var(--space-8);
+}
+#game[data-low] #foot {
+  display: none;
+}
+#game[data-low] h1 {
+  --text-title: var(--text-title-low);
+}
+#game[data-low] #ending .creator-credit {
+  justify-self: center;
+}
+#game[data-low] #ending .completion-actions {
+  gap: var(--space-8) var(--space-12);
+  padding-top: var(--space-8);
+}
+@media (max-height: 430px) {
+  #ending dialog.completion-dialog {
+    padding-block: var(--space-8);
+    gap: var(--space-8) var(--space-12);
+  }
+}

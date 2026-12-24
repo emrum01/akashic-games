@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ja" data-wait>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1d1420" />
+    <title>絶叫授業</title>
+    <meta
+      name="description"
+      content="しーんとした授業中に、思いっきり叫ぶ。タイミングよく押すほど教室が吹っ飛ぶ、スマホとPCのブラウザで無料で遊べる3Dゲームです。"
+    />
+    <link rel="canonical" href="https://games.escape-safari.com/classroom-shout/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://games.escape-safari.com/classroom-shout/" />
+    <meta property="og:title" content="絶叫授業 / SCREAM CLASS" />
+    <meta
+      property="og:description"
+      content="しーんとした授業中に、思いっきり叫ぶ。ブラウザで無料で遊べる3Dゲームです。"
+    />
+    <meta
+      property="og:image"
+      content="https://games.escape-safari.com/classroom-shout/assets/og.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="教室の真ん中で生徒が叫び、机と椅子と同級生が吹き飛んでいる"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <main id="game" data-mode="title">
+      <canvas id="view" aria-hidden="true"></canvas>
+      <div id="surface"></div>
+      <ol id="day" aria-hidden="true">
+        <li></li>
+        <li></li>
+        <li></li>
+        <li></li>
+      </ol>
+      <p id="room" role="status"><b></b><span></span></p>
+      <p id="stamp" role="status"><b></b><span></span></p>
+      <button type="button" class="book-button" id="shout" hidden>
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="edge" cx="60" cy="60" r="56" />
+          <circle class="face" cx="60" cy="60" r="50" />
+          <path class="third" d="M64.6 7.2A53 53 0 0 1 108.0 82.4" />
+          <path class="third" d="M103.4 90.4A53 53 0 0 1 16.6 90.4" />
+          <path class="third" d="M12.0 82.4A53 53 0 0 1 55.4 7.2" />
+          <!-- A mouth that opens wider with each breath. -->
+          <g id="mouth">
+            <ellipse class="hole" cx="60" cy="46" rx="17" ry="16" />
+            <path class="tongue" d="M48 54a13 9 0 0 1 24 0a15 14 0 0 1-24 0z" />
+          </g>
+        </svg>
+        <i id="ring"></i>
+        <b data-text="shout"></b>
+      </button>
+      <button type="button" class="book-button" id="sound" aria-pressed="false">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path fill="currentColor" d="M3 11h6l8-7v24l-8-7H3Z" />
+          <path class="off" d="m21 12 8 8m0-8-8 8" />
+          <path class="on" d="M21 11q5 5 0 10m4-14q9 9 0 18" />
+        </svg>
+      </button>
+      <div id="wait" role="status" hidden>
+        <i></i><span></span
+        ><button type="button" class="book-button" id="again" hidden data-text="again"></button>
+      </div>
+      <section id="card">
+        <h1></h1>
+        <p id="how" data-text="how"></p>
+        <div id="load"><i></i></div>
+        <div id="choices">
+          <button type="button" class="book-button" id="loud" disabled>
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path fill="currentColor" d="M3 11h6l8-7v24l-8-7H3Z" />
+              <path d="M21 11q5 5 0 10m4-14q9 9 0 18" />
+            </svg>
+            <span data-text="loud"></span>
+            <small data-text="best"></small>
+          </button>
+          <button type="button" class="book-button" id="quiet" data-text="quiet" disabled></button>
+        </div>
+        <p id="care" data-text="care"></p>
+        <button
+          type="button"
+          class="book-button"
+          id="language"
+          aria-controls="languages"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <ellipse cx="12" cy="12" rx="4.5" ry="10" />
+            <path d="M2 12h20" />
+          </svg>
+          <span></span>
+        </button>
+        <p id="foot">
+          <span data-text="credit"></span>
+          <a href="./NOTICE.txt" target="_blank" rel="noopener" data-text="notice"></a>
+        </p>
+      </section>
+      <div id="languages" role="group" hidden>
+        <button type="button" class="book-button" value="ja" lang="ja"></button>
+        <button type="button" class="book-button" value="en" lang="en"></button>
+        <button type="button" class="book-button" value="zh-Hans" lang="zh-Hans"></button>
+        <button type="button" class="book-button" value="zh-Hant" lang="zh-Hant"></button>
+        <button type="button" class="book-button" value="ko" lang="ko"></button>
+        <button type="button" class="book-button" value="pt-BR" lang="pt-BR"></button>
+        <button type="button" class="book-button" value="es" lang="es"></button>
+        <button type="button" class="book-button" value="fr" lang="fr"></button>
+        <button type="button" class="book-button" value="de" lang="de"></button>
+        <button type="button" class="book-button" value="id" lang="id"></button>
+        <button type="button" class="book-button" value=""></button>
+      </div>
+      <div id="ending"></div>
+    </main>
+  </body>
+</html>
