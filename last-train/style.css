@@ -43,7 +43,8 @@ dialog.completion-dialog::backdrop { background:#14261d66; }
   --bone: #eef0e2;
   --brass: #e8c069;
   --night: #060a0a;
-  --edge: 0 0 2px #000, 2px 2px 0 #000, -2px 2px 0 #000, 2px -2px 0 #000, -2px -2px 0 #000, 0 3px 6px #000;
+  --edge:
+    0 0 2px #000, 2px 2px 0 #000, -2px 2px 0 #000, 2px -2px 0 #000, -2px -2px 0 #000, 0 3px 6px #000;
   --sans: "Hiragino Sans", "Noto Sans JP", sans-serif;
   --mincho: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
   --edge-b: env(safe-area-inset-bottom, 0px);
@@ -96,7 +97,8 @@ dialog.completion-dialog::backdrop { background:#14261d66; }
   --color-track: #fff2;
   --color-white: #fff;
   --font-board: "Board";
-  --font-narrow: "Avenir Next Condensed", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", sans-serif;
+  --font-narrow:
+    "Avenir Next Condensed", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", sans-serif;
   --weight-400: 400;
   --weight-500: 500;
   --weight-700: 700;
@@ -112,9 +114,7 @@ dialog.completion-dialog::backdrop { background:#14261d66; }
   --text-23: 23px;
   --text-24: 24px;
   --text-choice-low: clamp(14px, 4.4vw, 16px);
-  --text-result: 1.125rem;
-  --text-result-head-low: 1.5rem;
-  --text-result-low: 1rem;
+  --text-result-head: 1.5rem;
   --text-result-title: clamp(26px, 8.4vmin, 56px);
   --text-said: clamp(19px, 5.3vw, 26px);
   --text-said-fight: clamp(16px, 4.9vw, 25px);
@@ -247,10 +247,19 @@ body {
   opacity: 0;
 }
 #pain {
-  background: radial-gradient(ellipse at 50% 45%, var(--color-blood-clear) 20%, var(--color-blood) 78%, var(--color-blood-dark) 100%);
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    var(--color-blood-clear) 20%,
+    var(--color-blood) 78%,
+    var(--color-blood-dark) 100%
+  );
 }
 #white {
-  background: radial-gradient(ellipse at 50% 50%, var(--color-fire-clear) 42%, var(--color-fire) 118%);
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    var(--color-fire-clear) 42%,
+    var(--color-fire) 118%
+  );
 }
 button {
   font: inherit;
@@ -400,8 +409,7 @@ button:focus-visible {
   border-radius: 50%;
   touch-action: none;
   border: 3px solid var(--brass);
-  box-shadow:
-    var(--shadow-button);
+  box-shadow: var(--shadow-button);
   font: var(--weight-900) var(--text-24) / var(--leading-1) var(--mincho);
   letter-spacing: var(--tracking-0_06);
   text-indent: 0.06em;
@@ -412,7 +420,12 @@ button:focus-visible {
   bottom: calc(20px + var(--safe-b));
   width: 104px;
   height: 104px;
-  background: radial-gradient(circle at 38% 30%, var(--color-rust-light), var(--color-rust-deep) 62%, var(--color-ink-warm));
+  background: radial-gradient(
+    circle at 38% 30%,
+    var(--color-rust-light),
+    var(--color-rust-deep) 62%,
+    var(--color-ink-warm)
+  );
 }
 #reload {
   /* Beside the trigger, not above it: higher up it would lie on the faces. */
@@ -421,7 +434,12 @@ button:focus-visible {
   width: 64px;
   height: 64px;
   font-size: var(--text-18);
-  background: radial-gradient(circle at 38% 30%, var(--color-teal-light), var(--color-teal) 62%, var(--color-teal-deep));
+  background: radial-gradient(
+    circle at 38% 30%,
+    var(--color-teal-light),
+    var(--color-teal) 62%,
+    var(--color-teal-deep)
+  );
 }
 /* Words of up to seven letters where Japanese has two characters. */
 html:not(:lang(ja), :lang(zh), :lang(ko)) :is(#fire, #reload) {
@@ -508,7 +526,11 @@ html:not(:lang(ja), :lang(zh), :lang(ko)) #reload {
   gap: var(--space-14);
   padding: var(--space-24) var(--space-20) calc(var(--space-30) + var(--safe-b));
   text-align: center;
-  background: linear-gradient(var(--color-shade-light), var(--color-clear) 30%, var(--color-night-veil) 72%);
+  background: linear-gradient(
+    var(--color-shade-light),
+    var(--color-clear) 30%,
+    var(--color-night-veil) 72%
+  );
 }
 #game:not([data-mode="title"], [data-mode="end"]) #card {
   display: none;
@@ -521,9 +543,10 @@ html:not(:lang(ja), :lang(zh), :lang(ko)) #reload {
   border: 2px solid var(--color-plate-line);
   border-radius: var(--radius-6);
   background: var(--color-plate);
-  box-shadow:
-    var(--shadow-plate);
-  font: var(--weight-400) var(--text-16) / var(--leading-1_12) var(--font-board), var(--sans);
+  box-shadow: var(--shadow-plate);
+  font:
+    var(--weight-400) var(--text-16) / var(--leading-1_12) var(--font-board),
+    var(--sans);
 }
 #card h1 b,
 #card h1 i {
@@ -537,8 +560,10 @@ html:not(:lang(ja), :lang(zh), :lang(ko)) #reload {
   font-size: var(--text-title);
   letter-spacing: var(--tracking-0_06);
   text-indent: 0.06em;
-  -webkit-mask: radial-gradient(circle, var(--color-black) 62%, var(--color-shade-thin) 72%) 0 0 / var(--lamp) var(--lamp);
-  mask: radial-gradient(circle, var(--color-black) 62%, var(--color-shade-thin) 72%) 0 0 / var(--lamp) var(--lamp);
+  -webkit-mask: radial-gradient(circle, var(--color-black) 62%, var(--color-shade-thin) 72%) 0 0 /
+    var(--lamp) var(--lamp);
+  mask: radial-gradient(circle, var(--color-black) 62%, var(--color-shade-thin) 72%) 0 0 /
+    var(--lamp) var(--lamp);
 }
 #card h1 i {
   color: var(--color-lamp-white);
@@ -692,8 +717,7 @@ html:not(:lang(ja), :lang(zh), :lang(ko)) #how span {
   background: linear-gradient(var(--color-rust), var(--color-rust-dark));
   font-size: var(--text-18);
   font-weight: var(--weight-800);
-  box-shadow:
-    var(--shadow-choice);
+  box-shadow: var(--shadow-choice);
 }
 #choices #quiet {
   background: var(--color-panel);
@@ -773,8 +797,7 @@ html:not(:lang(ja), :lang(zh), :lang(ko)) #how span {
   font-size: var(--text-said);
   font-weight: var(--weight-800);
   line-height: var(--leading-1_45);
-  text-shadow:
-    var(--edge), var(--glow-said);
+  text-shadow: var(--edge), var(--glow-said);
   pointer-events: none;
 }
 /* While there is something to shoot at, the words stand under the ceiling: clear of the two buttons and of what comes. */
@@ -1028,14 +1051,17 @@ html:not(:lang(ja), :lang(zh), :lang(ko)) #how span {
   stroke: var(--brass);
 }
 #ending h2 {
+  text-wrap: balance;
   font-family: var(--mincho);
   font-weight: var(--weight-900);
 }
+/* On a phone of the usual width this is one line in all ten languages. */
+#ending .completion-epilogue h2 {
+  font-size: var(--text-result-head);
+}
 #ending .completion-announcement p,
 #ending .completion-epilogue p {
-  white-space: pre-line;
-  text-wrap: balance;
-  font-size: var(--text-result);
+  display: none;
 }
 #ending .completion-actions {
   gap: var(--space-12);
@@ -1072,9 +1098,6 @@ html:not(:lang(ja), :lang(zh), :lang(ko)) #how span {
   [data-low] #ending .completion-seal {
     display: none;
   }
-  [data-low] #ending .completion-announcement p {
-    font-size: var(--text-result-low);
-  }
 }
 @media (max-aspect-ratio: 1/1) {
   [data-low] #ending .completion-seal {
@@ -1090,13 +1113,6 @@ html:not(:lang(ja), :lang(zh), :lang(ko)) #how span {
 [data-low] #ending .completion-actions {
   gap: var(--space-8);
 }
-[data-low] #ending .completion-epilogue h2 {
-  font-size: var(--text-result-head-low);
-  line-height: var(--leading-1_5);
-}
-[data-low] #ending .completion-epilogue p {
-  line-height: var(--leading-1_45);
-}
 [data-low][data-mode="end"] #card {
   background: linear-gradient(var(--color-night-clear), var(--color-night-veil) 16%);
   padding-bottom: calc(var(--space-14) + var(--safe-b));
@@ -1106,7 +1122,4 @@ html:not(:lang(ja), :lang(zh), :lang(ko)) #how span {
     padding-top: var(--space-4);
     background: linear-gradient(90deg, var(--color-night-veil) 60%, var(--color-night-clear));
   }
-}
-[data-low] #ending :is(.completion-announcement, .completion-epilogue) p {
-  font-size: var(--text-result-low);
 }

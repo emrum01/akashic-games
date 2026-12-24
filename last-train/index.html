@@ -16,11 +16,17 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://games.escape-safari.com/last-train/" />
     <meta property="og:title" content="終電・オブ・ザ・デッド / LAST TRAIN OF THE DEAD" />
-    <meta property="og:description" content="止まらない終電を、最後尾から先頭へ。ブラウザで無料で遊べる3Dシューティングゲームです。" />
+    <meta
+      property="og:description"
+      content="止まらない終電を、最後尾から先頭へ。ブラウザで無料で遊べる3Dシューティングゲームです。"
+    />
     <meta property="og:image" content="https://games.escape-safari.com/last-train/assets/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="駅の行先表示の形をした題名「終電・オブ・ザ・デッド」と、夜の列車の車内" />
+    <meta
+      property="og:image:alt"
+      content="駅の行先表示の形をした題名「終電・オブ・ザ・デッド」と、夜の列車の車内"
+    />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" as="font" type="font/woff2" href="./assets/board.woff2" crossorigin />
     <link rel="icon" href="data:," />
@@ -57,12 +63,30 @@
         <svg viewBox="-50 -50 100 100">
           <!-- Six arcs for six rounds. -->
           <g id="rounds">
-            <g><path class="edge" d="M5.57 -39.61A40 40 0 0 1 31.52 -24.63" /><path class="fill" d="M5.57 -39.61A40 40 0 0 1 31.52 -24.63" /></g>
-            <g><path class="edge" d="M37.09 -14.98A40 40 0 0 1 37.09 14.98" /><path class="fill" d="M37.09 -14.98A40 40 0 0 1 37.09 14.98" /></g>
-            <g><path class="edge" d="M31.52 24.63A40 40 0 0 1 5.57 39.61" /><path class="fill" d="M31.52 24.63A40 40 0 0 1 5.57 39.61" /></g>
-            <g><path class="edge" d="M-5.57 39.61A40 40 0 0 1 -31.52 24.63" /><path class="fill" d="M-5.57 39.61A40 40 0 0 1 -31.52 24.63" /></g>
-            <g><path class="edge" d="M-37.09 14.98A40 40 0 0 1 -37.09 -14.98" /><path class="fill" d="M-37.09 14.98A40 40 0 0 1 -37.09 -14.98" /></g>
-            <g><path class="edge" d="M-31.52 -24.63A40 40 0 0 1 -5.57 -39.61" /><path class="fill" d="M-31.52 -24.63A40 40 0 0 1 -5.57 -39.61" /></g>
+            <g>
+              <path class="edge" d="M5.57 -39.61A40 40 0 0 1 31.52 -24.63" />
+              <path class="fill" d="M5.57 -39.61A40 40 0 0 1 31.52 -24.63" />
+            </g>
+            <g>
+              <path class="edge" d="M37.09 -14.98A40 40 0 0 1 37.09 14.98" />
+              <path class="fill" d="M37.09 -14.98A40 40 0 0 1 37.09 14.98" />
+            </g>
+            <g>
+              <path class="edge" d="M31.52 24.63A40 40 0 0 1 5.57 39.61" />
+              <path class="fill" d="M31.52 24.63A40 40 0 0 1 5.57 39.61" />
+            </g>
+            <g>
+              <path class="edge" d="M-5.57 39.61A40 40 0 0 1 -31.52 24.63" />
+              <path class="fill" d="M-5.57 39.61A40 40 0 0 1 -31.52 24.63" />
+            </g>
+            <g>
+              <path class="edge" d="M-37.09 14.98A40 40 0 0 1 -37.09 -14.98" />
+              <path class="fill" d="M-37.09 14.98A40 40 0 0 1 -37.09 -14.98" />
+            </g>
+            <g>
+              <path class="edge" d="M-31.52 -24.63A40 40 0 0 1 -5.57 -39.61" />
+              <path class="fill" d="M-31.52 -24.63A40 40 0 0 1 -5.57 -39.61" />
+            </g>
           </g>
           <path class="edge" d="M-17 0H-7M17 0H7M0-17V-7M0 17V7" />
           <path class="mark" d="M-17 0H-7M17 0H7M0-17V-7M0 17V7" />
@@ -79,7 +103,13 @@
         </svg>
       </button>
       <section id="card">
-        <button type="button" class="book-button" id="language" aria-controls="languages" aria-expanded="false">
+        <button
+          type="button"
+          class="book-button"
+          id="language"
+          aria-controls="languages"
+          aria-expanded="false"
+        >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="10" />
             <ellipse cx="12" cy="12" rx="4.5" ry="10" />
@@ -113,7 +143,9 @@
           </svg>
         </h1>
         <p id="result"></p>
-        <p id="how"><span class="touch" data-text="touch"></span><span class="mouse" data-text="mouse"></span></p>
+        <p id="how">
+          <span class="touch" data-text="touch"></span><span class="mouse" data-text="mouse"></span>
+        </p>
         <div id="wait" role="status" hidden>
           <i></i><span></span
           ><button type="button" class="book-button" id="again" hidden data-text="again"></button>
