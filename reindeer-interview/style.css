@@ -839,13 +839,7 @@ html:is(:lang(ja), :lang(zh)) #choices button {
     align-self: flex-start;
   }
 }
-#ending dialog .completion-announcement p {
-  margin: 0;
-  color: var(--color-chalk);
-  font-size: var(--text-15);
-  font-weight: var(--weight-400);
-}
-#ending dialog .completion-seal {
+#ending dialog :is(.completion-seal, .completion-announcement > p) {
   display: none;
 }
 #ending dialog .completion-close {
@@ -853,9 +847,6 @@ html:is(:lang(ja), :lang(zh)) #choices button {
   top: var(--space-4);
   right: var(--space-4);
   background: var(--color-ink-soft);
-}
-#ending dialog .completion-announcement p {
-  padding-top: var(--space-4);
 }
 #ending .completion-announcement {
   container-type: inline-size;
@@ -985,11 +976,6 @@ html:is(:lang(ja), :lang(zh)) #choices button {
   }
   #ending .match {
     padding: var(--space-3) 0;
-    font-size: var(--text-13);
-    line-height: var(--leading-1_2);
-  }
-  #ending dialog .completion-announcement p {
-    padding-top: 0;
     font-size: var(--text-13);
     line-height: var(--leading-1_2);
   }
