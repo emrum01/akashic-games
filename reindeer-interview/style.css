@@ -34,6 +34,12 @@ dialog.completion-dialog::backdrop { background:#14261d66; }
 
 .completion-credits{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 20px}.related-work{display:flex;align-items:center;gap:8px;font-size:14px}.related-work a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-underline-offset:3px}.completion-credits .creator-credit{margin:0}
 /* Every colour, letter and distance of the page. style.css only says where each is used. */
+@font-face {
+  font-family: "BIZ UDPGothic";
+  font-weight: 700;
+  font-display: block;
+  src: url("./assets/fonts/notice.woff2") format("woff2");
+}
 :root {
   --color-ink: #070908;
   --color-ink-soft: #070908d9;
@@ -68,19 +74,32 @@ dialog.completion-dialog::backdrop { background:#14261d66; }
   --text-15: 15px;
   --text-16: 16px;
   --text-20: 20px;
+  --text-40: 40px;
   --leading-1: 1;
   --leading-1_2: 1.2;
   --leading-1_4: 1.4;
   --leading-1_5: 1.5;
   --leading-1_7: 1.7;
+  --space-back-16: -16px;
+  --space-1: 1px;
+  --space-3: 3px;
   --space-4: 4px;
+  --space-6: 6px;
   --space-8: 8px;
+  --space-11: 11px;
   --space-12: 12px;
   --space-16: 16px;
   --space-20: 20px;
   --space-24: 24px;
-  --space-card: calc(var(--space-16) + var(--safe-t)) var(--space-20) calc(max(var(--safe-b), 48px) + var(--space-8));
+  --space-88: 88px;
+  --space-seal: max(58px, calc(var(--puzzle-u) * 60px)) 0 var(--space-8);
+  --space-card: calc(var(--space-16) + var(--safe-t)) var(--space-20)
+    calc(max(var(--safe-b), 48px) + var(--space-8));
+  --rule-1: 1px;
+  --radius-1: 1px;
   --radius-2: 2px;
+  --radius-3: 3px;
+  --shadow-notice: 0 2px 9px var(--color-ink-thin);
   --shadow-text: 0 1px 2px var(--color-ink), 0 0 10px var(--color-ink);
 }
 html:lang(zh-Hans) {
@@ -96,12 +115,18 @@ html:lang(ko) {
   --print: var(--sans);
 }
 /* These are worked out where the measure they depend on is set. */
+.seal span {
+  /* A long word is written smaller, to stay on its plate. */
+  --text-plate: min(var(--puzzle-plate), var(--text-12));
+}
 #notice {
   --text-story: clamp(13px, calc(var(--puzzle-free) * 0.0255), 20px);
   --notice-side: clamp(12px, calc(var(--puzzle-free) * 0.024), 20px);
   /* As wide as its longest line. */
   --notice-line: calc(var(--text-story) * 18.7);
   --notice-wide: calc(var(--notice-line) + var(--notice-side) * 2);
+  /* Where it stands when there is a button in the corner. */
+  --notice-left: max(0px, calc(100% - 52px - var(--notice-wide)) / 2);
   --notice-pad: clamp(8px, calc(var(--puzzle-free) * 0.024), 18px) var(--notice-side);
   --notice-gap: clamp(5px, calc(var(--puzzle-free) * 0.013), 10px);
 }
@@ -109,7 +134,17 @@ h1 {
   --text-title: calc(var(--notice-line) / var(--puzzle-letters));
 }
 #speed {
-  --text-speed: min(calc((100vw - 32px) / var(--puzzle-digits) / 0.62), calc(var(--puzzle-free) * 0.27), 210px);
+  --text-speed: min(
+    calc((100vw - 32px) / var(--puzzle-digits) / 0.62),
+    calc(var(--puzzle-free) * 0.27),
+    210px
+  );
+}
+#game[data-wide] #speed {
+  --text-speed: min(
+    calc((40vw - 32px) / var(--puzzle-digits) / 0.62),
+    calc(var(--puzzle-free) * 0.5)
+  );
 }
 #ending {
   --color-primary: var(--color-tag);
@@ -120,14 +155,13 @@ h1 {
   --radius-control: 2px;
 }
 .earned {
-  --text-earned: min(38px, calc(100cqi / var(--puzzle-letters, 8)), calc(var(--puzzle-free) * 0.056));
+  --text-earned: min(
+    38px,
+    calc(100cqi / var(--puzzle-letters, 8)),
+    calc(var(--puzzle-free) * 0.056)
+  );
+  --text-earned-small: min(22px, var(--text-earned));
   --text-kmh: min(96px, 27cqi, calc(var(--puzzle-free) * 0.125));
-}
-@font-face {
-  font-family: "BIZ UDPGothic";
-  font-weight: 700;
-  font-display: block;
-  src: url("./assets/fonts/notice.woff2") format("woff2");
 }
 /* Set by app.mjs, `fit`: how much of the page lies under an app's bar, and how much of it is free. */
 :root {
@@ -136,6 +170,10 @@ h1 {
   --puzzle-letters: 6;
   --puzzle-lines: 2;
   --puzzle-i: 0;
+  --puzzle-u: 1;
+  --puzzle-digits: 3;
+  --puzzle-grain: none;
+  --puzzle-plate: 12px;
 }
 * {
   box-sizing: border-box;
@@ -201,13 +239,17 @@ a:focus-visible {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: radial-gradient(120% 78% at 50% 36%, var(--color-ink-none) 52%, var(--color-ink-thin) 100%);
+  background: radial-gradient(
+    120% 78% at 50% 36%,
+    var(--color-ink-none) 52%,
+    var(--color-ink-thin) 100%
+  );
 }
 #film::after {
   content: "";
   position: absolute;
   inset: -80px;
-  background: var(--puzzle-grain, none);
+  background: var(--puzzle-grain);
   opacity: 0.07;
   mix-blend-mode: overlay;
   animation: grain 0.9s steps(1) infinite;
@@ -319,16 +361,16 @@ a:focus-visible {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: max(58px, calc(var(--puzzle-u, 1) * 60px)) 0 var(--space-8);
+  padding: var(--space-seal);
 }
 .seal span {
   min-width: 50px;
-  padding: 1px var(--space-4);
+  padding: var(--space-1) var(--space-4);
   border: 1px solid var(--color-tag-line);
-  border-radius: 1px;
+  border-radius: var(--radius-1);
   background: var(--color-tag);
   color: var(--color-print);
-  font-size: var(--text-12);
+  font-size: var(--text-plate);
   font-weight: var(--weight-600);
   line-height: var(--leading-1_4);
   text-align: center;
@@ -405,8 +447,12 @@ a:focus-visible {
   place-items: center;
   width: 0.6em;
   height: 1.12em;
-  border-radius: 3px;
-  background: linear-gradient(var(--color-plate) 49.4%, var(--color-plate-line) 49.4% 50.6%, var(--color-plate-low) 50.6%);
+  border-radius: var(--radius-3);
+  background: linear-gradient(
+    var(--color-plate) 49.4%,
+    var(--color-plate-line) 49.4% 50.6%,
+    var(--color-plate-low) 50.6%
+  );
   color: var(--color-figure);
   font-size: var(--text-speed);
   font-weight: var(--weight-400);
@@ -484,7 +530,7 @@ a:focus-visible {
   width: min(100%, var(--notice-wide));
   padding: var(--notice-pad);
   background: var(--color-paper-notice);
-  box-shadow: 0 2px 9px var(--color-ink-thin);
+  box-shadow: var(--shadow-notice);
   color: var(--color-print);
   font-family: var(--print);
   text-align: left;
@@ -612,18 +658,18 @@ html:is(:lang(ja), :lang(zh)) #choices button {
   right: var(--space-4);
   width: 44px;
   height: 44px;
-  padding: 11px;
+  padding: var(--space-11);
   border-radius: var(--radius-2);
   background: var(--color-ink-thin);
 }
 /* It stands beside the notice, never on it. */
 #language:not([hidden]) ~ #notice {
-  margin-left: max(0px, calc(100% - 52px - var(--notice-wide)) / 2);
+  margin-left: var(--notice-left);
 }
 @media (max-width: 359px) {
   #language:not([hidden]) ~ #notice {
     width: var(--notice-wide);
-    margin-left: -16px;
+    margin-left: var(--space-back-16);
   }
 }
 #language svg {
@@ -827,9 +873,9 @@ html:is(:lang(ja), :lang(zh)) #choices button {
 .match {
   display: block;
   margin: 0;
-  padding: 6px 0;
+  padding: var(--space-6) 0;
   border: solid var(--color-frame);
-  border-width: 1px 0;
+  border-width: var(--rule-1) 0;
   color: var(--color-figure);
   font-size: var(--text-15);
   font-weight: var(--weight-600);
@@ -850,11 +896,11 @@ html:is(:lang(ja), :lang(zh)) #choices button {
   }
   #ending .name {
     margin: var(--space-4) 0;
-    font-size: min(22px, var(--text-earned));
+    font-size: var(--text-earned-small);
     line-height: var(--leading-1_2);
   }
   #ending .match {
-    padding: 3px 0;
+    padding: var(--space-3) 0;
     font-size: var(--text-13);
     line-height: var(--leading-1_2);
   }
@@ -892,9 +938,6 @@ html:is(:lang(ja), :lang(zh)) #choices button {
 #game[data-wide] #run {
   right: 60%;
 }
-#game[data-wide] #speed {
-  --text-speed: min(calc((40vw - 32px) / var(--puzzle-digits) / 0.62), calc(var(--puzzle-free) * 0.5));
-}
 #over {
   height: 100%;
   padding-bottom: var(--puzzle-under);
@@ -909,14 +952,14 @@ html:is(:lang(ja), :lang(zh)) #choices button {
     gap: var(--space-8);
   }
   #ending dialog .earned {
-    padding-right: 88px;
+    padding-right: var(--space-88);
   }
   #ending dialog .kmh b {
-    font-size: 40px;
+    font-size: var(--text-40);
   }
   #ending dialog .name {
     margin: 0;
-    font-size: 20px;
+    font-size: var(--text-20);
     line-height: var(--leading-1_2);
   }
   #ending dialog .match {
