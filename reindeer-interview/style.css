@@ -38,7 +38,7 @@ dialog.completion-dialog::backdrop { background:#14261d66; }
   font-family: "BIZ UDPGothic";
   font-weight: 700;
   font-display: block;
-  src: url("./assets/fonts/notice.woff2") format("woff2");
+  src: url("./assets/fonts/notice.woff2?v=cda4bb902d") format("woff2");
 }
 :root {
   --color-ink: #070908;
