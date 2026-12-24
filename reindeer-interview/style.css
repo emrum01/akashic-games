@@ -121,10 +121,12 @@ html:lang(ko) {
   --text-plate: min(var(--puzzle-plate), var(--text-12));
 }
 #notice {
-  --text-story: clamp(13px, calc(var(--puzzle-free) * 0.0255), 20px);
+  --notice-letter: clamp(13px, calc(var(--puzzle-free) * 0.0255), 20px);
+  /* The name grows with the sheet, what is told under it half as much. */
+  --text-story: calc(var(--notice-letter) * (1 + max(0, var(--puzzle-notice) - 1) / 2));
   --notice-side: clamp(12px, calc(var(--puzzle-free) * 0.024), 20px);
   /* As wide as its longest line. */
-  --notice-line: calc(var(--text-story) * 18.7);
+  --notice-line: calc(var(--notice-letter) * 18.7 * max(1, var(--puzzle-notice)));
   --notice-wide: calc(var(--notice-line) + var(--notice-side) * 2);
   /* Where it stands when there is a button in the corner. */
   --notice-left: max(0px, calc(100% - 52px - var(--notice-wide)) / 2);
@@ -134,7 +136,7 @@ html:lang(ko) {
 h1 {
   /* On a page that lies on its side a short title would leave no room for the rest. */
   --text-title: min(
-    calc(var(--notice-line) / var(--puzzle-letters)),
+    calc(var(--notice-letter) * 18.7 * var(--puzzle-notice) / var(--puzzle-letters)),
     calc(var(--puzzle-free) * 0.105)
   );
 }
@@ -179,6 +181,7 @@ h1 {
   --puzzle-digits: 3;
   --puzzle-grain: none;
   --puzzle-plate: 12px;
+  --puzzle-notice: 1;
 }
 * {
   box-sizing: border-box;
@@ -685,6 +688,20 @@ html:is(:lang(ja), :lang(zh)) #choices button {
   #language:not([hidden]) ~ #notice {
     width: var(--notice-wide);
     margin-left: var(--space-back-16);
+  }
+}
+/* Or under it, as wide as the page: then the button is a little higher up. */
+#game[data-under] #language {
+  top: calc(var(--space-4) + var(--safe-t));
+}
+#game[data-under] #card #notice {
+  align-self: center;
+  width: var(--notice-wide);
+  margin: calc(var(--space-12) * 3) 0 auto;
+}
+@media (max-height: 640px) {
+  #game[data-under] #notice p {
+    line-height: var(--leading-1_4);
   }
 }
 #language svg {
