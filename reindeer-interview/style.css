@@ -865,7 +865,7 @@ html:is(:lang(ja), :lang(zh)) #choices button {
 #ending:has(.shot) dialog:not(.shot) {
   visibility: hidden;
 }
-.shot img {
+.shot :is(img, video) {
   display: block;
   flex: 0 1 auto;
   width: auto;
@@ -894,6 +894,15 @@ html:is(:lang(ja), :lang(zh)) #choices button {
   justify-content: center;
   align-self: stretch;
   text-decoration: none;
+}
+/* What can be kept, side by side. */
+.keep {
+  display: flex;
+  align-self: stretch;
+  gap: var(--space-12);
+}
+#ending .keep > * {
+  flex: 1 1 0;
 }
 .photo canvas {
   display: block;
