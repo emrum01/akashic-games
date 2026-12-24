@@ -115,7 +115,8 @@ html:lang(ko) {
   --print: var(--sans);
 }
 /* These are worked out where the measure they depend on is set. */
-.seal span {
+.seal span,
+#read span {
   /* A long word is written smaller, to stay on its plate. */
   --text-plate: min(var(--puzzle-plate), var(--text-12));
 }
@@ -131,7 +132,11 @@ html:lang(ko) {
   --notice-gap: clamp(5px, calc(var(--puzzle-free) * 0.013), 10px);
 }
 h1 {
-  --text-title: calc(var(--notice-line) / var(--puzzle-letters));
+  /* On a page that lies on its side a short title would leave no room for the rest. */
+  --text-title: min(
+    calc(var(--notice-line) / var(--puzzle-letters)),
+    calc(var(--puzzle-free) * 0.105)
+  );
 }
 #speed {
   --text-speed: min(
@@ -355,6 +360,15 @@ a:focus-visible {
   position: absolute;
   z-index: 2;
 }
+#read:not([hidden]) {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+}
+#read span {
+  flex: none;
+}
 .seal {
   position: absolute;
   z-index: 2;
@@ -363,7 +377,8 @@ a:focus-visible {
   align-items: center;
   padding: var(--space-seal);
 }
-.seal span {
+.seal span,
+#read span {
   min-width: 50px;
   padding: var(--space-1) var(--space-4);
   border: 1px solid var(--color-tag-line);
@@ -382,7 +397,7 @@ a:focus-visible {
 .seal:disabled span {
   opacity: 0.5;
 }
-#game:is([data-reading], :not([data-ask])) .seal {
+#game:is([data-reading], :not([data-ask])) :is(.seal, #read span) {
   visibility: hidden;
 }
 #sheet {
@@ -795,6 +810,18 @@ html:is(:lang(ja), :lang(zh)) #choices button {
   line-height: var(--leading-1_4);
   white-space: normal;
 }
+/* On the narrowest page a word is not left with one letter on a line of its own. */
+@media (max-width: 359px) {
+  #ending dialog :is(.completion-share, .completion-retry) {
+    padding: var(--space-8) var(--space-4);
+    font-size: var(--text-13);
+    text-wrap: balance;
+  }
+  /* The picture keeps clear of the longest word for closing. */
+  .shot img {
+    align-self: flex-start;
+  }
+}
 #ending dialog .completion-announcement p {
   margin: 0;
   color: var(--color-chalk);
@@ -819,6 +846,46 @@ html:is(:lang(ja), :lang(zh)) #choices button {
 #ending h2 {
   margin: 0;
   line-height: var(--leading-1);
+}
+/* The picture to post, where the reader has to take it along by hand. */
+#ending dialog[open].shot {
+  display: flex;
+  z-index: 60;
+  align-items: center;
+}
+/* It stands in place of the result, not on top of it. */
+#ending:has(.shot) dialog:not(.shot) {
+  visibility: hidden;
+}
+.shot img {
+  display: block;
+  flex: 0 1 auto;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  max-width: calc(100% - var(--space-88) * 2);
+  max-height: calc(min(var(--puzzle-free), 70vh) - 220px);
+  border: var(--rule-1) solid var(--color-frame);
+  -webkit-touch-callout: default;
+  -webkit-user-select: auto;
+  user-select: auto;
+}
+.shot p {
+  margin: 0;
+  text-wrap: balance;
+  font-size: var(--text-15);
+  line-height: var(--leading-1_4);
+}
+/* Without a picture beside it, the button for closing stands above the words. */
+.shot .completion-close + p {
+  padding-top: calc(var(--space-24) * 2);
+}
+#ending .shot :is(.completion-retry, .completion-share) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  text-decoration: none;
 }
 .photo canvas {
   display: block;
