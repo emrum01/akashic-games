@@ -878,8 +878,31 @@ html:is(:lang(ja), :lang(zh)) #choices button {
   -webkit-user-select: auto;
   user-select: auto;
 }
+/* The film, with the picture of the result behind it until it shows something. */
+.reel {
+  position: relative;
+  /* The button for closing stays on top of it. */
+  z-index: -1;
+  flex: 0 1 auto;
+  min-height: 0;
+  max-width: calc(100% - var(--space-88) * 2);
+}
+.reel video {
+  position: relative;
+  max-width: 100%;
+}
+.reel img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+}
 .shot p {
   margin: 0;
+  white-space: pre-line;
   text-wrap: balance;
   font-size: var(--text-15);
   line-height: var(--leading-1_4);
