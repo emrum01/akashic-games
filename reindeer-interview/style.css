@@ -1,0 +1,929 @@
+.completion-info { color:var(--color-muted); }
+.completion-meta { display:flex; flex-wrap:wrap; gap:4px 16px; align-items:center; }
+.creator-credit { display:inline-flex; align-items:center; min-height:44px; color:inherit; font-size:.875rem; text-underline-offset:3px; }
+.completion-cleared { font-size:.875rem; font-weight:600; }
+.completion-share { display:flex; align-items:center; justify-content:center; min-height:56px; padding:12px 16px; border-radius:var(--radius-control); text-decoration:none; font:inherit; }
+
+.completion-screen { width:min(100%,560px); margin:auto; padding:32px 20px; display:flex; flex-direction:column; gap:20px; align-items:stretch; text-align:center; }
+.completion-screen[hidden] { display:none; }
+.completion-screen h2 { margin:0; font-size:1.75rem; line-height:1.5; }
+.completion-screen .completion-share { background:var(--color-primary,#284637); color:var(--color-paper,#fff8e7); border:1px solid currentColor; font-weight:600; }
+.completion-retry { min-height:48px; padding:10px 16px; font:inherit; border:1px solid currentColor; border-radius:8px; background:transparent; color:inherit; }
+.completion-screen .creator-credit { align-self:center; }
+.completion-screen :focus-visible { outline:3px solid var(--color-focus,#b45b2a); outline-offset:3px; }
+.game-credit { margin-top:16px; }
+
+.completion-host { color:inherit; }
+dialog.completion-dialog { position:fixed; inset:50% auto auto 50%; transform:translate(-50%,-50%); z-index:50; width:min(460px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); margin:0; padding:24px 20px; overflow-y:auto; border:1px solid var(--color-border,#bcb799); border-radius:16px; background:var(--color-paper-raised,#fff9eb); color:var(--color-ink,#284637); box-shadow:0 20px 60px #14261d40; animation:completion-dialog-enter 380ms cubic-bezier(.2,.8,.2,1) both; }
+dialog.completion-dialog:not([open]) { display:none; }
+dialog.completion-dialog::backdrop { background:#14261d66; }
+.completion-close { align-self:flex-end; min-width:44px; min-height:44px; padding:8px 12px; border:1px solid currentColor; border-radius:8px; background:transparent; color:inherit; font:inherit; cursor:pointer; }
+.completion-announcement { text-align:center; }
+.completion-announcement h2 { font-size:clamp(1.25rem,5.5vw,1.5rem); line-height:1.5; overflow-wrap:anywhere; }
+.completion-announcement p { margin:8px 0 0; font-size:1.5rem; line-height:1.5; font-weight:600; }
+.completion-seal { display:block; width:56px; height:56px; margin:0 auto 16px; overflow:visible; }
+.completion-seal circle { fill:none; stroke:var(--color-primary,#284637); stroke-width:2; opacity:.35; }
+.completion-seal path { fill:none; stroke:var(--color-primary,#284637); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:45; animation:completion-check 600ms ease-out both; }
+@keyframes completion-dialog-enter { from { opacity:0; transform:translate(-50%,-46%) scale(.96); } to { opacity:1; transform:translate(-50%,-50%) scale(1); } }
+@keyframes completion-check { from { stroke-dashoffset:45; } to { stroke-dashoffset:0; } }
+@keyframes completion-message-enter { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+@media(prefers-reduced-motion:reduce) { dialog.completion-dialog,.completion-seal path,.chat-completion .completion-announcement { animation:none !important; } }
+
+/* Reading focus stays announced; interactive controls retain visible focus. */
+.completion-announcement h2:focus { outline:none; }
+
+.completion-credits{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 20px}.related-work{display:flex;align-items:center;gap:8px;font-size:14px}.related-work a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-underline-offset:3px}.completion-credits .creator-credit{margin:0}
+/* Every colour, letter and distance of the page. style.css only says where each is used. */
+:root {
+  --color-ink: #070908;
+  --color-ink-soft: #070908d9;
+  --color-ink-thin: #07090899;
+  --color-ink-none: #07090800;
+  --color-chalk: #d9dbcf;
+  --color-chalk-dim: #d9dbcf80;
+  --color-tag: #c4c6b3;
+  --color-tag-line: #3b3e36;
+  --color-paper-notice: #c9cbbf;
+  --color-tape: #a9a78f8c;
+  --color-print: #1e211e;
+  --color-mist: #dfe3de;
+  --color-plate: #161917;
+  --color-plate-low: #101311;
+  --color-plate-line: #000;
+  --color-figure: #e6e3d0;
+  --color-good: #a9c9a4;
+  --color-bad: #b98479;
+  --color-frame: #4b5049;
+  --sans: "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+  --print: "BIZ UDPGothic", var(--sans);
+  --figures: "Oswald", "Hiragino Sans", sans-serif;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: max(env(safe-area-inset-bottom, 0px), var(--puzzle-under, 0px));
+  --weight-400: 400;
+  --weight-600: 600;
+  --weight-700: 700;
+  --text-12: 12px;
+  --text-13: 13px;
+  --text-14: 14px;
+  --text-15: 15px;
+  --text-16: 16px;
+  --text-20: 20px;
+  --leading-1: 1;
+  --leading-1_2: 1.2;
+  --leading-1_4: 1.4;
+  --leading-1_5: 1.5;
+  --leading-1_7: 1.7;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-card: calc(var(--space-16) + var(--safe-t)) var(--space-20) calc(max(var(--safe-b), 48px) + var(--space-8));
+  --radius-2: 2px;
+  --shadow-text: 0 1px 2px var(--color-ink), 0 0 10px var(--color-ink);
+}
+html:lang(zh-Hans) {
+  --sans: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --print: var(--sans);
+}
+html:lang(zh-Hant) {
+  --sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --print: var(--sans);
+}
+html:lang(ko) {
+  --sans: "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --print: var(--sans);
+}
+/* These are worked out where the measure they depend on is set. */
+#notice {
+  --text-story: clamp(13px, calc(var(--puzzle-free) * 0.0255), 20px);
+  --notice-side: clamp(12px, calc(var(--puzzle-free) * 0.024), 20px);
+  /* As wide as its longest line. */
+  --notice-line: calc(var(--text-story) * 18.7);
+  --notice-wide: calc(var(--notice-line) + var(--notice-side) * 2);
+  --notice-pad: clamp(8px, calc(var(--puzzle-free) * 0.024), 18px) var(--notice-side);
+  --notice-gap: clamp(5px, calc(var(--puzzle-free) * 0.013), 10px);
+}
+h1 {
+  --text-title: calc(var(--notice-line) / var(--puzzle-letters));
+}
+#speed {
+  --text-speed: min(calc((100vw - 32px) / var(--puzzle-digits) / 0.62), calc(var(--puzzle-free) * 0.27), 210px);
+}
+#ending {
+  --color-primary: var(--color-tag);
+  --color-paper: var(--color-print);
+  --color-paper-raised: var(--color-plate);
+  --color-border: var(--color-frame);
+  --color-focus: var(--color-tag);
+  --radius-control: 2px;
+}
+.earned {
+  --text-earned: min(38px, calc(100cqi / var(--puzzle-letters, 8)), calc(var(--puzzle-free) * 0.056));
+  --text-kmh: min(96px, 27cqi, calc(var(--puzzle-free) * 0.125));
+}
+@font-face {
+  font-family: "BIZ UDPGothic";
+  font-weight: 700;
+  font-display: block;
+  src: url("./assets/fonts/notice.woff2") format("woff2");
+}
+/* Set by app.mjs, `fit`: how much of the page lies under an app's bar, and how much of it is free. */
+:root {
+  --puzzle-under: 0px;
+  --puzzle-free: 100vh;
+  --puzzle-letters: 6;
+  --puzzle-lines: 2;
+  --puzzle-i: 0;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-ink);
+  overscroll-behavior: none;
+}
+/* Until the language is known (a moment) nothing is written in the wrong one. */
+html[data-wait] main {
+  visibility: hidden;
+}
+#game {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  color: var(--color-chalk);
+  font: var(--weight-600) var(--text-16) / var(--leading-1_7) var(--sans);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+[data-text] {
+  white-space: pre-line;
+}
+#view,
+#veil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#veil {
+  background: var(--color-ink);
+  opacity: 0;
+  pointer-events: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--color-tag);
+  outline-offset: 3px;
+}
+
+/* An old film's grain, and corners that the light does not reach. */
+#film {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(120% 78% at 50% 36%, var(--color-ink-none) 52%, var(--color-ink-thin) 100%);
+}
+#film::after {
+  content: "";
+  position: absolute;
+  inset: -80px;
+  background: var(--puzzle-grain, none);
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  animation: grain 0.9s steps(1) infinite;
+}
+@keyframes grain {
+  0% {
+    transform: none;
+  }
+  20% {
+    transform: translate(-31px, 22px);
+  }
+  40% {
+    transform: translate(27px, -36px);
+  }
+  60% {
+    transform: translate(-12px, -48px);
+  }
+  80% {
+    transform: translate(44px, 17px);
+  }
+}
+#sound {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--space-8) + var(--safe-t));
+  right: var(--space-8);
+  width: 44px;
+  height: 44px;
+  padding: var(--space-12);
+  color: var(--color-chalk);
+  opacity: 0.8;
+}
+#sound svg {
+  display: block;
+}
+#sound path[class] {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+}
+/* The two buttons of the first page ask the same. */
+#game[data-mode="title"] #sound {
+  display: none;
+}
+#sound[aria-pressed="true"] .off,
+#sound[aria-pressed="false"] .on {
+  display: none;
+}
+
+/* ---- those who have been taken on: their photographs, and nothing about anybody else ---- */
+#team {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--space-12) + var(--safe-t));
+  left: var(--space-12);
+  display: flex;
+  gap: var(--space-8);
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+#team li {
+  width: 32px;
+  height: 41px;
+  border: 1px solid var(--color-tag);
+}
+#team canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.15);
+}
+#game:not([data-mode="play"]) :is(#team, #desk, #say, #rush) {
+  display: none;
+}
+
+/* ---- what lies on the table is what one presses ---- */
+#clear {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+/* On a narrow page the sheet reaches as far as the sound switch, which would lie on the photograph. */
+@media (max-width: 359px) {
+  #game:has(#clear:not([hidden])) #sound {
+    visibility: hidden;
+  }
+}
+/* These lines will not hold still while they are being read. */
+#clear[data-loose] {
+  animation: loose 5s ease-in-out infinite alternate;
+}
+@keyframes loose {
+  from {
+    transform: skewX(-0.7deg);
+  }
+  to {
+    transform: skewX(0.7deg) translateY(2px);
+  }
+}
+#read {
+  position: absolute;
+  z-index: 2;
+}
+.seal {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: max(58px, calc(var(--puzzle-u, 1) * 60px)) 0 var(--space-8);
+}
+.seal span {
+  min-width: 50px;
+  padding: 1px var(--space-4);
+  border: 1px solid var(--color-tag-line);
+  border-radius: 1px;
+  background: var(--color-tag);
+  color: var(--color-print);
+  font-size: var(--text-12);
+  font-weight: var(--weight-600);
+  line-height: var(--leading-1_4);
+  text-align: center;
+  white-space: nowrap;
+}
+.seal:disabled {
+  cursor: default;
+}
+.seal:disabled span {
+  opacity: 0.5;
+}
+#game:is([data-reading], :not([data-ask])) .seal {
+  visibility: hidden;
+}
+#sheet {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#say {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  color: var(--color-chalk);
+  font-size: var(--text-16);
+  font-weight: var(--weight-600);
+  line-height: var(--leading-1_4);
+  text-align: center;
+  text-shadow: var(--shadow-text);
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+}
+#rush {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  font-size: 0;
+}
+#game[data-reading] #say {
+  display: none;
+}
+
+/* ---- the sled: the speed is what one looks at ---- */
+#run {
+  position: absolute;
+  z-index: 2;
+  inset: calc(var(--space-12) + var(--safe-t)) 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  pointer-events: none;
+}
+#speed {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-4);
+  font-family: var(--figures);
+}
+.flaps {
+  display: flex;
+  gap: var(--space-4);
+  perspective: 700px;
+}
+.flaps b {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 0.6em;
+  height: 1.12em;
+  border-radius: 3px;
+  background: linear-gradient(var(--color-plate) 49.4%, var(--color-plate-line) 49.4% 50.6%, var(--color-plate-low) 50.6%);
+  color: var(--color-figure);
+  font-size: var(--text-speed);
+  font-weight: var(--weight-400);
+  line-height: var(--leading-1);
+}
+.flaps b::after {
+  content: "";
+  position: absolute;
+  inset: 49.4% 0 auto;
+  height: 1.2%;
+  background: var(--color-plate-line);
+}
+#speed[data-way="1"] b {
+  color: var(--color-good);
+}
+#speed[data-way="-1"] b {
+  color: var(--color-bad);
+}
+#speed small {
+  color: var(--color-chalk);
+  font-size: var(--text-20);
+  line-height: var(--leading-1);
+}
+/* ---- having looked too long ---- */
+#over {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
+  height: var(--puzzle-free);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-16);
+  padding: var(--space-20);
+  background: var(--color-mist);
+  color: var(--color-print);
+  text-align: center;
+}
+#over h2 {
+  font-size: var(--text-20);
+  font-weight: var(--weight-600);
+}
+#over button {
+  margin-top: var(--space-12);
+  min-width: 200px;
+  min-height: 48px;
+  border: 1px solid var(--color-print);
+  border-radius: var(--radius-2);
+}
+#game:not([data-mode="over"]) #over {
+  display: none;
+}
+
+/* ---- the first page ---- */
+#card {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-16);
+  padding: var(--space-card);
+  text-align: center;
+}
+#game:not([data-mode="title"]) #card {
+  display: none;
+}
+/* A sheet of office paper, taped to the wall: the name of it all, and how things stand. */
+#notice {
+  position: relative;
+  margin: 0 auto auto;
+  width: min(100%, var(--notice-wide));
+  padding: var(--notice-pad);
+  background: var(--color-paper-notice);
+  box-shadow: 0 2px 9px var(--color-ink-thin);
+  color: var(--color-print);
+  font-family: var(--print);
+  text-align: left;
+}
+#notice::before,
+#notice::after {
+  content: "";
+  position: absolute;
+  top: -7px;
+  width: 46px;
+  height: 16px;
+  background: var(--color-tape);
+}
+#notice::before {
+  left: 14px;
+  transform: rotate(-5deg);
+}
+#notice::after {
+  right: 14px;
+  transform: rotate(4deg);
+}
+h1 {
+  padding-bottom: var(--notice-gap);
+  border-bottom: 2px solid var(--color-print);
+  font-size: var(--text-title);
+  font-weight: var(--weight-700);
+  line-height: var(--leading-1_2);
+  white-space: pre;
+}
+#notice p {
+  padding-top: var(--notice-gap);
+  font-size: var(--text-story);
+  font-weight: var(--weight-700);
+  line-height: var(--leading-1_5);
+}
+#notice p + p {
+  margin-top: var(--notice-gap);
+  border-top: 1px solid var(--color-tag-line);
+}
+#choices {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-12);
+  width: min(100%, 420px);
+}
+#choices button,
+#again {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-height: 48px;
+  padding: var(--space-4);
+  border: 1px solid var(--color-tag-line);
+  border-radius: var(--radius-2);
+  background: var(--color-tag);
+  color: var(--color-print);
+  font-size: var(--text-14);
+  line-height: var(--leading-1_2);
+  text-align: center;
+}
+html:is(:lang(ja), :lang(zh)) #choices button {
+  white-space: nowrap;
+}
+#loud svg {
+  flex: none;
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+#loud small {
+  position: absolute;
+  top: -9px;
+  left: 8px;
+  padding: 0 var(--space-4);
+  background: var(--color-print);
+  color: var(--color-tag);
+  font-size: var(--text-12);
+}
+#choices #quiet {
+  border-color: var(--color-chalk-dim);
+  background: var(--color-ink-soft);
+  color: var(--color-chalk);
+}
+#choices button:disabled {
+  opacity: 0.45;
+}
+#loud {
+  position: relative;
+}
+#load {
+  position: absolute;
+  bottom: calc(var(--safe-b) + var(--space-4));
+  width: min(100%, 220px);
+  height: 2px;
+  background: var(--color-frame);
+}
+#load i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--color-chalk);
+  transition: width 0.3s;
+}
+#load[data-done] {
+  visibility: hidden;
+}
+/* An app's bar may lie over this line; nothing is lost with it. */
+#foot {
+  position: absolute;
+  inset: auto 0 env(safe-area-inset-bottom, 0px);
+  font-size: var(--text-12);
+  text-shadow: var(--shadow-text);
+}
+#foot a {
+  display: inline-block;
+  padding: var(--space-12) var(--space-4);
+  color: inherit;
+}
+#language {
+  position: absolute;
+  top: calc(var(--space-12) + var(--safe-t));
+  right: var(--space-4);
+  width: 44px;
+  height: 44px;
+  padding: 11px;
+  border-radius: var(--radius-2);
+  background: var(--color-ink-thin);
+}
+/* It stands beside the notice, never on it. */
+#language:not([hidden]) ~ #notice {
+  margin-left: max(0px, calc(100% - 52px - var(--notice-wide)) / 2);
+}
+@media (max-width: 359px) {
+  #language:not([hidden]) ~ #notice {
+    width: var(--notice-wide);
+    margin-left: -16px;
+  }
+}
+#language svg {
+  width: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+#languages {
+  position: absolute;
+  z-index: 4;
+  top: calc(64px + var(--safe-t));
+  right: var(--space-12);
+  width: min(420px, 100% - 24px);
+  max-height: calc(var(--puzzle-free) - 80px - var(--safe-t));
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  overflow-y: auto;
+  border-radius: var(--radius-2);
+  background: var(--color-ink);
+}
+#languages button {
+  min-height: 46px;
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-2);
+  background: var(--color-plate);
+}
+#languages button:last-child {
+  grid-column: 1 / -1;
+}
+#languages button[aria-pressed="true"] {
+  background: var(--color-tag);
+  color: var(--color-ink);
+}
+#wait {
+  position: absolute;
+  z-index: 3;
+  left: var(--space-20);
+  right: var(--space-20);
+  top: calc(var(--puzzle-free) * 0.4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-12);
+  text-align: center;
+  text-shadow: var(--shadow-text);
+}
+#wait i {
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--color-chalk-dim);
+  border-top-color: var(--color-chalk);
+  border-radius: 50%;
+  animation: turn 0.9s linear infinite;
+}
+#wait[data-failed] i {
+  display: none;
+}
+#wait button {
+  flex: none;
+}
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* ---- afterwards: a photograph, a figure, a name for it ---- */
+#game:not([data-mode="end"]) #ending {
+  display: none;
+}
+#ending .completion-actions {
+  container-type: inline-size;
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: var(--safe-b);
+  max-height: var(--puzzle-free);
+  gap: var(--space-12);
+  padding: var(--space-24) var(--space-20) var(--space-12);
+  width: min(100%, 460px);
+  margin: 0 auto;
+  overflow-y: auto;
+}
+#ending .completion-actions .completion-retry,
+#ending .creator-credit {
+  background: var(--color-ink-soft);
+}
+#ending dialog.completion-dialog {
+  /* It stands on the line above which no app lays its bar: so all of its buttons are free. */
+  top: calc(min(var(--puzzle-free), 70vh) - var(--space-8));
+  transform: translate(-50%, -100%);
+  animation: none;
+  max-height: calc(min(var(--puzzle-free), 70vh) - var(--space-16));
+  padding: var(--space-12) var(--space-16) var(--space-16);
+  gap: var(--space-12);
+  border: 1px solid var(--color-frame);
+  border-radius: var(--radius-2);
+  background: var(--color-plate-low);
+  color: var(--color-chalk);
+}
+#ending dialog.completion-dialog::backdrop {
+  background: var(--color-ink-none);
+}
+#ending dialog[open].completion-dialog,
+#game[data-low] #ending .completion-actions:not([hidden]) {
+  display: grid;
+  grid-template-columns: auto auto;
+}
+#ending dialog .completion-announcement,
+#game[data-low] #ending .completion-actions > :is(h2, p, .creator-credit) {
+  grid-column: 1 / -1;
+}
+#ending dialog :is(.completion-share, .completion-retry),
+#game[data-low] #ending .completion-actions :is(.completion-share, .completion-retry) {
+  min-height: 48px;
+  padding: var(--space-8);
+  border-radius: var(--radius-2);
+  font-size: var(--text-14);
+  line-height: var(--leading-1_4);
+  white-space: normal;
+}
+#ending dialog .completion-announcement p {
+  margin: 0;
+  color: var(--color-chalk);
+  font-size: var(--text-15);
+  font-weight: var(--weight-400);
+}
+#ending dialog .completion-seal {
+  display: none;
+}
+#ending dialog .completion-close {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  background: var(--color-ink-soft);
+}
+#ending dialog .completion-announcement p {
+  padding-top: var(--space-4);
+}
+#ending .completion-announcement {
+  container-type: inline-size;
+}
+#ending h2 {
+  margin: 0;
+  line-height: var(--leading-1);
+}
+.photo canvas {
+  display: block;
+  width: min(100% - 128px, calc(min(var(--puzzle-free), 70vh) * 0.42));
+  height: auto;
+  margin: 0 auto var(--space-8);
+  border: 1px solid var(--color-frame);
+}
+.kmh {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--space-8);
+  color: var(--color-figure);
+  font-family: var(--figures);
+}
+.kmh b {
+  font-size: var(--text-kmh);
+  font-weight: var(--weight-400);
+  line-height: var(--leading-1);
+}
+.kmh small {
+  font-size: var(--text-16);
+  font-weight: var(--weight-400);
+}
+.earned {
+  display: block;
+}
+.name {
+  display: block;
+  margin: var(--space-8) 0;
+  color: var(--color-chalk);
+  font-size: var(--text-earned);
+  font-weight: var(--weight-600);
+  line-height: var(--leading-1_4);
+  white-space: pre-line;
+}
+/* The notice on one side, the buttons on the other, and between them the empty chair. */
+#game[data-wide] #notice {
+  margin: 0 auto auto 0;
+}
+#game[data-wide] #choices {
+  position: absolute;
+  right: var(--space-16);
+  bottom: calc(max(var(--safe-b), 48px) + var(--space-8));
+  flex-direction: column;
+  width: 190px;
+}
+#game[data-wide] #choices button {
+  flex: none;
+}
+.match {
+  display: block;
+  margin: 0;
+  padding: 6px 0;
+  border: solid var(--color-frame);
+  border-width: 1px 0;
+  color: var(--color-figure);
+  font-size: var(--text-15);
+  font-weight: var(--weight-600);
+  line-height: var(--leading-1_4);
+  white-space: pre-line;
+  word-break: auto-phrase;
+  text-wrap: balance;
+}
+/* A small telephone: the same, closer together. */
+@media (min-height: 431px) and (max-height: 640px) {
+  #ending dialog.completion-dialog {
+    padding: var(--space-8) var(--space-12) var(--space-12);
+    gap: var(--space-8);
+  }
+  #ending .photo canvas {
+    width: 108px;
+    margin-bottom: var(--space-4);
+  }
+  #ending .name {
+    margin: var(--space-4) 0;
+    font-size: min(22px, var(--text-earned));
+    line-height: var(--leading-1_2);
+  }
+  #ending .match {
+    padding: 3px 0;
+    font-size: var(--text-13);
+    line-height: var(--leading-1_2);
+  }
+  #ending dialog .completion-announcement p {
+    padding-top: 0;
+    font-size: var(--text-13);
+    line-height: var(--leading-1_2);
+  }
+}
+#game[data-low] #ending .completion-actions {
+  gap: var(--space-8) var(--space-12);
+  padding-top: var(--space-8);
+}
+@media (max-height: 430px) {
+  #ending dialog .earned {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: var(--space-12);
+    align-items: center;
+  }
+  #ending dialog .photo {
+    grid-row: 1 / span 3;
+  }
+  #ending dialog .photo canvas {
+    width: 180px;
+    margin: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #clear[data-loose],
+  #film::after {
+    animation: none;
+  }
+}
+#game[data-wide] #run {
+  right: 60%;
+}
+#game[data-wide] #speed {
+  --text-speed: min(calc((40vw - 32px) / var(--puzzle-digits) / 0.62), calc(var(--puzzle-free) * 0.5));
+}
+#over {
+  height: 100%;
+  padding-bottom: var(--puzzle-under);
+  word-break: auto-phrase;
+  text-wrap: balance;
+}
+@media (max-height: 430px) {
+  #ending dialog.completion-dialog {
+    width: min(560px, 90vw);
+    max-width: none;
+    padding: var(--space-8) var(--space-12);
+    gap: var(--space-8);
+  }
+  #ending dialog .earned {
+    padding-right: 88px;
+  }
+  #ending dialog .kmh b {
+    font-size: 40px;
+  }
+  #ending dialog .name {
+    margin: 0;
+    font-size: 20px;
+    line-height: var(--leading-1_2);
+  }
+  #ending dialog .match {
+    padding: var(--space-4) 0;
+    font-size: var(--text-13);
+  }
+  #ending dialog .photo canvas {
+    width: 150px;
+  }
+}
