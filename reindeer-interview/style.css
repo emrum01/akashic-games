@@ -834,7 +834,7 @@ html:is(:lang(ja), :lang(zh)) #choices button {
     font-size: var(--text-13);
     text-wrap: balance;
   }
-  /* Two steps, each on a line of its own. */
+  /* What to choose, on one line. */
   #ending .shot p[data-steps] {
     font-size: var(--text-13);
   }
