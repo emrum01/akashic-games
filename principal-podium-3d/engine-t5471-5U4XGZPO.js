@@ -1,0 +1,1 @@
+function e(i,r){let n=Math.floor(i/60),o=i%60;if(r==="en"){let t=[];return n&&t.push(n+(n===1?" minute":" minutes")),(o||!n)&&t.push(o+(o===1?" second":" seconds")),t.join(" and ")}return r==="zh-CN"?(n?n+"分":"")+(o||!n?o+"秒":""):r==="ko"?[n?n+"분":"",o||!n?o+"초":""].filter(Boolean).join(" "):(n?n+"分":"")+(o||!n?o+"秒":"")}export{e as a};
