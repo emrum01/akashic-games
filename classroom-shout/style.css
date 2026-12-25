@@ -663,6 +663,69 @@ h1 span:last-child {
 #ending dialog .completion-seal {
   display: none;
 }
+/* What can be taken along by hand; while it is there, it stands alone. */
+#ending:has(.keep) dialog:not(.keep) {
+  visibility: hidden;
+}
+#ending dialog[open].completion-dialog.keep {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+}
+.keep :is(img, video) {
+  display: block;
+  flex: 0 1 auto;
+  width: auto;
+  height: 270px;
+  min-height: 90px;
+  /* In the middle of what is left beside the button that closes it. */
+  --puzzle-close: 84px;
+  position: relative;
+  right: calc(var(--puzzle-close) / 2);
+  max-width: calc(100% - var(--puzzle-close));
+  object-fit: contain;
+}
+/* Its word may be a long one: it stays in front of the picture. */
+#ending .keep > .completion-close {
+  z-index: 1;
+}
+.keep p {
+  margin: 0;
+  text-align: center;
+  text-shadow: var(--shadow-text);
+}
+/* What to choose, on one line where there is room; and each of the two steps breaks, if it must, in the middle. */
+.keep p[data-steps] {
+  text-wrap: balance;
+  font-size: var(--text-14);
+}
+#ending .keep button.completion-share,
+#ending .keep button.completion-share ~ a {
+  text-wrap: balance;
+}
+@media (max-width: 359px) {
+  #ending .keep button.completion-share,
+  #ending .keep button.completion-share ~ a {
+    font-size: var(--text-14);
+  }
+}
+.files {
+  display: flex;
+  align-self: stretch;
+  gap: var(--space-12);
+}
+#ending .files > * {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+#ending .keep > .completion-share {
+  align-self: stretch;
+  flex: none;
+}
 /* ---- the title that was earned: the largest thing there, and the one that moves ---- */
 @property --puzzle-turn {
   syntax: "<angle>";
