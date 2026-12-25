@@ -27,8 +27,8 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="./style.css?v=131dab6c85" />
-    <script type="module" src="./app.js?v=7f48bb0b7c"></script>
+    <link rel="stylesheet" href="./style.css?v=b0432ccc48" />
+    <script type="module" src="./app.js?v=894246ed7e"></script>
   </head>
   <body>
     <main id="game" data-mode="title">
@@ -52,13 +52,30 @@
           <span data-text="no"></span>
         </button>
       </section>
-      <button type="button" class="book-button" id="rush" data-text="rush" hidden></button>
+      <button type="button" class="book-button" id="rush" hidden>
+        <span data-text="rush"></span>
+      </button>
       <p id="say" role="status" hidden></p>
       <div id="sheet" role="document" hidden></div>
       <section id="run" hidden>
         <p id="speed" role="status">
           <span class="flaps" aria-hidden="true"></span><small data-text="unit"></small>
         </p>
+      </section>
+      <section id="line" hidden>
+        <div id="hold" aria-hidden="true"></div>
+        <div id="ask">
+          <p data-text="line"></p>
+          <p id="order" data-text="order"></p>
+        </div>
+        <span class="rank"></span><span class="rank"></span><span class="rank"></span>
+        <div class="pair">
+          <button type="button" class="book-button swap" data-text="swap"></button>
+        </div>
+        <div class="pair">
+          <button type="button" class="book-button swap" data-text="swap"></button>
+        </div>
+        <button type="button" class="book-button" id="go" aria-describedby="order"></button>
       </section>
       <div id="film" aria-hidden="true"></div>
       <div id="wait" role="status" hidden>
