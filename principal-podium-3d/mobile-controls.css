@@ -6,10 +6,16 @@
     --puzzle-principal-visual-edge: 100dvh;
     --puzzle-principal-already-hidden: 0px;
     --puzzle-principal-screen: min(100dvh, var(--puzzle-principal-visual-edge, 100dvh));
-    --puzzle-principal-bottom: max(0px,
-      calc(max(var(--puzzle-principal-fixed-bar), env(safe-area-inset-bottom, 0px))
-      - var(--puzzle-principal-already-hidden, 0px)));
-    --puzzle-principal-usable-edge: calc(var(--puzzle-principal-screen) - var(--puzzle-principal-bottom));
+    --puzzle-principal-bottom: max(
+      0px,
+      calc(
+        max(var(--puzzle-principal-fixed-bar), env(safe-area-inset-bottom, 0px)) -
+          var(--puzzle-principal-already-hidden, 0px)
+      )
+    );
+    --puzzle-principal-usable-edge: calc(
+      var(--puzzle-principal-screen) - var(--puzzle-principal-bottom)
+    );
   }
 
   .cabinet {
@@ -18,8 +24,12 @@
 
   .paper-dialog {
     position: fixed;
-    inset-block: var(--puzzle-principal-visual-top, 0px) max(0px, calc(100dvh - var(--puzzle-principal-usable-edge)));
-    max-height: max(0px, calc(var(--puzzle-principal-usable-edge) - var(--puzzle-principal-visual-top, 0px)));
+    inset-block: var(--puzzle-principal-visual-top, 0px)
+      max(0px, calc(100dvh - var(--puzzle-principal-usable-edge)));
+    max-height: max(
+      0px,
+      calc(var(--puzzle-principal-usable-edge) - var(--puzzle-principal-visual-top, 0px))
+    );
     margin-block: auto;
     overflow: auto;
   }
