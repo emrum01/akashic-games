@@ -6,11 +6,11 @@
     <meta name="color-scheme" content="light" />
     <link rel="canonical" href="https://games.escape-safari.com/principal-podium-3d/">
 <title>校長に話させるな</title>
-    <link rel="stylesheet" href="./tokens.css?v=68c448c1dc644c7d" />
+    <link rel="stylesheet" href="./tokens.css?v=c51dff8c0e99a1e4" />
     <link rel="stylesheet" href="./book-controls.css?v=3b90c9f899b48b9e" />
-    <link rel="stylesheet" href="./style.css?v=b74c3d9d29f3e1ca" />
-    <link rel="stylesheet" href="./mobile-controls.css?v=576d748373b88535" />
-    <script type="module" src="./game.js?v=9d5a5331f6250289"></script>
+    <link rel="stylesheet" href="./style.css?v=f3a0b371b3551330" />
+    <link rel="stylesheet" href="./mobile-controls.css?v=b33d596f0e7e1d99" />
+    <script type="module" src="./game.js?v=a25b49e4217e26dd"></script>
   </head>
   <body>
     <main id="game" class="cabinet" data-phase="ready" data-threat="read">
@@ -33,11 +33,22 @@
             aria-pressed="false"
             aria-label="ゲーム音"
           >
-            <svg class="sound-icon" data-sound-state="off" width="24" height="24" viewBox="0 0 24 24"
-              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-              aria-hidden="true" focusable="false">
-              <path d="M11 4 6 8.5H2.5v7H6l5 4.5z" fill="currentColor" stroke="none"/>
-              <path class="sound-cross" d="m15.5 8.5 6.5 7m0-7-6.5 7" stroke-width="2.35"/>
+            <svg
+              class="sound-icon"
+              data-sound-state="off"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M11 4 6 8.5H2.5v7H6l5 4.5z" fill="currentColor" stroke="none" />
+              <path class="sound-cross" d="m15.5 8.5 6.5 7m0-7-6.5 7" stroke-width="2.35" />
             </svg>
           </button>
         </div>
@@ -111,16 +122,46 @@
       </button>
     </main>
     <template id="sound-on-icon">
-      <svg class="sound-icon" data-sound-state="on" width="24" height="24" viewBox="0 0 24 24"
-        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        aria-hidden="true" focusable="false">
-        <path d="M11 4 6 8.5H2.5v7H6l5 4.5z" fill="currentColor" stroke="none"/>
-        <path class="sound-waves" d="M14.5 8.5c2 2 2 5 0 7m3.5-9.75c4 3.8 4 8.7 0 12.5" stroke-width="2.1"/>
+      <svg
+        class="sound-icon"
+        data-sound-state="on"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M11 4 6 8.5H2.5v7H6l5 4.5z" fill="currentColor" stroke="none" />
+        <path
+          class="sound-waves"
+          d="M14.5 8.5c2 2 2 5 0 7m3.5-9.75c4 3.8 4 8.7 0 12.5"
+          stroke-width="2.1"
+        />
       </svg>
     </template>
     <template id="help">
       <h2 id="help-title" data-copy="help">遊び方</h2>
       <p data-copy="howNoise"></p>
+      <p id="language-label" data-copy="language">ゲームの言語</p>
+      <div
+        class="language-options"
+        role="group"
+        aria-labelledby="language-label"
+        aria-describedby="language-hint"
+      >
+        <button type="button" class="book-button" data-language="ja" lang="ja">日本語</button>
+        <button type="button" class="book-button" data-language="en" lang="en">English</button>
+        <button type="button" class="book-button" data-language="zh-CN" lang="zh-CN">
+          简体中文
+        </button>
+        <button type="button" class="book-button" data-language="ko" lang="ko">한국어</button>
+      </div>
+      <p id="language-hint" data-copy="switchHint">言語を変えると最初からになります。</p>
       <button type="button" class="book-button" id="help-close" data-copy="close">閉じる</button>
     </template>
     <template id="result">
