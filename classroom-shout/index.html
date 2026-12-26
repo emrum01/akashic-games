@@ -29,8 +29,8 @@
     />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="./style.css" />
-    <script type="module" src="./app.js"></script>
+    <link rel="stylesheet" href="./style.fe01e0d85b.css" />
+    <script type="module" src="./app.f41d644cf4.js"></script>
   </head>
   <body>
     <main id="game" data-mode="title">
@@ -67,6 +67,20 @@
           <path class="on" d="M21 11q5 5 0 10m4-14q9 9 0 18" />
         </svg>
       </button>
+      <button
+        type="button"
+        class="book-button"
+        id="language"
+        aria-controls="languages"
+        aria-expanded="false"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <ellipse cx="12" cy="12" rx="4.5" ry="10" />
+          <path d="M2 12h20" />
+        </svg>
+        <span></span>
+      </button>
       <div id="wait" role="status" hidden>
         <i></i><span></span
         ><button type="button" class="book-button" id="again" hidden data-text="again"></button>
@@ -85,22 +99,12 @@
             <small data-text="best"></small>
           </button>
           <button type="button" class="book-button" id="quiet" data-text="quiet" disabled></button>
+          <button type="button" class="book-button" id="extra" disabled hidden>
+            <b data-text="extra"></b>
+            <small></small>
+          </button>
         </div>
         <p id="care" data-text="care"></p>
-        <button
-          type="button"
-          class="book-button"
-          id="language"
-          aria-controls="languages"
-          aria-expanded="false"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="10" />
-            <ellipse cx="12" cy="12" rx="4.5" ry="10" />
-            <path d="M2 12h20" />
-          </svg>
-          <span></span>
-        </button>
         <p id="foot">
           <span data-text="credit"></span>
           <a href="./NOTICE.txt" target="_blank" rel="noopener" data-text="notice"></a>
@@ -120,6 +124,10 @@
         <button type="button" class="book-button" value=""></button>
       </div>
       <div id="ending"></div>
+      <div id="roll" hidden>
+        <div></div>
+        <button type="button" class="book-button" id="skip" data-text="skip"></button>
+      </div>
     </main>
   </body>
 </html>
