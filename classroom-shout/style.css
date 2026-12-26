@@ -39,7 +39,10 @@ dialog.completion-dialog::backdrop { background:#14261d66; }
   --color-ink-soft: #1d1420d9;
   --color-ink-thin: #1d142099;
   --color-ink-none: #1d142000;
+  --color-white: #ffffff;
   --color-chalk: #fffdf4;
+  --color-dusk-sky: #33204e;
+  --ember: linear-gradient(var(--color-dusk-sky), #a23a3c 62%, #ffa257);
   --color-chalk-dim: #fffdf48c;
   --color-scream: #ea3b2e;
   --color-scream-deep: #a81f1c;
@@ -47,6 +50,7 @@ dialog.completion-dialog::backdrop { background:#14261d66; }
   --color-tongue: #ff8d86;
   --color-throat: #4a0d18;
   --color-navy: #2b3f6b;
+  --color-dusk: #3b2358;
   --color-board: #2c5546;
   --sans: "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
   --safe-t: env(safe-area-inset-top, 0px);
@@ -71,11 +75,19 @@ dialog.completion-dialog::backdrop { background:#14261d66; }
   --space-16: 16px;
   --space-20: 20px;
   --space-24: 24px;
+  --space-28: 28px;
   --space-card: calc(72px + var(--safe-t)) var(--space-20) calc(var(--safe-b) + var(--space-16));
+  --space-roll: 72px;
   --radius-10: 10px;
   --radius-round: 999px;
   --shadow-text: 0 2px 0 var(--color-ink), 0 4px 14px var(--color-ink-thin);
   --shadow-ring: 0 0 0 3px var(--color-ink), inset 0 0 0 3px var(--color-ink);
+  --stars:
+    radial-gradient(circle at 7% 30%, var(--color-chalk) 0 1px, transparent 2px),
+    radial-gradient(circle at 15% 74%, var(--color-alarm) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 84% 24%, var(--color-alarm) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 94% 66%, var(--color-chalk) 0 1px, transparent 2px);
+  --shadow-names: 0 1px 2px #000, 0 0 14px #000a;
   --shadow-button: 0 4px 0 var(--color-ink);
 }
 /* These are worked out where the measure they depend on is set. */
@@ -108,6 +120,11 @@ html:lang(ko) {
   --color-border: var(--color-chalk);
   --color-focus: var(--color-alarm);
   --radius-control: 10px;
+}
+/* On white it is written in ink. */
+#ending .lost {
+  --color-ink: var(--color-night);
+  --color-focus: var(--color-night);
 }
 /* Each title has its own light behind it: the louder, the hotter. */
 #game {
@@ -144,8 +161,9 @@ html:lang(ko) {
     100cqi / var(--puzzle-letters, 8)
   );
 }
-/* Set by app.mjs, `fit`: how much of the page lies under an app's bar, and how much of it is free. */
+/* Set by app.mjs, `fit`: how much of the page lies under an app's bar, how much of it is free, and how far the picture goes on below the page. */
 :root {
+  --puzzle-below: 0px;
   --puzzle-under: 0px;
   --puzzle-free: 100vh;
   --puzzle-title: 60px;
@@ -154,6 +172,8 @@ html:lang(ko) {
   --puzzle-letters: 6;
   --puzzle-lines: 2;
   --puzzle-i: 0;
+  --puzzle-dim: 0;
+  --puzzle-dark: 0;
 }
 * {
   box-sizing: border-box;
@@ -169,14 +189,41 @@ body {
   background: var(--color-ink);
   overscroll-behavior: none;
 }
+/* What the extra stage begins with, before there is a picture of it. */
+#game[data-veil]::before {
+  position: absolute;
+  inset: 0 0 calc(-1 * var(--puzzle-below));
+  background: var(--ember);
+  content: "";
+}
+/* The bar at the top goes on where the sky ends. */
+html:not([data-white]):has(#game:is([data-extra], [data-veil])),
+html:not([data-white]):has(#game:is([data-extra], [data-veil])) body {
+  background: var(--color-dusk-sky);
+}
+#game:is([data-veil], :not([data-drawn])) #view {
+  visibility: hidden;
+}
+/* The same classroom as a picture, until it is drawn, and wherever it cannot be. */
+#game:not([data-drawn], [data-veil])::before {
+  position: absolute;
+  inset: 0 0 calc(-1 * var(--puzzle-below));
+  background: url("./assets/title.webp?v=66f0619ba3") center / cover;
+  content: "";
+}
+/* After the worst that can happen there is nothing left but white, right to the edges of the screen. */
+html[data-white][data-white][data-white],
+html[data-white][data-white][data-white] :is(body, #game) {
+  background: var(--color-white);
+}
 /* Until the language is known (a moment) nothing is written in the wrong one. */
 html[data-wait] main {
   visibility: hidden;
 }
+/* Not fixed: Safari gives its bars the colour that something fixed had when it came, and keeps it, whatever the picture has become since. */
 #game {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  overflow: hidden;
   color: var(--color-chalk);
   font: var(--weight-600) var(--text-16) / var(--leading-1_5) var(--sans);
   user-select: none;
@@ -191,10 +238,13 @@ html[data-wait] main {
   position: absolute;
   inset: 0;
   width: 100%;
-  height: 100%;
+  height: calc(100% + var(--puzzle-below));
 }
 #surface {
   touch-action: none;
+}
+#game[data-mode="title"] #surface {
+  background: linear-gradient(var(--color-ink-none) 22%, var(--color-ink-soft) 62%);
 }
 button {
   font: inherit;
@@ -211,7 +261,7 @@ a:focus-visible {
   outline-offset: 3px;
 }
 
-/* ---- the day: five lessons, and how loud each was ---- */
+/* ---- the day: four times to shout, and how loud each was ---- */
 #day {
   position: absolute;
   top: calc(var(--space-16) + var(--safe-t));
@@ -247,8 +297,8 @@ a:focus-visible {
   height: 36px;
   background: var(--color-scream);
 }
-[data-mode="title"] #day,
-[data-mode="end"] #day {
+#game:not([data-mode="play"]) #day,
+#game[data-extra] #day {
   display: none;
 }
 #sound {
@@ -403,6 +453,15 @@ html:not(:lang(ja), :lang(zh), :lang(ko)) #shout b {
 #shout[data-now] b {
   color: var(--color-ink);
 }
+/* All else stands still, and this beats. */
+#game[data-extra] #shout[data-now] svg {
+  animation: now 0.5s ease-out infinite;
+}
+@keyframes now {
+  from {
+    transform: scale(1.14);
+  }
+}
 /* ---- the first page ---- */
 #card {
   position: absolute;
@@ -413,11 +472,31 @@ html:not(:lang(ja), :lang(zh), :lang(ko)) #shout b {
   justify-content: flex-end;
   gap: var(--space-12);
   padding: var(--space-card);
-  overflow-y: auto;
+  /* Nothing that a finger could push away. */
+  overflow: clip;
   text-align: center;
-  background: linear-gradient(var(--color-ink-none) 22%, var(--color-ink-soft) 62%);
 }
-#game:not([data-mode="title"]) #card {
+/* app.mjs, `seat`. A little too high for the page: the small print goes below, where it does not matter if an app lays its bar over it. */
+#game[data-tight] #foot {
+  position: absolute;
+  top: var(--puzzle-free);
+  right: 0;
+  left: 0;
+}
+#game[data-tight] #load {
+  position: absolute;
+  top: calc(var(--puzzle-free) - 8px);
+}
+/* Far too high: only then it scrolls, up and down and no other way, and under the two buttons at the top. */
+#game[data-tall] #card {
+  top: calc(68px + var(--safe-t));
+  justify-content: flex-start;
+  padding-top: var(--space-4);
+  overflow: hidden auto;
+  overscroll-behavior: none;
+  touch-action: pan-y;
+}
+#game:not([data-mode="title"]) :is(#card, #language) {
   display: none;
 }
 /* It gets louder as it is read. */
@@ -497,6 +576,25 @@ h1 span:last-child {
   font-size: var(--text-14);
   box-shadow: none;
 }
+/* Something that was not there before: quieter than the way in above it, and not of the school's day. */
+#choices #extra {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 var(--space-8);
+  min-height: 48px;
+  border: 2px solid var(--color-alarm);
+  background: var(--stars), linear-gradient(100deg, var(--color-dusk), var(--color-navy));
+  color: var(--color-alarm);
+  box-shadow: none;
+}
+#extra small {
+  color: var(--color-chalk);
+  font-size: var(--text-12);
+  font-weight: var(--weight-600);
+}
 #choices button:disabled {
   opacity: 0.45;
 }
@@ -519,6 +617,7 @@ h1 span:last-child {
 }
 #language {
   position: absolute;
+  z-index: 3;
   top: calc(var(--space-12) + var(--safe-t));
   left: var(--space-12);
   display: flex;
@@ -600,14 +699,141 @@ h1 span:last-child {
 #wait button {
   flex: none;
 }
+/* What went wrong stands on the first page in the place of the ways in, and the one button asks again. */
+#game[data-mode="title"] #wait[data-failed] {
+  top: auto;
+  bottom: calc(var(--puzzle-under) + var(--space-28));
+}
+#game[data-mode="title"]:has(#wait[data-failed]:not([hidden])) :is(#choices, #care, #foot, #load) {
+  visibility: hidden;
+}
 @keyframes turn {
   to {
     transform: rotate(1turn);
   }
 }
 
+/* ---- how the extra stage ends well: as a film does. What happened afterwards goes on behind the names ---- */
+#roll {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 calc(-1 * var(--puzzle-below));
+  overflow: hidden;
+  background: rgb(0 0 0 / max(var(--puzzle-dim), var(--puzzle-dark)));
+  text-align: center;
+  text-shadow: var(--shadow-names);
+  touch-action: manipulation;
+}
+#roll > div {
+  position: absolute;
+  inset: 0;
+  opacity: calc(1 - var(--puzzle-dark));
+}
+#roll > div > div {
+  position: absolute;
+  inset: 0 var(--space-16) auto;
+  will-change: transform, opacity;
+}
+#roll h2,
+#roll dd,
+#roll p {
+  font-weight: var(--weight-900);
+  line-height: var(--leading-1_2);
+}
+#roll dt {
+  font-size: var(--text-14);
+}
+#roll dd {
+  font-size: var(--text-22);
+}
+#roll .cast h2 {
+  color: var(--color-alarm);
+  font-size: var(--text-stamp-word);
+}
+#roll .cast p {
+  margin: var(--space-4) 0 var(--space-roll);
+}
+#roll .cast dl {
+  display: grid;
+  gap: var(--space-28);
+}
+/* A name is never broken in two. */
+#roll .director dd span span {
+  white-space: nowrap;
+}
+#roll .tools dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+  gap: var(--space-16) var(--space-12);
+  max-width: 560px;
+  margin: 0 auto var(--space-20);
+}
+#roll .tools dt {
+  font-size: var(--text-12);
+  line-height: var(--leading-1_2);
+}
+#roll .tools dd {
+  font-size: var(--text-16);
+}
+#roll dd,
+#roll small,
+#roll p {
+  text-wrap: balance;
+}
+#roll small {
+  display: block;
+  font-size: var(--text-12);
+}
+#roll .unharmed p {
+  font-size: var(--text-18);
+  white-space: pre-line;
+}
+/* Who does not want things to move gets the cast on one page. */
+#roll[data-still] .cast p {
+  margin-bottom: var(--space-12);
+}
+#roll[data-still] .cast dl {
+  gap: var(--space-4) var(--space-12);
+}
+#roll[data-still] :is(.cast, .director) :is(dt, dd) {
+  font-size: var(--text-14);
+  line-height: var(--leading-1_2);
+}
+[data-low] #roll[data-still] .cast dl {
+  grid-template-columns: 1fr 1fr;
+}
+[data-low] #roll .tools dl {
+  gap: var(--space-8) var(--space-12);
+  margin-bottom: var(--space-8);
+}
+[data-low] #roll .tools dd {
+  font-size: var(--text-14);
+}
+/* What rolls goes out at the top before it comes to the buttons. */
+#roll > div {
+  mask: linear-gradient(transparent calc(48px + var(--safe-t)), #000 calc(76px + var(--safe-t)));
+}
+#skip {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--space-12) + var(--safe-t));
+  left: var(--space-12);
+  max-width: 45%;
+  min-height: 48px;
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-10);
+  background: var(--color-ink-thin);
+  font-size: var(--text-12);
+  line-height: var(--leading-1_2);
+}
+#skip[data-asked] {
+  background: var(--color-alarm);
+  color: var(--color-ink);
+  text-shadow: none;
+}
+
 /* ---- afterwards ---- */
-#game:not([data-mode="end"]) #ending {
+#game:not([data-mode="end"]) #ending:not(:has(.told)) {
   display: none;
 }
 #ending .completion-actions {
@@ -626,6 +852,89 @@ h1 span:last-child {
 #ending .completion-actions .completion-retry,
 #ending .creator-credit {
   background: var(--color-ink-soft);
+}
+/* What the day has brought to light. It leads to where it can be played. */
+#ending .news {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: var(--space-8);
+  padding: var(--space-8);
+  border: 2px solid var(--color-alarm);
+  border-radius: var(--radius-10);
+  background: var(--stars), linear-gradient(100deg, var(--color-dusk), var(--color-navy));
+  color: var(--color-alarm);
+  font-size: min(var(--text-16), 5.2cqi);
+  font-weight: var(--weight-900);
+  line-height: var(--leading-1_2);
+  text-wrap: balance;
+}
+/* On a small phone it needs the room that is left above the title. */
+#game[data-low] #ending dialog:has(.news) {
+  padding-block: var(--space-12);
+  gap: var(--space-8);
+}
+#game[data-low] #ending dialog:has(.news) :is(.completion-share, .completion-retry) {
+  min-height: 48px;
+  padding-block: var(--space-4);
+}
+#game[data-low] #ending dialog:has(.news) .loud {
+  font-size: min(var(--text-loud), 44px);
+}
+#game[data-low] #ending dialog:has(.news) .loud:has(.line:nth-child(3)) {
+  font-size: min(var(--text-loud), 28px);
+}
+#game[data-low] #ending dialog:has(.news) .fanfare {
+  margin-bottom: var(--space-12);
+  line-height: 1;
+  text-align: left;
+}
+/* On a phone lying on its side it stands beside the count, so that both ways on are still to be seen. */
+@media (orientation: landscape) {
+  #game[data-low] #ending dialog:has(.news) .completion-announcement p {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-16);
+  }
+  #game[data-low] #ending .news {
+    flex: 0 1 auto;
+    width: auto;
+    margin: 0;
+  }
+  #game[data-low] #ending dialog:has(.news) .fanfare {
+    display: none;
+  }
+}
+#ending .lost {
+  text-align: center;
+}
+#ending .completion-actions.lost,
+#ending .completion-actions.lost output {
+  color: var(--color-ink);
+}
+#ending .completion-actions.lost {
+  top: 0;
+  bottom: auto;
+  height: var(--puzzle-free);
+  padding-top: calc(var(--space-16) + var(--safe-t));
+  justify-content: safe center;
+  align-content: safe center;
+}
+#game[data-low] #ending .completion-actions.lost > :is(h2, output) {
+  grid-column: 1 / -1;
+}
+#ending .completion-actions.lost .completion-share {
+  color: var(--color-chalk);
+}
+#ending .completion-actions.lost .completion-retry {
+  border: 2px solid var(--color-ink);
+  background: var(--color-white);
+  color: var(--color-ink);
+}
+[data-white] #sound {
+  color: var(--color-chalk);
+  background: var(--color-ink);
 }
 #ending .creator-credit {
   gap: var(--space-8);
@@ -662,6 +971,43 @@ h1 span:last-child {
 }
 #ending dialog .completion-seal {
   display: none;
+}
+/* After the extra stage: a small one, in the middle of what is free. */
+#ending dialog[open].told {
+  top: calc(var(--puzzle-free) / 2);
+  grid-template-columns: 1fr 1fr;
+  width: min(340px, calc(100vw - 32px));
+  gap: var(--space-12);
+  transform: translate(-50%, -50%);
+  animation: none;
+  outline: none;
+}
+#ending .told p {
+  grid-column: 1 / -1;
+  color: var(--color-title);
+  font-size: var(--text-22);
+  font-weight: var(--weight-900);
+  line-height: var(--leading-1_5);
+  text-align: center;
+  text-shadow: var(--shadow-text);
+  text-wrap: balance;
+  white-space: pre-line;
+  word-break: keep-all;
+}
+#ending .told :is(.completion-share, .completion-retry) {
+  font-size: min(var(--text-16), 4.3vw);
+}
+/* Lying on its side a phone has width to spare, and no height. */
+#game[data-low] #ending dialog[open].told {
+  width: min(460px, calc(100vw - 32px));
+  padding-block: var(--space-12);
+}
+#game[data-low] #ending .told p {
+  font-size: var(--text-18);
+}
+#game[data-low] #ending .told .fanfare {
+  margin: 0;
+  font-size: var(--text-22);
 }
 /* ---- the title that was earned: the largest thing there, and the one that moves ---- */
 @property --puzzle-turn {
@@ -775,7 +1121,8 @@ h1 span:last-child {
 }
 @media (prefers-reduced-motion: reduce) {
   .loud,
-  .loud b {
+  .loud b,
+  #shout svg {
     animation: none !important;
   }
 }

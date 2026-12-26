@@ -4,6 +4,8 @@ Sound effects: Powered by Stability AI. Made with Stable Audio 3 and then cut an
 This Stability AI Model is licensed under the Stability AI Community License, Copyright © Stability AI Ltd. All Rights Reserved.
 https://stability.ai/community-license-agreement
 
+Music and song: made with Suno.
+
 Program, all under the MIT License: three.js (THREE-LICENSE.txt); fflate, Copyright (c) 2023 Arjun Barrett; React, React DOM and Scheduler (REACT-LICENSE.txt); Radix UI Slot and Compose Refs, Copyright (c) 2022 WorkOS. The license text for fflate and Radix UI is at the end of this file.
 
 In the public domain (CC0), with thanks: the grain of floors, walls and wood is made from textures of Poly Haven, https://polyhaven.com
