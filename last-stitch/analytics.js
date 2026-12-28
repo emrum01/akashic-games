@@ -1,1 +1,0 @@
-(function(){"use strict";var id="last-stitch";window.AkashicAnalytics={game:{id:id},isLive:location.hostname==="games.escape-safari.com",track:function(event,params){try{window.dispatchEvent(new CustomEvent("akashic:legacy-game",{detail:{gameId:id,event:event,params:params||{}}}));}catch(_){}}};})();
