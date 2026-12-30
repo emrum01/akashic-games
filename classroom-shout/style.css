@@ -40,6 +40,7 @@ dialog.completion-dialog::backdrop { background:#14261d66; }
   --color-ink-thin: #1d142099;
   --color-ink-none: #1d142000;
   --color-white: #ffffff;
+  --color-black: #000;
   --color-chalk: #fffdf4;
   --color-dusk-sky: #33204e;
   --ember: linear-gradient(var(--color-dusk-sky), #a23a3c 62%, #ffa257);
@@ -62,6 +63,7 @@ dialog.completion-dialog::backdrop { background:#14261d66; }
   --text-16: 16px;
   --text-18: 18px;
   --text-22: 22px;
+  --text-told-way: min(var(--text-16), 4.3vw);
   --text-stamp: clamp(40px, 15vw, 92px);
   --text-stamp-word: clamp(22px, 7vw, 40px);
   --text-stamp-weak: 26px;
@@ -94,6 +96,9 @@ dialog.completion-dialog::backdrop { background:#14261d66; }
 #stamp {
   /* So that the word for what no meter can show goes on one line. */
   --text-stamp-beyond: min(15vmin, 86vmin / var(--puzzle-letters, 6));
+}
+#roll {
+  --color-roll: rgb(0 0 0 / max(var(--puzzle-dim), var(--puzzle-dark)));
 }
 h1 {
   --text-title: min(var(--puzzle-title, 60px), 116px);
@@ -160,6 +165,9 @@ html:lang(ko) {
     145px / var(--puzzle-lines, 2),
     100cqi / var(--puzzle-letters, 8)
   );
+  /* On a small phone, and there with three lines. */
+  --text-loud-low: min(var(--text-loud), 44px);
+  --text-loud-lowest: min(var(--text-loud), 28px);
 }
 /* Set by app.mjs, `fit`: how much of the page lies under an app's bar, how much of it is free, and how far the picture goes on below the page. */
 :root {
@@ -719,7 +727,7 @@ h1 span:last-child {
   z-index: 2;
   inset: 0 0 calc(-1 * var(--puzzle-below));
   overflow: hidden;
-  background: rgb(0 0 0 / max(var(--puzzle-dim), var(--puzzle-dark)));
+  background: var(--color-roll);
   text-align: center;
   text-shadow: var(--shadow-names);
   touch-action: manipulation;
@@ -811,7 +819,10 @@ h1 span:last-child {
 }
 /* What rolls goes out at the top before it comes to the buttons. */
 #roll > div {
-  mask: linear-gradient(transparent calc(48px + var(--safe-t)), #000 calc(76px + var(--safe-t)));
+  mask: linear-gradient(
+    transparent calc(48px + var(--safe-t)),
+    var(--color-black) calc(76px + var(--safe-t))
+  );
 }
 #skip {
   position: absolute;
@@ -879,14 +890,14 @@ h1 span:last-child {
   padding-block: var(--space-4);
 }
 #game[data-low] #ending dialog:has(.news) .loud {
-  font-size: min(var(--text-loud), 44px);
+  font-size: var(--text-loud-low);
 }
 #game[data-low] #ending dialog:has(.news) .loud:has(.line:nth-child(3)) {
-  font-size: min(var(--text-loud), 28px);
+  font-size: var(--text-loud-lowest);
 }
 #game[data-low] #ending dialog:has(.news) .fanfare {
   margin-bottom: var(--space-12);
-  line-height: 1;
+  line-height: var(--leading-1);
   text-align: left;
 }
 /* On a phone lying on its side it stands beside the count, so that both ways on are still to be seen. */
@@ -995,7 +1006,7 @@ h1 span:last-child {
   word-break: keep-all;
 }
 #ending .told :is(.completion-share, .completion-retry) {
-  font-size: min(var(--text-16), 4.3vw);
+  font-size: var(--text-told-way);
 }
 /* Lying on its side a phone has width to spare, and no height. */
 #game[data-low] #ending dialog[open].told {
